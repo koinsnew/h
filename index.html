@@ -8586,6 +8586,7 @@ function buildTrendReport() {
 
     // ----- 1. 환산P·건수 집계 (지사 추이 그래프와 동일 기준: Gross, 원청자만, onlyPerformance 제외) -----
     var monthlyP = Array(12).fill(0), monthlyC = Array(12).fill(0);
+    var monthlyM = Array(12).fill(0);   // [개인] 월별 예상 수수료(익월+시책) — MY 추이 그래프와 같은 기준
     var groupMap = (!_isPersonal && scope !== 'branch') ? getTrendGroupMap() : null;
     var uniqueDataMap = new Map();
     allUsersData.forEach(function(d) {
@@ -8606,6 +8607,7 @@ function buildTrendReport() {
             if (_isPersonal) {
                 // [개인] MY 추이 그래프와 동일 기준: 저장값(pPoint) 합, 건수는 원청자 건만
                 monthlyP[mi] += (item.pPoint || 0);
+                monthlyM[mi] += (item.nextMoney || 0) + (item.bonusMoney || 0);
                 if (!item.isSharedView && !r.onlyPerformance) monthlyC[mi] += 1;
             } else {
                 if (item.isSharedView || r.onlyPerformance) return;
@@ -8617,7 +8619,7 @@ function buildTrendReport() {
 
     // 보고 범위: 조회연도가 올해면 현재월까지, 과거면 12월까지
     var lastM = (String(year) === currentMonth.substring(0, 4)) ? parseInt(currentMonth.substring(5, 7), 10) : 12;
-    var P = monthlyP.slice(0, lastM), C = monthlyC.slice(0, lastM);
+    var P = monthlyP.slice(0, lastM), C = monthlyC.slice(0, lastM), M = monthlyM.slice(0, lastM);
 
     // ----- 2. 도입 인원 (사용자 정보 입사일 기준, 지사 전체) -----
     var joinM = Array(12).fill(0), joinNames = [];
@@ -8660,7 +8662,7 @@ function buildTrendReport() {
         if (minI < 0) { minV = 0; minI = 0; }
         return { tot: tot, avg: tot / Math.max(act, 1), maxV: maxV, maxI: maxI, minV: minV, minI: minI, act: act };
     }
-    var sp = stat(P), sc = stat(C), sj = stat(J);
+    var sp = stat(P), sc = stat(C), sj = stat(J), sm = stat(M);
     var biz = [], bizTot = 0;
     for (var b = 0; b < lastM; b++) { biz.push(getBizDays(year, b)); bizTot += biz[b]; }
     var daily = P.map(function(v, i) { return biz[i] > 0 ? Math.round(v / biz[i]) : 0; });
@@ -8727,7 +8729,7 @@ function buildTrendReport() {
     pages.push('<div class="rpt-page" style="background:#fff;color:' + NAVY + ';display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">'
         + '<div style="font-size:15px;letter-spacing:3px;color:' + GOLD + ';font-weight:700">' + period + '</div>'
         + '<div style="font-size:40px;font-weight:900;margin:18px 0 10px;color:' + NAVY + '">' + scopeLabel + ' 업적 · 도입 추이</div>'
-        + '<div style="font-size:13px;color:#67718a">월별 환산P 실적 · 월별 건수 · 영업일 기준 1일당 업적 · 월별 도입 현황</div>'
+        + '<div style="font-size:13px;color:#67718a">월별 환산P 실적 · ' + (_isPersonal ? '월별 예상 수수료 · ' : '') + '월별 건수 · 영업일 기준 1일당 업적 · 월별 도입 현황</div>'
         + '<div style="font-size:12px;color:#8a93a6;margin-top:34px">' + _dateStr + ' 기준</div>'
         + '<div style="position:absolute;bottom:26px;font-size:11px;letter-spacing:4px;color:' + GOLD + '">THE HERITAGE FINANCE</div>'
         + '</div>');
@@ -8742,6 +8744,21 @@ function buildTrendReport() {
         ])
         + barChart(P, { avg: sp.avg, avgLabel: '월 평균 ' + man(sp.avg) + 'P', maxI: sp.maxI, valFmt: function(v) { return man(v); } }),
         '· 환산P 원값: ' + P.map(function(v, i) { return (i + 1) + '월 ' + fmt(v); }).join('  /  ')));
+
+    // [개인] 예상 수수료 (익월 수수료 + 익월 시책)
+    if (_isPersonal) {
+        pages.push(page('월별 예상 수수료 추이', period + ' · 단위: 원 · 익월 수수료 + 익월 시책',
+            cards([
+                { v: man(sm.avg) + ' 원', t: '월 평균 예상 수수료' },
+                { v: man(sm.maxV) + ' 원', t: '최고 수수료월 · ' + (sm.maxI + 1) + '월', gold: true },
+                { v: man(sm.minV) + ' 원', t: '최소 수수료월 · ' + (sm.minI + 1) + '월' },
+                { v: man(sm.tot) + ' 원', t: lastM + '개월 누계' }
+            ])
+            + barChart(M, { avg: sm.avg, avgLabel: '월 평균 ' + man(sm.avg) + '원', maxI: sm.maxI,
+                valFmt: function(v) { return man(v); },
+                sub: function(v, i) { return P[i] > 0 ? 'P당 ' + (v / P[i]).toFixed(1) + '원' : '-'; } }),
+            '· 실적월 기준: 그 달에 입력한 계약의 익월 수수료 + 익월 시책(쉐어 반영) · 13회 시책·유지수수료·OR 제외 · P당 = 수수료 ÷ 환산P'));
+    }
 
     // 건수
     pages.push(page('월별 건수 추이', period + ' · 단위: 건',
@@ -17585,7 +17602,7 @@ window.openMoreTools=function(){ toggleMoreTools(true); }; window.closeMoreTools
 </script>
 <script>
 // [새 버전 알림] 화면이 예전 버전으로 남아 있으면(브라우저·홈화면 앱 캐시) 새로고침을 안내한다
-var HP_BUILD = '202611251130';
+var HP_BUILD = '202612010810';
 (function () {
     var asked = false;
     function check() {

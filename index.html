@@ -8561,6 +8561,54 @@ function getTrendGroupOf(name) {
 }
 window.__trendScope = 'branch';   // branch | seminar | honors | leaders
 
+// [개인 추이] 홈 화면과 똑같은 기준으로 '그 사람의 그 달' 계약 목록을 만든다
+// (본인 계약 + 다른 사람이 쉐어·브리핑으로 넣어준 계약). 저장된 데이터에는 쉐어 사본이
+// 저장한 달에만 들어 있어서, 달마다 저장 여부에 따라 보고서가 비는 문제가 있었다.
+function buildUserMonthLists(name, months) {
+    var out = {}, want = {};
+    months.forEach(function (m) { want[m] = true; out[m] = []; });
+    var byMonth = {};
+    allUsersData.forEach(function (d) { if (d && d.json && want[d.month]) { (byMonth[d.month] = byMonth[d.month] || new Map()).set(d.name, d.json); } });
+    var _u = currentUser, _m = currentMonth, _era = loadedProductEra;
+    try {
+        months.forEach(function (m) {
+            if (m === _m && name === _u) { out[m] = savedList.slice(); return; }   // 지금 보고 있는 달은 화면 그대로
+            var map = byMonth[m]; if (!map) return;
+            currentUser = name; currentMonth = m;
+            var era = (m >= '2026-07') ? '2607' : 'base';
+            if (loadedProductEra !== era) applyProductsForMonth();
+            var list = [], added = new Set(), deleted = [];
+            var mine = map.get(name);
+            if (mine) JSON.parse(mine).forEach(function (item) {
+                if (!item.productKey) return;
+                if (item.type === 'deleted_share') { deleted.push(item.originalId); return; }
+                if (added.has(item.id)) return;
+                try { list.push(calculateItemMetrics(item)); } catch (e) { list.push(item); }
+                added.add(item.id);
+            });
+            map.forEach(function (json, other) {
+                if (other === name || !json) return;
+                JSON.parse(json).forEach(function (item) {
+                    if (!item.productKey || item.isSharedView || deleted.indexOf(item.id) >= 0 || added.has(item.id)) return;
+                    var bf = item.attributes && item.attributes.briefing;
+                    var isBr = !!(bf && bf.on && bf.briefer === name);
+                    var inShare = Array.isArray(item.shares) && item.shares.some(function (x) { return x.user === name; });
+                    if (!inShare && !isBr) return;
+                    var c = JSON.parse(JSON.stringify(item));
+                    c.isSharedView = true; if (isBr && !inShare) c.isBriefView = true; c.originalOwner = other;
+                    try { list.push(calculateItemMetrics(c)); } catch (e) { }
+                    added.add(item.id);
+                });
+            });
+            out[m] = list;
+        });
+    } finally {
+        currentUser = _u; currentMonth = _m;
+        if (loadedProductEra !== _era) applyProductsForMonth();
+    }
+    return out;
+}
+
 // ===== [업적·도입 보고서] 지사/그룹 추이 인쇄용 보고서 =====
 // 2026년 영업일수 (토·일·공휴일 제외, 1~7월은 확정치)
 var BIZ_DAYS_2026 = [21, 17, 21, 22, 19, 21, 22, 20, 20, 20, 21, 22];
@@ -8642,6 +8690,11 @@ function buildTrendReportRange(rFrom, rTo) {
     });
     if (idx[currentMonth] !== undefined) {
         uniqueDataMap.set(currentUser + '_' + currentMonth, { name: currentUser, month: currentMonth, json: JSON.stringify(savedList) });
+    }
+    if (_isPersonal) {   // 개인: 홈 화면과 같은 목록(쉐어·브리핑 포함)으로 달마다 다시 만든다
+        uniqueDataMap = new Map();
+        var _lists = buildUserMonthLists(currentUser, months);
+        months.forEach(function (m) { uniqueDataMap.set(currentUser + '_' + m, { name: currentUser, month: m, json: JSON.stringify(_lists[m] || []) }); });
     }
     uniqueDataMap.forEach(function(d) {
         if (_isPersonal) {
@@ -9012,6 +9065,15 @@ function updateTrendChart() {
             month: currentMonth,
             json: JSON.stringify(savedList)
         });
+    }
+
+    // [나의 추이] 홈 화면과 같은 목록(쉐어·브리핑 포함)으로 달마다 다시 만든다
+    if (currentTrendType !== 'branch') {
+        const _ms = [];
+        for (let k = 1; k <= 12; k++) { const mk = year + '-' + String(k).padStart(2, '0'); if (mk <= currentMonth || String(year) < currentMonth.substring(0, 4)) _ms.push(mk); }
+        const _lists = buildUserMonthLists(currentUser, _ms);
+        uniqueDataMap = new Map();
+        _ms.forEach(m => uniqueDataMap.set(currentUser + '_' + m, { name: currentUser, month: m, json: JSON.stringify(_lists[m] || []) }));
     }
 
     // [그룹] 스코프가 그룹(seminar/honors/leaders)이면 해당 그룹 멤버만 집계
@@ -17649,7 +17711,7 @@ window.openMoreTools=function(){ toggleMoreTools(true); }; window.closeMoreTools
 </script>
 <script>
 // [새 버전 알림] 화면이 예전 버전으로 남아 있으면(브라우저·홈화면 앱 캐시) 새로고침을 안내한다
-var HP_BUILD = '202612010830';
+var HP_BUILD = '202612010900';
 (function () {
     var asked = false;
     function check() {

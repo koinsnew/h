@@ -8575,8 +8575,56 @@ function getBizDays(year, mIndex) {
     return cnt;
 }
 
+// 보고서 버튼: 기간(시작월~끝월)을 고른 뒤 그 기간 데이터로만 보고서를 만든다
 function buildTrendReport() {
     var year = document.getElementById('trendYearSelect').value;
+    var cy = currentMonth.substring(0, 4);
+    var defFrom = year + '-01', defTo = (String(year) === cy) ? currentMonth : year + '-12';
+    var last = window.__rptRange || null;
+    if (last && last.y === year) { defFrom = last.from; defTo = last.to; }
+    Swal.fire({
+        title: '보고서 기간',
+        html: '<div style="display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap">'
+            + '<input type="month" id="rptFrom" class="swal2-input" style="margin:0;width:150px" value="' + defFrom + '" max="' + currentMonth + '">'
+            + '<span style="color:#8B95A1">~</span>'
+            + '<input type="month" id="rptTo" class="swal2-input" style="margin:0;width:150px" value="' + defTo + '" max="' + currentMonth + '"></div>'
+            + '<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:12px">'
+            + ['올해', '최근 3개월', '최근 6개월', '최근 12개월'].map(function (t, k) { return '<button type="button" class="rpt-q" data-k="' + k + '" style="padding:6px 12px;border:1px solid #D1D6DB;border-radius:999px;font-size:13px;background:#fff;color:#333D4B">' + t + '</button>'; }).join('')
+            + '</div><div style="font-size:12px;color:#8B95A1;margin-top:10px">최대 24개월까지 볼 수 있어요</div>',
+        showCancelButton: true, confirmButtonText: '보고서 보기', cancelButtonText: '취소', confirmButtonColor: '#3182F6',
+        didOpen: function () {
+            document.querySelectorAll('.rpt-q').forEach(function (b) {
+                b.onclick = function () {
+                    var k = +b.dataset.k, to = currentMonth, from;
+                    var back = function (m, n) { var y = +m.slice(0, 4), mm = +m.slice(5, 7) - 1 - n; var d = new Date(y, mm, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
+                    from = k === 0 ? cy + '-01' : back(to, [0, 2, 5, 11][k]);
+                    document.getElementById('rptFrom').value = from; document.getElementById('rptTo').value = to;
+                };
+            });
+        },
+        preConfirm: function () {
+            var a = document.getElementById('rptFrom').value, b = document.getElementById('rptTo').value;
+            if (!a || !b) { Swal.showValidationMessage('시작월과 끝월을 골라 주세요'); return false; }
+            if (a > b) { var t = a; a = b; b = t; }
+            var n = (+b.slice(0, 4) - +a.slice(0, 4)) * 12 + (+b.slice(5, 7) - +a.slice(5, 7)) + 1;
+            if (n > 24) { Swal.showValidationMessage('기간은 최대 24개월까지예요'); return false; }
+            return { from: a, to: b };
+        }
+    }).then(function (r) {
+        if (!r.isConfirmed || !r.value) return;
+        window.__rptRange = { y: year, from: r.value.from, to: r.value.to };
+        buildTrendReportRange(r.value.from, r.value.to);
+    });
+}
+
+function buildTrendReportRange(rFrom, rTo) {
+    // 기간 안의 월 목록
+    var months = [], idx = {};
+    (function () { var y = +rFrom.slice(0, 4), m = +rFrom.slice(5, 7); while (true) { var k = y + '-' + String(m).padStart(2, '0'); idx[k] = months.length; months.push(k); if (k >= rTo || months.length >= 24) break; m++; if (m > 12) { m = 1; y++; } } })();
+    var N = months.length;
+    var multiYear = rFrom.slice(0, 4) !== rTo.slice(0, 4);
+    function lab(i) { var k = months[i]; return multiYear ? (k.slice(2, 4) + '.' + (+k.slice(5, 7))) : (+k.slice(5, 7)) + '월'; }
+    var year = rTo.slice(0, 4);
     var _isPersonal = (currentTrendType === 'personal');
     var scope = _isPersonal ? 'personal' : (window.__trendScope || 'branch');
     var _myRole = '';
@@ -8585,21 +8633,21 @@ function buildTrendReport() {
         : ({ branch: '헤리티지금융지사', seminar: '마스터사업단', honors: '아너스지점', leaders: '리더스지점' }[scope] || '헤리티지금융지사');
 
     // ----- 1. 환산P·건수 집계 (지사 추이 그래프와 동일 기준: Gross, 원청자만, onlyPerformance 제외) -----
-    var monthlyP = Array(12).fill(0), monthlyC = Array(12).fill(0);
-    var monthlyM = Array(12).fill(0);   // [개인] 월별 예상 수수료(익월+시책) — MY 추이 그래프와 같은 기준
+    var monthlyP = Array(N).fill(0), monthlyC = Array(N).fill(0);
+    var monthlyM = Array(N).fill(0);   // [개인] 월별 예상 수수료(익월+시책) — MY 추이 그래프와 같은 기준
     var groupMap = (!_isPersonal && scope !== 'branch') ? getTrendGroupMap() : null;
     var uniqueDataMap = new Map();
     allUsersData.forEach(function(d) {
-        if (d.month.startsWith(year) && d.json) uniqueDataMap.set(d.name + '_' + d.month, d);
+        if (idx[d.month] !== undefined && d.json) uniqueDataMap.set(d.name + '_' + d.month, d);
     });
-    if (String(year) === currentMonth.substring(0, 4)) {
+    if (idx[currentMonth] !== undefined) {
         uniqueDataMap.set(currentUser + '_' + currentMonth, { name: currentUser, month: currentMonth, json: JSON.stringify(savedList) });
     }
     uniqueDataMap.forEach(function(d) {
         if (_isPersonal) {
             if (d.name !== currentUser) return;   // 개인 보고서: 본인 데이터만
         }
-        var mi = parseInt(d.month.split('-')[1], 10) - 1;
+        var mi = idx[d.month];
         JSON.parse(d.json).forEach(function(item) {
             if (item.type || !item.productKey || item.isWithdrawn) return;
             if (!_isPersonal && groupMap && trendScopeOfItem(d.name, item, d.month, groupMap) !== scope) return;
@@ -8618,12 +8666,12 @@ function buildTrendReport() {
     });
 
     // 보고 범위: 조회연도가 올해면 현재월까지, 과거면 12월까지
-    var lastM = (String(year) === currentMonth.substring(0, 4)) ? parseInt(currentMonth.substring(5, 7), 10) : 12;
-    var P = monthlyP.slice(0, lastM), C = monthlyC.slice(0, lastM), M = monthlyM.slice(0, lastM);
+    var lastM = N;
+    var P = monthlyP, C = monthlyC, M = monthlyM;
 
     // ----- 2. 도입 인원 (사용자 정보 입사일 기준, 지사 전체) -----
-    var joinM = Array(12).fill(0), joinNames = [];
-    for (var i = 0; i < 12; i++) joinNames.push([]);
+    var joinM = Array(N).fill(0), joinNames = [];
+    for (var i = 0; i < N; i++) joinNames.push([]);
     var honorsJoin = 0, totalJoin = 0;
     // 아너스지점장·CM 명단: 이들이 '도입자'인 인원을 별도 카운트 (예: 조시온 지점장, 김태건 CM)
     var _honorsRecruiters = {};
@@ -8638,9 +8686,8 @@ function buildTrendReport() {
         if (!isValidUser(u)) return;   // 직책·지점 없는 계정(섭외 후보 등) 제외
         if (_isPersonal && String(u.recruiter || '') !== currentUser) return;   // 개인: 내가 도입한 인원만
         var jd = String(u.joinDate);
-        if (jd.substring(0, 4) !== String(year)) return;
-        var mi = parseInt(jd.substring(5, 7), 10) - 1;
-        if (isNaN(mi) || mi < 0 || mi > 11) return;
+        var mi = idx[jd.substring(0, 7)];
+        if (mi === undefined) return;
         joinM[mi]++; joinNames[mi].push(u.name); totalJoin++;
         if (_isPersonal) {
             if (!u.resignDate || String(u.resignDate).trim() === '') activeJoin++;
@@ -8648,7 +8695,7 @@ function buildTrendReport() {
             honorsJoin++;
         }
     });
-    var J = joinM.slice(0, lastM);
+    var J = joinM;
 
     // ----- 3. 통계 -----
     function stat(arr) {
@@ -8664,7 +8711,7 @@ function buildTrendReport() {
     }
     var sp = stat(P), sc = stat(C), sj = stat(J), sm = stat(M);
     var biz = [], bizTot = 0;
-    for (var b = 0; b < lastM; b++) { biz.push(getBizDays(year, b)); bizTot += biz[b]; }
+    for (var b = 0; b < N; b++) { biz.push(getBizDays(months[b].slice(0, 4), +months[b].slice(5, 7) - 1)); bizTot += biz[b]; }
     var daily = P.map(function(v, i) { return biz[i] > 0 ? Math.round(v / biz[i]) : 0; });
     var sd = stat(daily);
     var dailyAvgAll = bizTot > 0 ? Math.round(sp.tot / bizTot) : 0;
@@ -8694,7 +8741,7 @@ function buildTrendReport() {
         // 월 라벨 + 서브라벨
         h += '<div style="display:flex;gap:2%;margin:0 8px">';
         arr.forEach(function(v, i) {
-            h += '<div style="flex:1;text-align:center"><div style="font-size:12px;font-weight:700;color:' + NAVY + ';border-top:2px solid #e5e7eb;padding-top:5px">' + (i + 1) + '월</div>'
+            h += '<div style="flex:1;text-align:center"><div style="font-size:12px;font-weight:700;color:' + NAVY + ';border-top:2px solid #e5e7eb;padding-top:5px">' + lab(i) + '</div>'
                + (opts.sub ? '<div style="font-size:10px;color:#8a93a6;margin-top:2px;white-space:nowrap">' + opts.sub(v, i) + '</div>' : '') + '</div>';
         });
         h += '</div>';
@@ -8720,7 +8767,7 @@ function buildTrendReport() {
              + '</div><div class="rpt-foot">THE HERITAGE FINANCE</div></div>';
     }
 
-    var period = year + '년 1월 – ' + lastM + '월';
+    var period = (+rFrom.slice(0, 4)) + '년 ' + (+rFrom.slice(5, 7)) + '월 – ' + (multiYear ? (+rTo.slice(0, 4)) + '년 ' : '') + (+rTo.slice(5, 7)) + '월';
     var pages = [];
 
     // 표지 (흰 배경)
@@ -8738,20 +8785,20 @@ function buildTrendReport() {
     pages.push(page('월별 업적 추이 (환산P)', period + ' · 단위: P · Gross 기준',
         cards([
             { v: man(sp.avg) + ' P', t: '월 평균 업적' },
-            { v: man(sp.maxV) + ' P', t: '최고 업적월 · ' + (sp.maxI + 1) + '월', gold: true },
-            { v: man(sp.minV) + ' P', t: '최소 업적월 · ' + (sp.minI + 1) + '월' },
+            { v: man(sp.maxV) + ' P', t: '최고 업적월 · ' + lab(sp.maxI), gold: true },
+            { v: man(sp.minV) + ' P', t: '최소 업적월 · ' + lab(sp.minI) },
             { v: man(sp.tot) + ' P', t: lastM + '개월 누계' }
         ])
         + barChart(P, { avg: sp.avg, avgLabel: '월 평균 ' + man(sp.avg) + 'P', maxI: sp.maxI, valFmt: function(v) { return man(v); } }),
-        '· 환산P 원값: ' + P.map(function(v, i) { return (i + 1) + '월 ' + fmt(v); }).join('  /  ')));
+        '· 환산P 원값: ' + P.map(function(v, i) { return lab(i) + ' ' + fmt(v); }).join('  /  ')));
 
     // [개인] 예상 수수료 (익월 수수료 + 익월 시책)
     if (_isPersonal) {
         pages.push(page('월별 예상 수수료 추이', period + ' · 단위: 원 · 익월 수수료 + 익월 시책',
             cards([
                 { v: man(sm.avg) + ' 원', t: '월 평균 예상 수수료' },
-                { v: man(sm.maxV) + ' 원', t: '최고 수수료월 · ' + (sm.maxI + 1) + '월', gold: true },
-                { v: man(sm.minV) + ' 원', t: '최소 수수료월 · ' + (sm.minI + 1) + '월' },
+                { v: man(sm.maxV) + ' 원', t: '최고 수수료월 · ' + lab(sm.maxI), gold: true },
+                { v: man(sm.minV) + ' 원', t: '최소 수수료월 · ' + lab(sm.minI) },
                 { v: man(sm.tot) + ' 원', t: lastM + '개월 누계' }
             ])
             + barChart(M, { avg: sm.avg, avgLabel: '월 평균 ' + man(sm.avg) + '원', maxI: sm.maxI,
@@ -8764,8 +8811,8 @@ function buildTrendReport() {
     pages.push(page('월별 건수 추이', period + ' · 단위: 건',
         cards([
             { v: sc.avg.toFixed(1) + ' 건', t: '월 평균 건수' },
-            { v: sc.maxV + ' 건', t: '최다 건수월 · ' + (sc.maxI + 1) + '월', gold: true },
-            { v: sc.minV + ' 건', t: '최소 건수월 · ' + (sc.minI + 1) + '월' },
+            { v: sc.maxV + ' 건', t: '최다 건수월 · ' + lab(sc.maxI), gold: true },
+            { v: sc.minV + ' 건', t: '최소 건수월 · ' + lab(sc.minI) },
             { v: sc.tot + ' 건', t: lastM + '개월 누계' }
         ])
         + barChart(C, { avg: sc.avg, avgLabel: '월 평균 ' + sc.avg.toFixed(1) + '건', maxI: sc.maxI,
@@ -8777,14 +8824,14 @@ function buildTrendReport() {
     pages.push(page('영업일 기준 1일당 업적', '환산P ÷ 월별 영업일수(토·일·공휴일 제외) · 단위: P',
         cards([
             { v: fmt(dailyAvgAll) + ' P', t: '1일 평균 업적 (누계 ÷ ' + bizTot + '일)' },
-            { v: fmt(sd.maxV) + ' P', t: '1일당 최고 · ' + (sd.maxI + 1) + '월', gold: true },
-            { v: fmt(sd.minV) + ' P', t: '1일당 최저 · ' + (sd.minI + 1) + '월' },
+            { v: fmt(sd.maxV) + ' P', t: '1일당 최고 · ' + lab(sd.maxI), gold: true },
+            { v: fmt(sd.minV) + ' P', t: '1일당 최저 · ' + lab(sd.minI) },
             { v: bizTot + ' 일', t: '총 영업일수' }
         ])
         + barChart(daily, { avg: dailyAvgAll, avgLabel: '1일 평균 ' + fmt(dailyAvgAll) + 'P', maxI: sd.maxI,
             valFmt: function(v) { return fmt(v); },
             sub: function(v, i) { return '영업일 ' + biz[i] + '일'; } }),
-        '· 영업일수: 토·일 및 공휴일 제외' + (String(year) === '2026' ? ' (설 연휴, 대체공휴일, 지방선거일 등 반영)' : ' (근사치)')));
+        '· 영업일수: 토·일 및 공휴일 제외' + (months.every(function (k) { return k.slice(0, 4) === '2026'; }) ? ' (설 연휴, 대체공휴일, 지방선거일 등 반영)' : ' (근사치)')));
 
     // 도입
     var nameRows = '<div style="display:flex;gap:2%;margin:10px 8px 0">';
@@ -8797,11 +8844,11 @@ function buildTrendReport() {
     });
     nameRows += '</div>';
     pages.push(page('월별 도입 추이',
-        year + '년 입사 기준 (' + (_isPersonal ? '내가 도입한 인원' : '사용자 정보 자료') + ') · 단위: 명',
+        period + ' 입사 기준 (' + (_isPersonal ? '내가 도입한 인원' : '사용자 정보 자료') + ') · 단위: 명',
         cards([
-            { v: totalJoin + ' 명', t: year + '년 누적 도입' },
+            { v: totalJoin + ' 명', t: '기간 누적 도입' },
             { v: (totalJoin / Math.max(lastM, 1)).toFixed(1) + ' 명', t: '월 평균 도입' },
-            { v: sj.maxV + ' 명', t: '최다 도입월 · ' + (sj.maxI + 1) + '월', gold: true },
+            { v: sj.maxV + ' 명', t: '최다 도입월 · ' + lab(sj.maxI), gold: true },
             _isPersonal ? { v: activeJoin + ' 명', t: '도입 인원 중 재직' }
                         : { v: honorsJoin + ' 명', t: '아너스지점 · CM 도입' }
         ])
@@ -17602,7 +17649,7 @@ window.openMoreTools=function(){ toggleMoreTools(true); }; window.closeMoreTools
 </script>
 <script>
 // [새 버전 알림] 화면이 예전 버전으로 남아 있으면(브라우저·홈화면 앱 캐시) 새로고침을 안내한다
-var HP_BUILD = '202612010810';
+var HP_BUILD = '202612010830';
 (function () {
     var asked = false;
     function check() {

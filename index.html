@@ -17712,7 +17712,7 @@ window.openMoreTools=function(){ toggleMoreTools(true); }; window.closeMoreTools
 </script>
 <script>
 // [새 버전 알림] 화면이 예전 버전으로 남아 있으면(브라우저·홈화면 앱 캐시) 새로고침을 안내한다
-var HP_BUILD = '202612032200';
+var HP_BUILD = '202612032210';
 (function () {
     var asked = false;
     function check() {
@@ -18080,7 +18080,7 @@ var HP_BUILD = '202612032200';
         });
     }
 
-    // 신규 입사 FC 환영 (실적 월 ~ 미팅 월 입사자, 한 장에 최대 4명) — 사진 칸은 PowerPoint에서 사진을 넣는 자리
+    // 신규 입사 FC 환영 (실적 월 ~ 미팅 월 입사자, 한 사람당 한 장)
     function newJoiners(M, meetM) {
         var L = [];
         (userDB || []).forEach(function (u) {
@@ -18094,27 +18094,27 @@ var HP_BUILD = '202612032200';
         L.sort(function (a, b) { return a.join < b.join ? -1 : 1; });
         return L;
     }
-    function slideWelcome(p, list, pageNo, pages) {
+    // 한 사람씩 크게 소개 (사진 칸은 PowerPoint에서 사진을 넣는 자리)
+    function slideWelcome(p, m) {
         var s = light(p);
-        s.addText('WELCOME TO HERITAGE', { x: 0.5, y: 0.4, w: 6, h: 0.3, fontFace: FONT, fontSize: 12, bold: true, color: C.gold, charSpacing: 2, margin: 0 });
-        s.addText([{ text: '새로운 가족을 ', options: { color: C.ink } }, { text: '환영합니다', options: { color: C.gold } }], { x: 0.5, y: 0.7, w: 7.5, h: 0.72, fontFace: FONT, fontSize: 32, bold: true, margin: 0 });
-        if (pages > 1) s.addText(pageNo + ' / ' + pages, { x: 8.3, y: 0.45, w: 1.2, h: 0.3, fontFace: FONT, fontSize: 11, color: C.mute, align: 'right', margin: 0 });
-        var tmpl = !list.length;
-        var L = tmpl ? [{ name: '이름', role: 'FC', branch: '소속', join: '입사일', rec: '' }, { name: '이름', role: 'FC', branch: '소속', join: '입사일', rec: '' }] : list;
-        var n = L.length, cw = n >= 4 ? 2.1 : (n === 3 ? 2.6 : 2.85), gap = 0.2, tw = n * cw + (n - 1) * gap, x0 = 5 - tw / 2;
-        L.forEach(function (m, i) {
-            var x = x0 + i * (cw + gap), y = 1.6, h = 3.3;
-            panel(p, s, { x: x, y: y, w: cw, h: h, fill: C.cream, r: 0.14 });
-            // 사진 칸
-            var pw = Math.min(cw - 0.5, 1.55), ph = pw * 1.18, px = x + (cw - pw) / 2, py = y + 0.22;
-            s.addShape(p.shapes.ROUNDED_RECTANGLE, { x: px, y: py, w: pw, h: ph, fill: { color: C.white }, line: { color: C.gold, width: 1.25, dashType: 'dash' }, rectRadius: 0.1 });
-            s.addText([{ text: '📷', options: { fontFace: 'Segoe UI Emoji', fontSize: 20, breakLine: true } }, { text: '사진을 넣어 주세요', options: { fontSize: 10, color: C.mute } }], { x: px, y: py, w: pw, h: ph, fontFace: FONT, align: 'center', valign: 'middle', margin: 0 });
-            var ty = py + ph + 0.15;
-            s.addText([{ text: m.name, options: { bold: true, color: C.ink, fontSize: 21 } }, { text: '  ' + m.role, options: { bold: true, color: C.gold, fontSize: 12 } }], { x: x + 0.1, y: ty, w: cw - 0.2, h: 0.42, fontFace: FONT, align: 'center', valign: 'middle', margin: 0 });
-            s.addText(m.branch, { x: x + 0.1, y: ty + 0.42, w: cw - 0.2, h: 0.28, fontFace: FONT, fontSize: 12, color: C.sub, align: 'center', margin: 0 });
-            s.addText(m.join + (tmpl ? '' : ' 입사') + (m.rec ? '  ·  도입 ' + m.rec : ''), { x: x + 0.1, y: ty + 0.7, w: cw - 0.2, h: 0.26, fontFace: FONT, fontSize: 10, color: C.goldDk, align: 'center', margin: 0 });
+        var tmpl = !m; if (tmpl) m = { name: '이름', role: 'FC', branch: '소속', join: '입사일', rec: '' };
+        // 사진 칸
+        s.addShape(p.shapes.RECTANGLE, { x: 0.55, y: 0.5, w: 3.75, h: 4.55, fill: { color: C.cream }, line: { color: C.cream } });
+        s.addShape(p.shapes.ROUNDED_RECTANGLE, { x: 0.75, y: 0.7, w: 3.35, h: 4.15, fill: { color: C.white }, line: { color: C.gold, width: 1.5, dashType: 'dash' }, rectRadius: 0.12 });
+        s.addText([{ text: '📷', options: { fontFace: 'Segoe UI Emoji', fontSize: 34, breakLine: true } }, { text: '사진을 넣어 주세요', options: { fontSize: 13, color: C.mute } }], { x: 0.75, y: 0.7, w: 3.35, h: 4.15, fontFace: FONT, align: 'center', valign: 'middle', margin: 0 });
+        // 오른쪽 소개
+        var x = 4.8;
+        s.addText('WELCOME TO HERITAGE', { x: x, y: 0.62, w: 4.7, h: 0.3, fontFace: FONT, fontSize: 13, bold: true, color: C.gold, charSpacing: 2, margin: 0 });
+        s.addText([{ text: '새로운 가족을 ', options: { color: C.ink } }, { text: '환영합니다', options: { color: C.gold } }], { x: x, y: 0.95, w: 4.8, h: 0.6, fontFace: FONT, fontSize: 26, bold: true, margin: 0 });
+        s.addShape(p.shapes.LINE, { x: x + 0.02, y: 1.72, w: 0.9, h: 0, line: { color: C.gold, width: 2 } });
+        s.addText([{ text: m.name, options: { bold: true, color: C.ink, fontSize: 54 } }, { text: '  ' + m.role, options: { bold: true, color: C.gold, fontSize: 22 } }], { x: x, y: 1.9, w: 4.8, h: 1.05, fontFace: FONT, valign: 'middle', margin: 0 });
+        [['소속', m.branch], ['입사일', m.join], ['도입자', m.rec || (tmpl ? '도입자' : '-')]].forEach(function (r, k) {
+            var y = 3.12 + k * 0.5;
+            panel(p, s, { x: x, y: y, w: 4.65, h: 0.42, fill: C.cream, r: 0.06 });
+            s.addText(r[0], { x: x + 0.2, y: y, w: 1.0, h: 0.42, fontFace: FONT, fontSize: 13, color: C.goldDk, bold: true, valign: 'middle', margin: 0 });
+            s.addText(r[1], { x: x + 1.2, y: y, w: 3.3, h: 0.42, fontFace: FONT, fontSize: 16, color: C.ink, bold: true, valign: 'middle', margin: 0 });
         });
-        if (tmpl) s.addText('이번 달 새로 입사한 FC가 없어요 · 필요하면 이름과 사진을 직접 넣어 주세요', { x: 0.5, y: 1.3, w: 9, h: 0.25, fontFace: FONT, fontSize: 11, color: C.mute, margin: 0 });
+        s.addText('헤리티지의 새로운 가족이 되신 것을 진심으로 환영합니다!', { x: x, y: 4.62, w: 4.8, h: 0.32, fontFace: FONT, fontSize: 13, color: C.sub, margin: 0 });
     }
 
     function buildPptx(M, meal, A) {
@@ -18128,8 +18128,8 @@ var HP_BUILD = '202612032200';
         slideRank(p, M, d.rank);
         slideClub(p, M, d.club, meal);
         var nj = newJoiners(M, meetM);
-        if (!nj.length) slideWelcome(p, [], 1, 1);
-        for (var q = 0; q < nj.length; q += 4) slideWelcome(p, nj.slice(q, q + 4), q / 4 + 1, Math.ceil(nj.length / 4));
+        if (!nj.length) slideWelcome(p, null);
+        nj.forEach(function (m) { slideWelcome(p, m); });
         slideSection(p, 'SCHEDULE', '이달의 교육일정 및 영업 전략', meal.who1);
         slideWeekly(p);
         slideSchool(p, { tag: '영업 전문가 교육', title: '헤리티지스쿨', when: '(수) 오전 10시', items: ['영업 노하우', '세금 & 재무컨설팅', '개인사업자 & 법인 영업'], circle: '헤리티지\n스쿨', accent: C.navy });

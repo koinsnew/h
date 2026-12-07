@@ -17714,7 +17714,7 @@ window.openMoreTools=function(){ toggleMoreTools(true); }; window.closeMoreTools
 </script>
 <script>
 // [새 버전 알림] 화면이 예전 버전으로 남아 있으면(브라우저·홈화면 앱 캐시) 새로고침을 안내한다
-var HP_BUILD = '202612071910';
+var HP_BUILD = '202612071935';
 (function () {
     var asked = false;
     function check() {
@@ -18479,7 +18479,7 @@ var HP_BUILD = '202612071910';
         lh = lh || 1.22;
         for (var sz = max; sz >= min; sz -= 0.5) {
             var L = wrapLines(t, w, sz);
-            if (L.length * sz * (lh + 0.12) / 72 <= h) return { text: L.join('\n'), size: sz };
+            if (L.length * sz * (lh + 0.12) / 72 <= h * 0.86) return { text: L.join('\n'), size: sz };
         }
         return { text: wrapLines(t, w, min).join('\n'), size: min };
     }
@@ -18533,6 +18533,23 @@ var HP_BUILD = '202612071910';
         var r = function (v) { return Math.round(v / 1e6) * 1e6; };
         return { cur: cur, pre: pre, ok: true, yLo: r(lo), yHi: r(hi) };
     }
+    // 근거 표: 글 양에 맞춰 줄 높이를 정하고 위아래 여백을 넉넉히 둔다
+    function basisRows(p, s, rows, lw, y0, y1) {
+        var tx = 0.55 + 0.15 + lw, w = 9.45 - 0.2 - tx, gap = 0.06, sz, hs;
+        for (sz = 11.5; sz >= 8.5; sz -= 0.5) {
+            hs = rows.map(function (b) { return Math.max(0.42, wrapLines(b[1], w, sz).length * sz * 1.3 / 72 + 0.16); });
+            if (hs.reduce(function (a, b) { return a + b; }, 0) + gap * (rows.length - 1) <= y1 - y0) break;
+        }
+        if (sz < 8.5) sz = 8.5;
+        var y = y0;
+        rows.forEach(function (b, i) {
+            var h = hs[i];
+            box(p, s, 0.55, y, 8.9, h, i % 2 ? C.white : C.soft, C.line);
+            s.addText(b[0], { x: 0.72, y: y, w: lw, h: h, fontFace: F, fontSize: 11.5, bold: true, color: C.blue, valign: 'middle', margin: 0 });
+            s.addText(wrapLines(b[1], w, sz).join('\n'), { x: tx, y: y, w: w, h: h, fontFace: F, fontSize: sz, color: C.ink, valign: 'middle', margin: 0, lineSpacingMultiple: 1.1 });
+            y += h + gap;
+        });
+    }
     function manwon(v) { return Math.round(num(v) / 1e4).toLocaleString() + '만원'; }
 
     // ---------- 공통 ----------
@@ -18548,10 +18565,16 @@ var HP_BUILD = '202612071910';
         return s;
     }
     function box(p, s, x, y, w, h, fill, line) { s.addShape(p.shapes.ROUNDED_RECTANGLE, { x: x, y: y, w: w, h: h, fill: { color: fill || C.soft }, line: { color: line || fill || C.soft, width: 1 }, rectRadius: 0.08 }); }
-    function pill(p, s, x, y, w, t, fg, bg) {
-        s.addShape(p.shapes.ROUNDED_RECTANGLE, { x: x, y: y, w: w, h: 0.3, fill: { color: bg }, line: { color: bg }, rectRadius: 0.15 });
-        s.addText(t, { x: x, y: y, w: w, h: 0.3, fontFace: F, fontSize: 10.5, bold: true, color: fg, align: 'center', valign: 'middle', margin: 0 });
+    // 뱃지: 글자 길이에 맞춰 폭을 넓힌다 (좌우 여백 넉넉히). right=true면 x+w 오른쪽 끝에 맞춘다. 실제 폭을 돌려준다
+    function pill(p, s, x, y, w, t, fg, bg, right, cap) {
+        var need = tw(String(t), 10.5) / 0.86 + 0.42, rw = Math.max(w, need), fs = 10.5;
+        if (cap && rw > cap) { rw = cap; fs = oneLine(t, rw - 0.3, 10.5, 8); }
+        if (right) x = x + w - rw;
+        s.addShape(p.shapes.ROUNDED_RECTANGLE, { x: x, y: y, w: rw, h: 0.34, fill: { color: bg }, line: { color: bg }, rectRadius: 0.17 });
+        s.addText(t, { x: x, y: y, w: rw, h: 0.34, fontFace: F, fontSize: fs, bold: true, color: fg, align: 'center', valign: 'middle', margin: 0 });
+        return rw;
     }
+    function pillW(t, w) { return Math.max(w || 0, tw(String(t), 10.5) / 0.86 + 0.42); }
     function tone(t) { return t === 'good' || t === '낮음' || t === '양호' || t === '참고' ? [C.good, C.goodBg] : (t === 'risk' || t === '높음' || t === '주의' || t === '우선 검토' ? [C.risk, C.riskBg] : [C.warn, C.warnBg]); }
 
     // ---------- 비율 ----------
@@ -18678,12 +18701,13 @@ var HP_BUILD = '202612071910';
     function sHighlights(p, d) {
         var s = base(p, '재무 진단 결과', '03  DIAGNOSIS'), H = (d.highlights || []).slice(0, 6);
         H.forEach(function (h, i) {
-            var col = i % 2, row = Math.floor(i / 2), x = 0.55 + col * 4.5, y = 1.38 + row * 1.25, t = tone(h.tone);
-            box(p, s, x, y, 4.35, 1.12, C.white, C.line);
-            s.addShape(p.shapes.RECTANGLE, { x: x, y: y + 0.12, w: 0.07, h: 0.88, fill: { color: t[0] }, line: { color: t[0] } });
-            pill(p, s, x + 3.35, y + 0.13, 0.85, h.tone === 'good' ? '강점' : h.tone === 'risk' ? '위험' : '주의', t[0], t[1]);
-            T(s, h.title || '', { x: x + 0.25, y: y + 0.1, w: 3.0, h: 0.36, max: 15.5, min: 11, bold: true, one: true });
-            T(s, h.detail || '', { x: x + 0.25, y: y + 0.5, w: 3.95, h: 0.56, max: 12, min: 9.5 });
+            var rows = Math.ceil(H.length / 2), ch = Math.min(1.75, (3.7 - (rows - 1) * 0.16) / rows);
+            var col = i % 2, row = Math.floor(i / 2), x = 0.55 + col * 4.5, y = 1.32 + row * (ch + 0.16), t = tone(h.tone);
+            box(p, s, x, y, 4.35, ch, C.white, C.line);
+            s.addShape(p.shapes.RECTANGLE, { x: x, y: y + 0.14, w: 0.07, h: ch - 0.28, fill: { color: t[0] }, line: { color: t[0] } });
+            var hw = pill(p, s, x + 3.2, y + 0.15, 0.95, h.tone === 'good' ? '강점' : h.tone === 'risk' ? '위험' : '주의', t[0], t[1], true);
+            T(s, h.title || '', { x: x + 0.3, y: y + 0.13, w: 4.15 - 0.3 - hw - 0.15, h: 0.38, max: 15, min: 10.5, bold: true, one: true, valign: 'middle' });
+            T(s, h.detail || '', { x: x + 0.3, y: y + 0.6, w: 3.85, h: ch - 0.7, max: 13, min: 9 });
         });
     }
     // 주의·위험 항목 상세 (방치하면 생기는 문제) — 한 장에 2개
@@ -18693,15 +18717,15 @@ var HP_BUILD = '202612071910';
             var s = base(p, '주의가 필요한 항목 — 이대로 두면 생기는 문제', '03  DIAGNOSIS');
             W.slice(q, q + 2).forEach(function (h, i) {
                 var x = 0.55 + i * 4.5, y = 1.35, w = 4.35, t = tone(h.tone);
-                box(p, s, x, y, w, 3.65, C.white, C.line);
+                box(p, s, x, y, w, 3.75, C.white, C.line);
                 s.addShape(p.shapes.RECTANGLE, { x: x, y: y, w: w, h: 0.07, fill: { color: t[0] }, line: { color: t[0] } });
-                pill(p, s, x + 0.25, y + 0.25, 0.8, h.tone === 'risk' ? '위험' : '주의', t[0], t[1]);
-                T(s, h.title || '', { x: x + 1.15, y: y + 0.2, w: w - 1.35, h: 0.4, max: 18, min: 12, bold: true, one: true, valign: 'middle' });
+                var ww = pill(p, s, x + 0.25, y + 0.26, 0.85, h.tone === 'risk' ? '위험' : '주의', t[0], t[1]);
+                T(s, h.title || '', { x: x + 0.25 + ww + 0.15, y: y + 0.23, w: w - 0.5 - ww - 0.15, h: 0.4, max: 17, min: 11.5, bold: true, one: true, valign: 'middle' });
                 s.addText('현재 상황', { x: x + 0.25, y: y + 0.75, w: 2, h: 0.26, fontFace: F, fontSize: 11, bold: true, color: C.sub, margin: 0 });
-                T(s, h.detail || '', { x: x + 0.25, y: y + 1.02, w: w - 0.5, h: 0.85, max: 13.5, min: 10 });
-                box(p, s, x + 0.2, y + 1.98, w - 0.4, 1.52, t[1]);
-                s.addText('⚠ 이대로 두면', { x: x + 0.38, y: y + 2.06, w: 3, h: 0.28, fontFace: F, fontSize: 12, bold: true, color: t[0], margin: 0 });
-                T(s, h.consequence || '', { x: x + 0.38, y: y + 2.36, w: w - 0.76, h: 1.08, max: 13, min: 9.5, color: C.ink });
+                T(s, h.detail || '', { x: x + 0.25, y: y + 1.02, w: w - 0.5, h: 0.8, max: 13, min: 9.5 });
+                box(p, s, x + 0.2, y + 1.9, w - 0.4, 1.68, t[1]);
+                s.addText('⚠ 이대로 두면', { x: x + 0.4, y: y + 2.0, w: 3, h: 0.28, fontFace: F, fontSize: 12, bold: true, color: t[0], margin: 0 });
+                T(s, h.consequence || '', { x: x + 0.4, y: y + 2.32, w: w - 0.8, h: 1.18, max: 12.5, min: 8.5, color: C.ink });
             });
         }
     }
@@ -18714,23 +18738,24 @@ var HP_BUILD = '202612071910';
             R.slice(q, q + 3).forEach(function (r, i) {
                 var y = 1.55 + i * 1.18, t = tone(r.level);
                 box(p, s, 0.55, y, 8.9, 1.08, C.white, C.line);
-                pill(p, s, 0.72, y + 0.14, 0.8, '위험 ' + (r.level || '보통'), t[0], t[1]);
-                T(s, r.title || '', { x: 0.72, y: y + 0.5, w: 1.7, h: 0.5, max: 14.5, min: 10, bold: true });
-                T(s, r.detail || '', { x: 2.55, y: y + 0.1, w: 3.2, h: 0.9, max: 12, min: 9, color: C.sub, valign: 'middle' });
+                pill(p, s, 0.72, y + 0.13, 1.0, '위험 ' + (r.level || '보통'), t[0], t[1]);
+                T(s, r.title || '', { x: 0.72, y: y + 0.54, w: 1.7, h: 0.46, max: 14, min: 10, bold: true });
+                T(s, r.detail || '', { x: 2.55, y: y + 0.1, w: 3.15, h: 0.88, max: 11.5, min: 9, color: C.sub, valign: 'middle' });
                 box(p, s, 5.85, y + 0.08, 3.5, 0.92, C.riskBg);
-                T(s, r.consequence || '', { x: 5.97, y: y + 0.12, w: 3.28, h: 0.84, max: 12, min: 9, color: C.ink, valign: 'middle' });
+                T(s, r.consequence || '', { x: 6.02, y: y + 0.12, w: 3.18, h: 0.84, max: 11.5, min: 9, color: C.ink, valign: 'middle' });
             });
         }
     }
     function sChecklist(p, d) {
         var s = base(p, '법인 컨설팅 체크리스트', '03  DIAGNOSIS'), L = (d.checklist || []).slice(0, 8);
         L.forEach(function (c, i) {
-            var col = i % 2, row = Math.floor(i / 2), x = 0.55 + col * 4.5, y = 1.32 + row * 0.9, t = tone(c.status);
-            box(p, s, x, y, 4.35, 0.8, C.white, C.line);
-            s.addText(c.status === '참고' ? '□' : '■', { x: x + 0.15, y: y + 0.06, w: 0.3, h: 0.28, fontFace: F, fontSize: 13, color: t[0], margin: 0 });
-            T(s, c.item || '', { x: x + 0.45, y: y + 0.05, w: 2.7, h: 0.3, max: 13.5, min: 10, bold: true, one: true });
-            pill(p, s, x + 3.25, y + 0.07, 0.95, c.status || '', t[0], t[1]);
-            T(s, c.reason || '', { x: x + 0.45, y: y + 0.37, w: 3.8, h: 0.4, max: 10.5, min: 8.5, color: C.sub });
+            var rows = Math.ceil(L.length / 2), ch = Math.min(1.12, (3.6 - (rows - 1) * 0.12) / rows);
+            var col = i % 2, row = Math.floor(i / 2), x = 0.55 + col * 4.5, y = 1.28 + row * (ch + 0.12), t = tone(c.status);
+            box(p, s, x, y, 4.35, ch, C.white, C.line);
+            s.addText(c.status === '참고' ? '□' : '■', { x: x + 0.18, y: y + 0.1, w: 0.3, h: 0.32, fontFace: F, fontSize: 13, color: t[0], margin: 0, valign: 'middle' });
+            var cw = pill(p, s, x + 3.1, y + 0.1, 1.05, c.status || '', t[0], t[1], true);
+            T(s, c.item || '', { x: x + 0.5, y: y + 0.09, w: 4.15 - 0.5 - cw - 0.12, h: 0.36, max: 13, min: 9.5, bold: true, one: true, valign: 'middle' });
+            T(s, c.reason || '', { x: x + 0.5, y: y + 0.5, w: 3.65, h: ch - 0.56, max: 11.5, min: 8.5, color: C.sub });
         });
         s.addText('※ 체크리스트 항목은 법인 컨설팅 상담 체크리스트 기준입니다.', { x: 0.55, y: 4.95, w: 8.9, h: 0.22, fontFace: F, fontSize: 9, color: C.mute, margin: 0 });
     }
@@ -18769,12 +18794,12 @@ var HP_BUILD = '202612071910';
             s.addShape(p.shapes.RECTANGLE, { x: x, y: y, w: w, h: 0.08, fill: { color: i === 0 ? C.navy : C.blue }, line: { color: i === 0 ? C.navy : C.blue } });
             s.addText(String(i + 1).padStart(2, '0'), { x: x + 0.2, y: y + 0.22, w: 1, h: 0.45, fontFace: F, fontSize: 24, bold: true, color: C.blue, margin: 0 });
             T(s, o.title || '', { x: x + 0.2, y: y + 0.72, w: w - 0.4, h: 0.7, max: 16, min: 11, bold: true });
-            var pw = Math.min(w - 0.4, tw(o.product || '', 10.5) + 0.35);
-            pill(p, s, x + 0.2, y + 1.5, pw, o.product || '', C.blue, C.sky);
-            T(s, o.why || '', { x: x + 0.2, y: y + 1.92, w: w - 0.4, h: 1.0, max: 12, min: 9 });
-            s.addShape(p.shapes.LINE, { x: x + 0.2, y: y + 2.97, w: w - 0.4, h: 0, line: { color: C.line, width: 0.75 } });
-            s.addText('기대 효과', { x: x + 0.2, y: y + 3.02, w: w - 0.4, h: 0.22, fontFace: F, fontSize: 10, bold: true, color: C.good, margin: 0 });
-            T(s, o.effect || '', { x: x + 0.2, y: y + 3.24, w: w - 0.4, h: 0.32, max: 10.5, min: 8.5 });
+            var pw = Math.min(w - 0.4, pillW(o.product || ''));
+            pill(p, s, x + 0.2, y + 1.48, pw, o.product || '', C.blue, C.sky, false, w - 0.4);
+            T(s, o.why || '', { x: x + 0.2, y: y + 1.95, w: w - 0.4, h: 0.88, max: 12, min: 9 });
+            s.addShape(p.shapes.LINE, { x: x + 0.2, y: y + 2.86, w: w - 0.4, h: 0, line: { color: C.line, width: 0.75 } });
+            s.addText('기대 효과', { x: x + 0.2, y: y + 2.93, w: w - 0.4, h: 0.22, fontFace: F, fontSize: 10, bold: true, color: C.good, margin: 0 });
+            T(s, o.effect || '', { x: x + 0.2, y: y + 3.16, w: w - 0.4, h: 0.4, max: 10.5, min: 8 });
         });
         if (d.talkTrack && d.talkTrack.length) s.addNotes('[상담 멘트]\n' + d.talkTrack.map(function (t, i) { return (i + 1) + '. ' + t; }).join('\n'));
     }
@@ -18782,53 +18807,43 @@ var HP_BUILD = '202612071910';
     function sPremium(p, d) {
         var s = base(p, '경영인정기보험 적정 보험료', '04  SOLUTIONS'), k = keymanInfo(d);
         if (!k) { T(s, '최근 순이익·영업이익이 적자라 보험료 규모는 이익 개선 후 검토하시길 권합니다. 대신 CEO 유고 시 필요한 보장금액부터 점검해 보세요.', { x: 0.55, y: 1.6, w: 8.9, h: 1.0, max: 18, min: 12 }); return; }
-        box(p, s, 0.55, 1.35, 4.3, 1.5, C.navy);
+        box(p, s, 0.55, 1.35, 4.3, 1.42, C.navy);
         s.addText('적정 월 보험료', { x: 0.8, y: 1.47, w: 3.8, h: 0.3, fontFace: F, fontSize: 13, color: 'C7D2E5', margin: 0 });
         var rng = manwon(k.mLo) + ' ~ ' + manwon(k.mHi);
         s.addText(rng, { x: 0.8, y: 1.75, w: 3.85, h: 0.55, fontFace: F, fontSize: oneLine(rng, 3.85, 28, 16), bold: true, color: C.white, margin: 0 });
-        s.addText('연 ' + won(k.yLo) + ' ~ ' + won(k.yHi), { x: 0.8, y: 2.35, w: 3.8, h: 0.3, fontFace: F, fontSize: 13, color: '9EC1FF', bold: true, margin: 0 });
-        box(p, s, 5.05, 1.35, 4.4, 1.5, C.sky);
+        s.addText('연 ' + won(k.yLo) + ' ~ ' + won(k.yHi), { x: 0.8, y: 2.3, w: 3.8, h: 0.3, fontFace: F, fontSize: 13, color: '9EC1FF', bold: true, margin: 0 });
+        box(p, s, 5.05, 1.35, 4.4, 1.42, C.sky);
         s.addText('권장 사망 보장금액', { x: 5.3, y: 1.47, w: 3.9, h: 0.3, fontFace: F, fontSize: 13, color: C.blue, bold: true, margin: 0 });
         s.addText(won(k.need) + ' 이상', { x: 5.3, y: 1.75, w: 3.95, h: 0.55, fontFace: F, fontSize: oneLine(won(k.need) + ' 이상', 3.95, 28, 16), bold: true, color: C.navy, margin: 0 });
-        s.addText('차입금 + 판관비 6개월분', { x: 5.3, y: 2.35, w: 3.9, h: 0.3, fontFace: F, fontSize: 12, color: C.sub, margin: 0 });
+        s.addText('차입금 + 판관비 6개월분', { x: 5.3, y: 2.3, w: 3.9, h: 0.3, fontFace: F, fontSize: 12, color: C.sub, margin: 0 });
         var basis = [
             ['재원', '최근 ' + k.basis + ' ' + won(k.base) + '의 10~20%를 보험료로 배정 (이익을 쌓아 두는 대신 CEO 리스크 대비 자산으로 전환)'],
             ['유동성', '현금성 자산 ' + won(k.cash) + ' 대비 연 보험료 ' + (k.cash > 0 ? (k.yLo / k.cash * 100).toFixed(0) + '~' + (k.yHi / k.cash * 100).toFixed(0) + '%' : '-') + ' 수준으로 운영자금에 무리가 없는 범위'],
             ['보장', '대표 유고 시 상환 요구될 수 있는 차입금 ' + won(k.borrow) + ' + 6개월 고정비 ' + won(k.sgna6) + '를 보험금으로 대비'],
             ['의견', d.keymanComment || '']
         ];
-        basis.forEach(function (b, i) {
-            var y = 3.0 + i * 0.49;
-            box(p, s, 0.55, y, 8.9, 0.45, i % 2 ? C.white : C.soft, C.line);
-            s.addText(b[0], { x: 0.7, y: y, w: 0.8, h: 0.45, fontFace: F, fontSize: 11.5, bold: true, color: C.blue, valign: 'middle', margin: 0 });
-            T(s, b[1], { x: 1.5, y: y + 0.02, w: 7.85, h: 0.41, max: 11.5, min: 8.5, valign: 'middle', lh: 1.1 });
-        });
+        basisRows(p, s, basis, 0.8, 2.88, 4.95);
         s.addText('※ 보험료 손금 처리·보장 설계는 상품·세법에 따라 달라지므로 계약 전 세무 확인이 필요합니다.', { x: 0.55, y: 4.98, w: 8.9, h: 0.2, fontFace: F, fontSize: 8.5, color: C.mute, margin: 0 });
     }
     // 대표 적정 급여
     function sCeoPay(p, d) {
         var s = base(p, '대표이사 적정 급여', '04  SOLUTIONS'), c = ceoPayInfo(d);
-        box(p, s, 0.55, 1.35, 4.3, 1.5, C.soft);
+        box(p, s, 0.55, 1.35, 4.3, 1.42, C.soft);
         s.addText('현재 임원급여 (총액)', { x: 0.8, y: 1.47, w: 3.8, h: 0.3, fontFace: F, fontSize: 13, color: C.sub, margin: 0 });
         s.addText(c.cur > 0 ? '월 ' + manwon(c.cur / 12) : '자료 없음', { x: 0.8, y: 1.75, w: 3.85, h: 0.55, fontFace: F, fontSize: 26, bold: true, color: C.ink, margin: 0 });
-        s.addText(c.cur > 0 ? '연 ' + won(c.cur) : '', { x: 0.8, y: 2.35, w: 3.8, h: 0.3, fontFace: F, fontSize: 13, color: C.sub, margin: 0 });
-        box(p, s, 5.05, 1.35, 4.4, 1.5, C.navy);
+        s.addText(c.cur > 0 ? '연 ' + won(c.cur) : '', { x: 0.8, y: 2.3, w: 3.8, h: 0.3, fontFace: F, fontSize: 13, color: C.sub, margin: 0 });
+        box(p, s, 5.05, 1.35, 4.4, 1.42, C.navy);
         s.addText('적정 대표 급여', { x: 5.3, y: 1.47, w: 3.9, h: 0.3, fontFace: F, fontSize: 13, color: 'C7D2E5', margin: 0 });
         var rng = c.ok ? '월 ' + manwon(c.yLo / 12) + ' ~ ' + manwon(c.yHi / 12) : '이익 개선 후 검토';
         s.addText(rng, { x: 5.3, y: 1.75, w: 3.95, h: 0.55, fontFace: F, fontSize: oneLine(rng, 3.95, 26, 14), bold: true, color: C.white, margin: 0 });
-        if (c.ok) s.addText('연 ' + won(c.yLo) + ' ~ ' + won(c.yHi), { x: 5.3, y: 2.35, w: 3.9, h: 0.3, fontFace: F, fontSize: 13, color: '9EC1FF', bold: true, margin: 0 });
+        if (c.ok) s.addText('연 ' + won(c.yLo) + ' ~ ' + won(c.yHi), { x: 5.3, y: 2.3, w: 3.9, h: 0.3, fontFace: F, fontSize: 13, color: '9EC1FF', bold: true, margin: 0 });
         var basis = [
             ['이익 규모', c.ok ? '급여 지급 전 영업이익 ' + won(c.pre) + '(영업이익 + 임원급여)의 15~25%를 대표 보수로 책정' : '급여 지급 전 영업이익이 적자라 현재는 보수 인상보다 수익 개선이 우선'],
             ['세율 비교', '법인세는 과세표준 2억 원 초과분 19%, 소득세는 과세표준 1.5억 원 초과분 38% — 급여를 소득세 35% 구간(1.5억 이하) 안에서 정하면 부담을 고르게 나눌 수 있음'],
             ['퇴직금 연계', '임원 퇴직금은 최근 급여를 기준으로 계산되므로, 급여가 너무 낮으면 퇴직금(퇴직소득) 한도도 함께 줄어듦'],
             ['의견', d.ceoPayComment || '']
         ];
-        basis.forEach(function (b, i) {
-            var y = 3.0 + i * 0.49;
-            box(p, s, 0.55, y, 8.9, 0.45, i % 2 ? C.white : C.soft, C.line);
-            s.addText(b[0], { x: 0.7, y: y, w: 1.05, h: 0.45, fontFace: F, fontSize: 11.5, bold: true, color: C.blue, valign: 'middle', margin: 0 });
-            T(s, b[1], { x: 1.75, y: y + 0.02, w: 7.6, h: 0.41, max: 11.5, min: 8.5, valign: 'middle', lh: 1.1 });
-        });
+        basisRows(p, s, basis, 1.05, 2.88, 4.95);
         s.addText('※ 임원 보수는 정관·주주총회 결의로 정한 한도 안에서 지급해야 손금으로 인정됩니다. 개인 상황(다른 소득·부양가족)에 따라 적정액은 달라집니다.', { x: 0.55, y: 4.98, w: 8.9, h: 0.2, fontFace: F, fontSize: 8.5, color: C.mute, margin: 0 });
     }
     function sKeyman(p) {
@@ -18889,8 +18904,8 @@ var HP_BUILD = '202612071910';
             var y = 1.7 + i * 0.64;
             box(p, s, 0.55, y, 8.9, 0.56, i % 2 ? C.white : C.soft, C.line);
             s.addText(r[0], { x: 0.75, y: y, w: 2.4, h: 0.56, fontFace: F, fontSize: 14, bold: true, color: C.ink, valign: 'middle', margin: 0 });
-            s.addText(r[1], { x: 3.15, y: y, w: 3.9, h: 0.56, fontFace: F, fontSize: 11.5, color: C.sub, valign: 'middle', margin: 0 });
-            pill(p, s, 7.1, y + 0.13, 2.2, r[2], C.risk, C.riskBg);
+            var tpw = pill(p, s, 7.05, y + 0.11, 2.25, r[2], C.risk, C.riskBg, true);
+            T(s, r[1], { x: 3.1, y: y + 0.04, w: 9.3 - tpw - 0.15 - 3.1, h: 0.48, max: 11, min: 8.5, color: C.sub, valign: 'middle', lh: 1.1 });
         });
         s.addText('출처: 국세청 보도자료 (2026.2.23) 신고내용 확인 주요 추징 사례 요약', { x: 0.55, y: 4.95, w: 8.9, h: 0.2, fontFace: F, fontSize: 8.5, color: C.mute, margin: 0 });
     }

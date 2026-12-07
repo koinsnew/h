@@ -1637,6 +1637,7 @@ window.HERITAGE_API_URL = 'https://script.google.com/macros/s/AKfycbyMe3UYDXKK5g
                 <button type="button" id="btnCompPerf" onclick="openCompanyPerfModal()" class="ts-tile hidden"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1"/></svg><span>회사별 실적</span></button>
                 <button type="button" onclick="printPage()" class="ts-tile"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg><span>출력</span></button>
                 <button type="button" id="btnMonthlyMeeting" onclick="openMonthlyMeeting()" class="ts-tile hidden"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/><path d="m7 13 3-3 2 2 5-5"/></svg><span>월례미팅</span></button>
+                <button type="button" id="btnMasterClub" onclick="openMasterClub()" class="ts-tile hidden"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 13.9 7 22l5-3 5 3-1.5-8.1"/></svg><span>명인클럽</span></button>
             </div>
         </nav>
 
@@ -17712,7 +17713,7 @@ window.openMoreTools=function(){ toggleMoreTools(true); }; window.closeMoreTools
 </script>
 <script>
 // [새 버전 알림] 화면이 예전 버전으로 남아 있으면(브라우저·홈화면 앱 캐시) 새로고침을 안내한다
-var HP_BUILD = '202612032220';
+var HP_BUILD = '202612071100';
 (function () {
     var asked = false;
     function check() {
@@ -18242,6 +18243,183 @@ var HP_BUILD = '202612032220';
             }).then(function (res) {
                 Swal.fire({ icon: 'success', title: '다운로드 완료!', html: esc(res.file) + '<br><span style="font-size:13px;color:#6B7684">천만클럽 ' + res.data.club.length + '명 · MVP ' + esc(res.data.rank.mvp || '-') + '</span>', confirmButtonColor: '#3182F6' });
             }).catch(function (e) { Swal.fire('PPT를 만들지 못했어요', esc(e && e.message || e), 'error'); });
+        });
+    };
+})();
+</script>
+<script>
+// ===== [명인클럽] 지사장·총무: 해당 월 환산P 100만 이상(쉐어 적용 전, 메인 계약 기준) 달성자 이미지(PNG) =====
+(function () {
+    var MEAL_KEY = 'hp_meeting_meal_v1';   // 월례미팅 천만클럽과 같은 식사 정보
+    var GOAL = 1000000;
+    var FONT = "'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif";
+    var K = { bg: '#252527', blue: '#3B8EEA', line: '#3A3A3F', box: '#1D1D20', white: '#FFFFFF', gray: '#9AA0A8', dim: '#7C818A' };
+
+    function canUse() { try { var r = String(getRole(loggedInUser) || ''); return r.indexOf('지사장') >= 0 || r.indexOf('총무') >= 0; } catch (e) { return false; } }
+    setInterval(function () {
+        var b = document.getElementById('btnMasterClub'); if (!b) return;
+        b.classList.toggle('hidden', !(typeof loggedInUser !== 'undefined' && loggedInUser && canUse()));
+    }, 1000);
+
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function loadMeal() { try { return JSON.parse(localStorage.getItem(MEAL_KEY) || 'null') || {}; } catch (e) { return {}; } }
+    function saveMeal(o) { try { localStorage.setItem(MEAL_KEY, JSON.stringify(o)); } catch (e) { } }
+
+    // 달성자: 본인(메인) 계약의 환산P를 쉐어 전으로 되돌려 합산 (받은 쉐어 계약은 제외)
+    function computeMasters(M) {
+        var map = new Map();
+        allUsersData.forEach(function (d) { if (d.month === M && d.json) map.set(d.name, d.json); });
+        if (M === currentMonth && typeof savedList !== 'undefined' && currentUser) map.set(currentUser, JSON.stringify(savedList));
+        var out = [];
+        map.forEach(function (json, name) {
+            var u = (userDB || []).find(function (x) { return x.name === name; });
+            if (!u || !isValidUser(u)) return;
+            var sum = 0;
+            JSON.parse(json).forEach(function (it) {
+                if (it.type || !it.productKey || it.isWithdrawn || it.isSharedView) return;
+                var my = 1;
+                if (it.shares && it.shares.length) my = 1 - it.shares.reduce(function (a, s) { return a + (parseFloat(s.rate) || 0); }, 0);
+                if (my > 0.001) { sum += (it.pPoint || 0) / my; return; }
+                try { var c = JSON.parse(JSON.stringify(it)); c.shares = []; if (c.attributes) delete c.attributes.briefing; sum += calculateItemMetrics(c).pPoint || 0; } catch (e) { }
+            });
+            if (sum >= GOAL) out.push({ name: name, role: (typeof ogTitle === 'function' ? ogTitle(u) : u.role) || 'FC', p: Math.round(sum) });
+        });
+        out.sort(function (a, b) { return b.p - a.p; });
+        return out;
+    }
+    window.computeMasterClub = computeMasters;
+
+    // ---------- 그리기 (1920×1080) ----------
+    function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+    function txt(g, t, x, y, size, color, weight, align) { g.font = (weight || 400) + ' ' + size + 'px ' + FONT; g.fillStyle = color; g.textAlign = align || 'left'; g.textBaseline = 'alphabetic'; g.fillText(t, x, y); return g.measureText(t).width; }
+    function spaced(g, t, x, y, size, color, weight, gap, alignRight) {
+        g.font = (weight || 400) + ' ' + size + 'px ' + FONT; g.fillStyle = color; g.textAlign = 'left';
+        var w = 0, i; for (i = 0; i < t.length; i++) w += g.measureText(t[i]).width + (i < t.length - 1 ? gap : 0);
+        var cx = alignRight ? x - w : x;
+        for (i = 0; i < t.length; i++) { g.fillText(t[i], cx, y); cx += g.measureText(t[i]).width + gap; }
+    }
+    function iconMedal(g, x, y, s, c) {   // x,y = 가운데
+        g.save(); g.strokeStyle = c; g.fillStyle = c; g.lineWidth = s * 0.11; g.lineJoin = 'round'; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(x - s * 0.28, y + s * 0.22); g.lineTo(x - s * 0.34, y + s * 0.72); g.lineTo(x, y + s * 0.56); g.lineTo(x + s * 0.34, y + s * 0.72); g.lineTo(x + s * 0.28, y + s * 0.22); g.stroke();
+        g.fillStyle = K.bg; g.beginPath(); g.arc(x, y - s * 0.08, s * 0.4, 0, Math.PI * 2); g.fill(); g.stroke();
+        g.fillStyle = c; g.beginPath();
+        for (var k = 0; k < 10; k++) { var a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? s * 0.09 : s * 0.21; g.lineTo(x + r * Math.cos(a), y - s * 0.08 + r * Math.sin(a)); }
+        g.closePath(); g.fill(); g.restore();
+    }
+    function iconFork(g, x, y, s, c) {   // 포크 + 나이프
+        g.save(); g.strokeStyle = c; g.fillStyle = c; g.lineWidth = s * 0.09; g.lineCap = 'round'; g.lineJoin = 'round';
+        var fx = x - s * 0.2;
+        g.beginPath(); g.moveTo(fx, y - s * 0.05); g.lineTo(fx, y + s * 0.5); g.stroke();
+        [-0.14, 0, 0.14].forEach(function (d) { g.beginPath(); g.moveTo(fx + s * d, y - s * 0.48); g.lineTo(fx + s * d, y - s * 0.18); g.stroke(); });
+        g.beginPath(); g.moveTo(fx - s * 0.14, y - s * 0.18); g.quadraticCurveTo(fx - s * 0.14, y - s * 0.02, fx, y - s * 0.02); g.quadraticCurveTo(fx + s * 0.14, y - s * 0.02, fx + s * 0.14, y - s * 0.18); g.stroke();
+        var kx = x + s * 0.24;
+        g.beginPath(); g.moveTo(kx, y + s * 0.5); g.lineTo(kx, y - s * 0.48); g.quadraticCurveTo(kx + s * 0.2, y - s * 0.3, kx + s * 0.16, y + s * 0.05); g.lineTo(kx, y + s * 0.05); g.stroke();
+        g.restore();
+    }
+    function iconClock(g, x, y, s, c) {
+        g.save(); g.strokeStyle = c; g.lineWidth = s * 0.1; g.lineCap = 'round';
+        g.beginPath(); g.arc(x, y, s * 0.45, 0, Math.PI * 2); g.stroke();
+        g.beginPath(); g.moveTo(x, y - s * 0.25); g.lineTo(x, y); g.lineTo(x + s * 0.18, y + s * 0.12); g.stroke(); g.restore();
+    }
+    function iconPin(g, x, y, s, c) {
+        g.save(); g.strokeStyle = c; g.lineWidth = s * 0.1; g.lineJoin = 'round';
+        g.beginPath(); g.arc(x, y - s * 0.12, s * 0.34, Math.PI * 0.8, Math.PI * 2.2); g.lineTo(x, y + s * 0.5); g.closePath(); g.stroke();
+        g.beginPath(); g.arc(x, y - s * 0.12, s * 0.12, 0, Math.PI * 2); g.stroke(); g.restore();
+    }
+    function loadImage(src) {
+        return new Promise(function (ok) { if (!src) return ok(null); var im = new Image(); im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = src; });
+    }
+
+    function draw(M, list, meal, photo) {
+        var W = 1920, H = 1080, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+        var g = cv.getContext('2d');
+        g.fillStyle = K.bg; g.fillRect(0, 0, W, H);
+        var mon = (+M.slice(5, 7)) + '월', yr = M.slice(2, 4);
+        // 왼쪽
+        txt(g, "HERITAGE MASTER'S CLUB", 100, 108, 30, K.blue, 700);
+        txt(g, '헤리티지 명인클럽', 98, 205, 86, K.white, 800);
+        g.lineWidth = 3; g.strokeStyle = K.blue; rr(g, 100, 280, 716, 82, 41); g.stroke();
+        txt(g, yr + '년 ' + mon + ' 달성 조건 · 환산P 1백만 이상 달성', 458, 333, 30, K.blue, 700, 'center');
+        txt(g, '명인클럽 달성자', 100, 462, 31, K.gray, 700);
+        var L = list.slice(0, 12), two = L.length > 5, per = two ? Math.ceil(L.length / 2) : 5;
+        var rowH = two ? Math.min(100, 500 / per) : 100, colW = two ? 520 : 1024;
+        if (!L.length) txt(g, '이번 달 달성자가 없어요 · 다음 달 첫 주인공을 기다립니다', 100, 560, 32, K.dim, 500);
+        // 줄은 다섯 칸을 깔아 둔다 (참고 이미지처럼)
+        var lines = two ? per : 5;
+        for (var c = 0; c < (two ? 2 : 1); c++) for (var r = 0; r < lines; r++) {
+            g.strokeStyle = K.line; g.lineWidth = 2; g.beginPath(); var ly = 505 + (r + 1) * rowH; g.moveTo(100 + c * (colW + 60), ly); g.lineTo(100 + c * (colW + 60) + colW, ly); g.stroke();
+        }
+        L.forEach(function (m, i) {
+            var col = two ? Math.floor(i / per) : 0, row = two ? i % per : i;
+            var x = 100 + col * (colW + 60), base = 505 + row * rowH, cy = base + rowH / 2;
+            var ns = two ? 52 : 64;
+            iconMedal(g, x + 40, cy - 2, two ? 50 : 60, K.blue);
+            var w = txt(g, m.name, x + 110, cy + ns * 0.36, ns, K.white, 800);
+            txt(g, m.role, x + 110 + w + 24, cy + ns * 0.36, two ? 26 : 32, K.blue, 700);
+        });
+        // 오른쪽: 사진 · 축하 식사
+        var rx = 1232, rw = 605, ry = 72, rh = 555;
+        if (photo) {
+            var s = Math.max(rw / photo.width, rh / photo.height), sw = rw / s, sh = rh / s;
+            g.drawImage(photo, (photo.width - sw) / 2, (photo.height - sh) / 2, sw, sh, rx, ry, rw, rh);
+        } else { g.fillStyle = '#2E2E32'; g.fillRect(rx, ry, rw, rh); }
+        if (meal.caption) txt(g, meal.caption, rx + rw, ry + rh + 32, 20, K.gray, 400, 'right');
+        txt(g, '달성자 축하 식사', rx, 700, 32, K.blue, 700);
+        g.fillStyle = K.box; rr(g, rx, 723, rw, 290, 22); g.fill(); g.strokeStyle = K.line; g.lineWidth = 2; g.stroke();
+        [[iconFork, meal.place], [iconClock, meal.time], [iconPin, meal.addr]].forEach(function (a, i) {
+            var cy = 795 + i * 75;
+            a[0](g, rx + 64, cy, 40, K.blue);
+            g.save(); g.beginPath(); g.rect(rx + 110, cy - 40, rw - 130, 80); g.clip();
+            txt(g, a[1] || '-', rx + 112, cy + 11, 30, K.white, 700); g.restore();
+        });
+        spaced(g, 'THE HERITAGE FINANCE', 1874, 1050, 17, '#8A8F98', 500, 4, true);
+        return cv;
+    }
+
+    window.openMasterClub = function () {
+        if (!canUse()) { Swal.fire('지사장·총무만 사용할 수 있어요', '', 'info'); return; }
+        var meal = loadMeal();
+        var def = { place: '오마카세 카메스시 (중식)', time: '12:00 (정오)', addr: '서울 강남구 선릉로121길 7', caption: '카메스시 (강남 · 오마카세)' };
+        Object.keys(def).forEach(function (k) { if (meal[k] == null) meal[k] = def[k]; });
+        var lab = function (t) { return '<label style="display:block;text-align:left;font-size:13px;color:#4E5968;margin:10px 0 4px">' + t + '</label>'; };
+        var field = function (id, label, v) { return lab(label) + '<input id="' + id + '" class="swal2-input" style="margin:0;width:100%;box-sizing:border-box;font-size:15px" value="' + esc(v) + '">'; };
+        Swal.fire({
+            title: '명인클럽 이미지',
+            html: '<div style="text-align:left">'
+                + lab('달성 월').replace('margin:10px 0 4px', 'margin:0 0 4px')
+                + '<input type="month" id="mcMonth" class="swal2-input" style="margin:0;width:100%;box-sizing:border-box" value="' + currentMonth + '">'
+                + '<div id="mcHint" style="font-size:13px;color:#3182F6;margin-top:6px;line-height:1.5"></div>'
+                + '<div style="font-size:14px;font-weight:700;color:#191F28;margin:18px 0 0">달성자 축하 식사</div>'
+                + field('mcPlace', '장소', meal.place) + field('mcTime', '시간', meal.time) + field('mcAddr', '주소', meal.addr) + field('mcCap', '사진 설명', meal.caption)
+                + '<div style="font-size:12px;color:#8B95A1;margin-top:8px">사진은 월례미팅에서 고른 식사 사진을 함께 써요</div>'
+                + '</div>',
+            showCancelButton: true, confirmButtonText: '이미지 다운로드', cancelButtonText: '취소', confirmButtonColor: '#3182F6',
+            didOpen: function () {
+                var upd = function () {
+                    var v = document.getElementById('mcMonth').value; if (!v) return;
+                    var L = computeMasters(v);
+                    document.getElementById('mcHint').textContent = (+v.slice(5, 7)) + '월 달성자 ' + L.length + '명' + (L.length ? ' · ' + L.map(function (x) { return x.name; }).join(', ') : '');
+                };
+                document.getElementById('mcMonth').addEventListener('change', upd); upd();
+            },
+            preConfirm: function () {
+                var v = document.getElementById('mcMonth').value;
+                if (!v) { Swal.showValidationMessage('달성 월을 골라 주세요'); return false; }
+                return { month: v, place: document.getElementById('mcPlace').value.trim(), time: document.getElementById('mcTime').value.trim(), addr: document.getElementById('mcAddr').value.trim(), caption: document.getElementById('mcCap').value.trim() };
+            }
+        }).then(function (r) {
+            if (!r.isConfirmed || !r.value) return;
+            var v = r.value, m = loadMeal();
+            m.place = v.place; m.time = v.time; m.addr = v.addr; m.caption = v.caption; saveMeal(m);
+            var list = computeMasters(v.month);
+            var fonts = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+            fonts.then(function () { return loadImage(m.photo || 'meeting/meal.jpg'); }).then(function (photo) {
+                var cv = draw(v.month, list, m, photo);
+                var url = cv.toDataURL('image/png');
+                var fn = (+v.month.slice(0, 4)) + '년 ' + (+v.month.slice(5, 7)) + '월 명인클럽.png';
+                var a = document.createElement('a'); a.href = url; a.download = fn; document.body.appendChild(a); a.click(); a.remove();
+                Swal.fire({ title: '다운로드 완료!', html: '<img src="' + url + '" alt="명인클럽 이미지 미리보기" style="width:100%;border-radius:10px;margin-bottom:8px"><div style="font-size:13px;color:#6B7684">' + esc(fn) + ' · 달성자 ' + list.length + '명</div>', width: 720, confirmButtonColor: '#3182F6' });
+            });
         });
     };
 })();

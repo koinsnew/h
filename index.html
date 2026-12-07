@@ -17714,7 +17714,7 @@ window.openMoreTools=function(){ toggleMoreTools(true); }; window.closeMoreTools
 </script>
 <script>
 // [새 버전 알림] 화면이 예전 버전으로 남아 있으면(브라우저·홈화면 앱 캐시) 새로고침을 안내한다
-var HP_BUILD = '202612072000';
+var HP_BUILD = '202612071910';
 (function () {
     var asked = false;
     function check() {
@@ -18577,7 +18577,7 @@ var HP_BUILD = '202612072000';
         s.addShape(p.shapes.RECTANGLE, { x: 0.28, y: 0, w: 0.06, h: 5.625, fill: { color: C.blue }, line: { color: C.blue } });
         s.addText('CORPORATE FINANCIAL DIAGNOSIS', { x: 0.95, y: 1.05, w: 8, h: 0.3, fontFace: F, fontSize: 13, bold: true, color: C.blue, charSpacing: 2.5, margin: 0 });
         s.addText((d.company && d.company.name) || meta.corp || '법인', { x: 0.95, y: 1.45, w: 8.6, h: 0.95, fontFace: F, fontSize: 40, bold: true, color: C.ink, margin: 0 });
-        s.addText('재무진단 및 경영 리스크 컨설팅 보고서', { x: 0.95, y: 2.4, w: 8.6, h: 0.55, fontFace: F, fontSize: 22, color: C.sub, margin: 0 });
+        s.addText('종합 법인 컨설팅', { x: 0.95, y: 2.4, w: 8.6, h: 0.55, fontFace: F, fontSize: 22, color: C.sub, margin: 0 });
         s.addShape(p.shapes.LINE, { x: 0.97, y: 3.2, w: 1.2, h: 0, line: { color: C.navy, width: 2.5 } });
         var info = [];
         if (d.company && d.company.ceo) info.push('대표이사 ' + d.company.ceo);
@@ -18936,14 +18936,14 @@ var HP_BUILD = '202612072000';
     function build(d, meta) {
         PAGE.n = 0;
         var p = new PptxGenJS(); p.layout = 'LAYOUT_16x9';
-        p.author = '헤리티지 금융지사'; p.company = '헤리티지 금융지사'; p.title = ((d.company && d.company.name) || meta.corp || '법인') + ' 재무진단 보고서';
+        p.author = '헤리티지 금융지사'; p.company = '헤리티지 금융지사'; p.title = ((d.company && d.company.name) || meta.corp || '법인') + ' 종합 법인 컨설팅 보고서';
         sCover(p, d, meta); PAGE.n = 1;
         sAgenda(p); sSummary(p, d); sIncome(p, d); sBalance(p, d); sRatio(p, d);
         sHighlights(p, d); sWarnDetail(p, d); sRisks(p, d); sChecklist(p, d); sStock(p, d);
         sSolutions(p, d); sPremium(p, d); sCeoPay(p, d); sKeyman(p); sPension(p);
         sTax1(p); sTax2(p); sTax3(p);
         sRoadmap(p, d); sClosing(p, meta);
-        var fn = ((d.company && d.company.name) || meta.corp || '법인').replace(/[\\/:*?"<>|]/g, '') + ' 재무진단 보고서.pptx';
+        var fn = ((d.company && d.company.name) || meta.corp || '법인').replace(/[\\/:*?"<>|]/g, '') + ' 종합 법인 컨설팅 보고서.pptx';
         return p.writeFile({ fileName: fn }).then(function () { return fn; });
     }
     window.__corpBuild = build;
@@ -18962,21 +18962,23 @@ var HP_BUILD = '202612072000';
                 + lab('법인명 (선택)') + '<input id="caCorp" class="swal2-input" style="margin:0;width:100%;box-sizing:border-box;font-size:15px" placeholder="비워 두면 자료에서 읽어요">'
                 + lab('담당 FC') + '<input id="caFc" class="swal2-input" style="margin:0;width:100%;box-sizing:border-box;font-size:15px" value="' + esc(loggedInUser || '') + '">'
                 + lab('연락처 (마지막 장에 표시)') + '<input id="caPhone" class="swal2-input" style="margin:0;width:100%;box-sizing:border-box;font-size:15px" value="' + esc(me.phone || '') + '">'
-                + lab('참고 사항 (선택)') + '<input id="caHint" class="swal2-input" style="margin:0;width:100%;box-sizing:border-box;font-size:15px" placeholder="예) 대표 62세, 자녀 승계 고민, 퇴직금 규정 없음">'
+                + lab('상담 관심사 (여러 개 선택 가능)') + '<div id="caTopics" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
+                + ['가업승계', '법인절세', '가지급금 정리', '법인자금 활용'].map(function (t) { return '<label style="display:flex;align-items:center;gap:6px;min-height:44px;padding:0 8px;border:1px solid #E5E8EB;border-radius:10px;font-size:13px;white-space:nowrap;color:#191F28;cursor:pointer"><input type="checkbox" value="' + t + '" style="width:18px;height:18px;accent-color:#3182F6">' + t + '</label>'; }).join('')
+                + '</div>'
                 + '</div>',
             showCancelButton: true, confirmButtonText: '분석 시작', cancelButtonText: '취소', confirmButtonColor: '#3182F6',
             preConfirm: function () {
                 var f = document.getElementById('caFile').files[0];
                 if (!f) { Swal.showValidationMessage('재무제표 PDF를 골라 주세요'); return false; }
                 if (f.size > 18 * 1024 * 1024) { Swal.showValidationMessage('18MB 이하 파일만 올릴 수 있어요'); return false; }
-                return { f: f, corp: document.getElementById('caCorp').value.trim(), fc: document.getElementById('caFc').value.trim(), phone: document.getElementById('caPhone').value.trim(), hint: document.getElementById('caHint').value.trim() };
+                return { f: f, corp: document.getElementById('caCorp').value.trim(), fc: document.getElementById('caFc').value.trim(), phone: document.getElementById('caPhone').value.trim(), hint: Array.prototype.slice.call(document.querySelectorAll('#caTopics input:checked')).map(function (x) { return x.value; }).join(', ') };
             }
         }).then(function (r) {
             if (!r.isConfirmed || !r.value) return;
             var v = r.value, d0 = new Date();
             var meta = { corp: v.corp, fc: v.fc, phone: v.phone, date: d0.getFullYear() + '. ' + (d0.getMonth() + 1) + '. ' + d0.getDate() + '.' };
             Swal.fire({ title: '재무제표를 분석하고 있어요', html: 'AI가 재무제표를 읽고 진단하는 중이에요<br><span style="font-size:13px;color:#8B95A1">보통 30초~2분 걸려요</span>', allowOutsideClick: false, didOpen: function () { Swal.showLoading(); } });
-            var hint = [v.corp ? '법인명: ' + v.corp : '', v.hint].filter(Boolean).join(' / ');
+            var hint = [v.corp ? '법인명: ' + v.corp : '', v.hint ? '대표님 상담 관심사: ' + v.hint + ' — 진단·솔루션·상담 멘트·실행 계획을 이 관심사 중심으로 구성해 주세요' : ''].filter(Boolean).join(' / ');
             Promise.all([readB64(v.f).then(function (b) { return call('corpAnalyze', [b, v.f.type || 'application/pdf', hint]); }), loadPptx()]).then(function (x) {
                 var res = x[0];
                 if (!res || !res.ok) throw new Error((res && res.error) || '분석에 실패했어요');

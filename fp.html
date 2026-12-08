@@ -523,10 +523,14 @@
       return `<div class="report-title">지금 금융 지표<span class="mk-asof">${fpE(d.asOf || '')} 검색 기준</span></div>
         <div class="mk-grid" style="margin-top:0">${d.market.map(m => `<div class="mk-item"><p>${fpE(m.label)}</p><strong>${fpE(m.value)}</strong><small>${fpE(m.note)}</small></div>`).join('')}</div>`;
     }
+    function fpPerks(x) { const p = Array.isArray(x.perks) ? x.perks.filter(Boolean) : (x.perks ? [x.perks] : []); return p; }
     function fpShortHtml(d) {
       if (!d.shortTerm || !d.shortTerm.length) return `<div class="recommend-item">은행 적금: <strong>시중은행 정기적금</strong></div>
               <div class="recommend-item">달러 RP: <strong>유안타증권 달러RP (연 3.5%)</strong></div>`;
-      return d.shortTerm.map(x => `<div class="recommend-item">${fpE(x.kind)}: <strong>${fpE(x.name)}</strong>${x.note ? `<span style="font-size:12px;color:#8B95A1">${fpE(x.note)}</span>` : ''}</div>`).join('');
+      return d.shortTerm.map(x => { const pk = fpPerks(x); return `<div class="recommend-item">${fpE(x.kind)}: <strong>${fpE(x.name)}</strong>`
+        + (x.base ? `<span style="display:block;font-size:12.5px;color:#4E5968;margin-top:2px">기본금리 ${fpE(x.base)}</span>` : '')
+        + (pk.length ? `<span style="display:block;margin-top:4px;padding:8px 10px;background:#fff;border-radius:8px;font-size:12px;color:#4E5968;line-height:1.6"><b style="color:#1B64DA">우대조건</b><br>${pk.map(t => '· ' + fpE(t)).join('<br>')}</span>` : '')
+        + (x.note ? `<span style="display:block;font-size:12px;color:#8B95A1;margin-top:3px">${fpE(x.note)}</span>` : '') + `</div>`; }).join('');
     }
     function fpUpdatesHtml(d) {
       let h = '';
@@ -792,6 +796,10 @@
       .rp-rec .it .st{margin-bottom:6px}
       .rp-rec .it .st small{display:block;width:auto;line-height:1.5}
       .rp-rec .it .nt{display:block;font-size:11px;font-weight:500;color:#8B95A1;line-height:1.5}
+      .rp-rec .it .st{margin-bottom:10px}
+      .rp-rec .it .bs{display:block;font-size:11.5px;font-weight:500;color:#4E5968;line-height:1.5}
+      .rp-rec .it .pk{display:block;margin:4px 0 3px;padding:7px 10px;background:#F6F8FB;border-radius:8px;font-size:11px;font-weight:500;color:#4E5968;line-height:1.6}
+      .rp-rec .it .pk b{display:block;font-size:11px;font-weight:800;color:#1E6EE8}
       .rp-mk{display:flex;flex-wrap:wrap;margin:12px -5px 0}
       .rp-mk>div{width:calc(33.333% - 10px);margin:0 5px 10px;padding:12px 13px;border:1px solid #E5E8EB;border-radius:12px}
       .rp-mk p{margin:0;font-size:11.5px;font-weight:700;color:#6B7684}
@@ -875,7 +883,7 @@
       B.push(row(3, `<div class="t">실손의료비 · 3대 질병</div>수술 · 입원 · 사망 · 기타 보장을 이 금액 안에서 점검합니다.`));
       B.push(`<h2 class="rp-h"><em>3</em>리스크 관리</h2><div class="rp-text">${rpClean(data.risk)}</div>`);
       B.push(`<h2 class="rp-h"><em>4</em>추천 금융상품<span>${ymd} 기준</span></h2>
-        <div class="rp-rec"><div class="tg">단기<small>1~3년</small></div><div class="it">${(data.shortTerm && data.shortTerm.length) ? data.shortTerm.map(x => `<div class="st"><small>${rpEsc(x.kind)}</small>${rpEsc(x.name)}${x.note ? `<span class="nt">${rpEsc(x.note)}</span>` : ''}</div>`).join('') : '<div><small>은행 적금</small>시중은행 정기적금</div><div><small>달러 RP</small>유안타증권 달러RP (연 3.5%)</div>'}</div></div>
+        <div class="rp-rec"><div class="tg">단기<small>1~3년</small></div><div class="it">${(data.shortTerm && data.shortTerm.length) ? data.shortTerm.map(x => { const pk = fpPerks(x); return `<div class="st"><small>${rpEsc(x.kind)}</small>${rpEsc(x.name)}${x.base ? `<span class="bs">기본금리 ${rpEsc(x.base)}</span>` : ''}${pk.length ? `<span class="pk"><b>우대조건</b>${pk.map(t => '· ' + rpEsc(t)).join('<br>')}</span>` : ''}${x.note ? `<span class="nt">${rpEsc(x.note)}</span>` : ''}</div>`; }).join('') : '<div><small>은행 적금</small>시중은행 정기적금</div><div><small>달러 RP</small>유안타증권 달러RP (연 3.5%)</div>'}</div></div>
         <div class="rp-rec"><div class="tg">중기<small>5년 이상</small></div><div class="it"><div>카디프생명 시그니처ETF변액저축보험</div></div></div>
         <div class="rp-rec"><div class="tg">장기<small>10년 이상</small></div><div class="it"><div>AIA 안심+ 프라임 달러종신보험</div><div>메트라이프 백만인을 위한 달러종신보험</div><div>AIA 글로벌 파워 미국달러 연금보험</div></div></div>
         <p class="rp-note">금리와 상품 조건은 작성일 기준이며 바뀔 수 있습니다. 가입 전 상품설명서와 약관을 꼭 확인해 주세요.</p>`);

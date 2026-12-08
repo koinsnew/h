@@ -98,6 +98,17 @@
     .insurance-sub{font-size:13px;color:var(--ink);font-weight:700}
 
     .recommend-box{background:#F9FAFB;border-radius:14px;padding:14px 14px 8px;margin-bottom:10px}
+    .mk-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:-14px 0 26px}
+    .mk-item{border:1px solid #E5E8EB;border-radius:12px;padding:11px 12px}
+    .mk-item p{margin:0;font-size:12px;font-weight:700;color:#6B7684}
+    .mk-item strong{display:block;margin-top:4px;font-size:15px;font-weight:800;color:#191F28;letter-spacing:-0.02em}
+    .mk-item small{display:block;margin-top:3px;font-size:11px;color:#8B95A1;line-height:1.4}
+    .mk-asof{font-size:12px;color:#8B95A1;font-weight:500;margin-left:6px}
+    .up-item{padding:12px 0;border-bottom:1px solid #F2F4F6}
+    .up-item b{display:block;font-size:14px;color:#191F28;margin-bottom:4px}
+    .up-item p{margin:0;font-size:13.5px;color:#4E5968;line-height:1.6;word-break:keep-all}
+    .src-list{margin:14px 0 0;padding:0;list-style:none;font-size:11.5px;line-height:1.7}
+    .src-list a{color:#6B7684;text-decoration:underline;word-break:break-all}
     .recommend-title{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:8px;display:flex;flex-direction:column;gap:2px}
     .recommend-title span{font-size:12px;color:var(--ink-4);font-weight:500}
     .recommend-item{font-size:13px;margin-bottom:8px;padding-left:10px;position:relative;color:var(--ink-4);line-height:1.45}
@@ -251,7 +262,7 @@
   
   <div class="loading-overlay" id="loading">
     <div class="loading-spinner"></div>
-    <div>설계안을 만드는 중이에요</div>
+    <div id="loadingMsg">설계안을 만드는 중이에요<br><small style="font-size:12px;opacity:.75">최신 금리·제도를 찾느라 30초쯤 걸려요</small></div>
   </div>
 
   
@@ -505,6 +516,25 @@
     }
 
     
+    // ── 최신 정보(Claude 웹 검색) 블록: 값이 없으면 빈 문자열 ──
+    function fpE(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    function fpMarketHtml(d) {
+      if (!d.market || !d.market.length) return '';
+      return `<div class="report-title">지금 금융 지표<span class="mk-asof">${fpE(d.asOf || '')} 검색 기준</span></div>
+        <div class="mk-grid" style="margin-top:0">${d.market.map(m => `<div class="mk-item"><p>${fpE(m.label)}</p><strong>${fpE(m.value)}</strong><small>${fpE(m.note)}</small></div>`).join('')}</div>`;
+    }
+    function fpShortHtml(d) {
+      if (!d.shortTerm || !d.shortTerm.length) return `<div class="recommend-item">은행 적금: <strong>세람저축은행 펫밀리 정기적금 (최고 연 5.0%)</strong></div>
+              <div class="recommend-item">달러 RP: <strong>유안타증권 달러RP (연 3.5%)</strong></div>`;
+      return d.shortTerm.map(x => `<div class="recommend-item">${fpE(x.kind)}: <strong>${fpE(x.name)}</strong>${x.note ? `<span style="font-size:12px;color:#8B95A1">${fpE(x.note)}</span>` : ''}</div>`).join('');
+    }
+    function fpUpdatesHtml(d) {
+      let h = '';
+      if (d.updates && d.updates.length) h += `<div class="report-title" style="margin-top:26px">5. 지금 알아두면 좋은 최신 정보</div>` + d.updates.map(u => `<div class="up-item"><b>${fpE(u.title)}</b><p>${fpE(u.detail)}</p></div>`).join('');
+      if (d.sources && d.sources.length) h += `<ul class="src-list">${d.sources.map(x => `<li><a href="${fpE(x.url)}" target="_blank" rel="noopener">${fpE(x.title)}</a></li>`).join('')}</ul>`;
+      return h;
+    }
+
     function showResult(response) {
       document.getElementById('loading').style.display = 'none';
       if (!response.success) { alert(response.error); return; }
@@ -579,6 +609,7 @@
           <div id="report-part-1">
             <div class="report-title">1. 재무 현황 분석</div>
             <div class="analysis-text">${data.analysis}</div>
+            ${fpMarketHtml(data)}
 
             ${expenseTableHtml}
 
@@ -648,8 +679,7 @@
             <div class="report-title">4. 추천 금융상품</div>
             <div class="recommend-box">
               <div class="recommend-title">단기 상품 (1~3년)<span>| ${dateString}</span></div>
-              <div class="recommend-item">은행 적금: <strong>세람저축은행 펫밀리 정기적금 (최고 연 5.0%)</strong></div>
-              <div class="recommend-item">달러 RP: <strong>유안타증권 달러RP (연 3.5%)</strong></div>
+              ${fpShortHtml(data)}
             </div>
             <div class="recommend-box">
               <div class="recommend-title">중기 상품 (5년 이상)<span>| ${dateString}</span></div>
@@ -661,6 +691,7 @@
               <div class="recommend-item"><strong>iM라이프 마이솔루션AI변액연금S</strong></div>
               <div class="recommend-item"><strong>IBK 연금액평생보증받는 변액연금보험</strong></div>
             </div>
+            ${fpUpdatesHtml(data)}
           </div>
         </div>
 
@@ -758,6 +789,18 @@
       .rp-rec .it{flex:1;font-size:13px;line-height:1.8;color:#191F28;font-weight:600}
       .rp-rec .it small{display:inline-block;width:62px;font-size:11.5px;font-weight:600;color:#8B95A1}
       .rp-note{margin-top:9px;font-size:11px;color:#8B95A1;line-height:1.6}
+      .rp-rec .it .st{margin-bottom:6px}
+      .rp-rec .it .st small{display:block;width:auto;line-height:1.5}
+      .rp-rec .it .nt{display:block;font-size:11px;font-weight:500;color:#8B95A1;line-height:1.5}
+      .rp-mk{display:flex;flex-wrap:wrap;margin:12px -5px 0}
+      .rp-mk>div{width:calc(33.333% - 10px);margin:0 5px 10px;padding:12px 13px;border:1px solid #E5E8EB;border-radius:12px}
+      .rp-mk p{margin:0;font-size:11.5px;font-weight:700;color:#6B7684}
+      .rp-mk strong{display:block;margin-top:5px;font-size:16px;font-weight:800;letter-spacing:-0.02em}
+      .rp-mk small{display:block;margin-top:4px;font-size:10.5px;color:#8B95A1;line-height:1.45}
+      .rp-up>div{padding:12px 0;border-bottom:1px solid #F2F4F6}
+      .rp-up>div:first-child{border-top:1px solid #191F28}
+      .rp-up b{display:block;font-size:13.5px;font-weight:800;margin-bottom:4px}
+      .rp-up p{margin:0;font-size:12.5px;line-height:1.65;color:#4E5968;word-break:keep-all}
       .rp-steps{display:flex}
       .rp-step{flex:1;margin-right:10px;padding:16px 16px 15px;border-radius:14px;background:#F7F8FA}
       .rp-step:last-child{margin-right:0}
@@ -809,6 +852,8 @@
         <div class="rp-bar">${segs.map(x => `<span style="width:${(Number(x[1]) || 0) / sum * 100}%;background:${x[2]}"></span>`).join('')}</div>
         <div class="rp-tiles">${segs.map(x => `<div class="rp-tile"><div class="k"><i style="background:${x[2]}"></i>${x[0]}</div><div class="v">${(Number(x[1]) || 0).toLocaleString()}원</div><div class="p">${pct(x[1])}%</div></div>`).join('')}</div>`);
       B.push(`<h2 class="rp-h"><em>1</em>재무 현황 분석</h2><div class="rp-text">${rpClean(data.analysis)}</div>`);
+      if (data.market && data.market.length) B.push(`<h2 class="rp-h">지금 금융 지표<span>${rpEsc(data.asOf || ymd)} 검색 기준</span></h2>
+        <div class="rp-mk">${data.market.map(m => `<div><p>${rpEsc(m.label)}</p><strong>${rpEsc(m.value)}</strong><small>${rpEsc(m.note)}</small></div>`).join('')}</div>`);
       // 고정지출 상세
       const exp = getExpenseDetails();
       if (exp.length) {
@@ -830,10 +875,12 @@
       B.push(row(3, `<div class="t">실손의료비 · 3대 질병</div>수술 · 입원 · 사망 · 기타 보장을 이 금액 안에서 점검합니다.`));
       B.push(`<h2 class="rp-h"><em>3</em>리스크 관리</h2><div class="rp-text">${rpClean(data.risk)}</div>`);
       B.push(`<h2 class="rp-h"><em>4</em>추천 금융상품<span>${ymd} 기준</span></h2>
-        <div class="rp-rec"><div class="tg">단기<small>1~3년</small></div><div class="it"><div><small>은행 적금</small>세람저축은행 펫밀리 정기적금 (최고 연 5.0%)</div><div><small>달러 RP</small>유안타증권 달러RP (연 3.5%)</div></div></div>
+        <div class="rp-rec"><div class="tg">단기<small>1~3년</small></div><div class="it">${(data.shortTerm && data.shortTerm.length) ? data.shortTerm.map(x => `<div class="st"><small>${rpEsc(x.kind)}</small>${rpEsc(x.name)}${x.note ? `<span class="nt">${rpEsc(x.note)}</span>` : ''}</div>`).join('') : '<div><small>은행 적금</small>세람저축은행 펫밀리 정기적금 (최고 연 5.0%)</div><div><small>달러 RP</small>유안타증권 달러RP (연 3.5%)</div>'}</div></div>
         <div class="rp-rec"><div class="tg">중기<small>5년 이상</small></div><div class="it"><div>카디프생명 시그니처ETF변액저축보험</div><div>메트라이프 백만인을 위한 달러종신보험Plus</div></div></div>
         <div class="rp-rec"><div class="tg">장기<small>10년 이상</small></div><div class="it"><div>iM라이프 마이솔루션AI변액연금S</div><div>IBK 연금액평생보증받는 변액연금보험</div></div></div>
         <p class="rp-note">금리와 상품 조건은 작성일 기준이며 바뀔 수 있습니다. 가입 전 상품설명서와 약관을 꼭 확인해 주세요.</p>`);
+      if (data.updates && data.updates.length) B.push(`<h2 class="rp-h"><em>5</em>지금 알아두면 좋은 최신 정보<span>${rpEsc(data.asOf || ymd)} 기준</span></h2>
+        <div class="rp-up">${data.updates.map(u => `<div><b>${rpEsc(u.title)}</b><p>${rpEsc(u.detail)}</p></div>`).join('')}</div>`);
       B.push(`<h2 class="rp-h">앞으로 이렇게 진행합니다</h2>
         <div class="rp-steps">
           <div class="rp-step"><i>1</i><b>통장 나누기</b><p>생활비 · 저축 · 비상금 통장을 나누고 급여일 다음 날로 자동이체를 겁니다.</p></div>
@@ -842,7 +889,7 @@
         </div>`);
       B.push(`<div class="rp-sign"><div class="m"><p>${rpEsc(info.name)} 고객님의 <b>${rpEsc(info.goal)}</b> 목표,<br>끝까지 함께 챙기겠습니다.</p></div>
         <div class="w"><strong style="margin-top:0">헤리티지 금융지사</strong>${who ? '<small style="margin-top:5px;font-size:12.5px;color:#D6E2F5;font-weight:600">' + rpEsc(who.name) + (who.role ? ' ' + rpEsc(who.role) : '') + '</small>' : ''}</div></div>
-        <p class="rp-disc">본 리포트는 입력하신 정보를 바탕으로 만든 재무설계 참고 자료이며, 수익이나 원금을 보장하지 않습니다. 투자 상품은 원금 손실이 생길 수 있고, 보험 상품은 가입 조건에 따라 보장 내용이 달라집니다. 자세한 내용은 담당 컨설턴트와 상담해 주세요.</p>`);
+        <p class="rp-disc">본 리포트는 입력하신 정보를 바탕으로 만든 재무설계 참고 자료이며, 수익이나 원금을 보장하지 않습니다. 투자 상품은 원금 손실이 생길 수 있고, 보험 상품은 가입 조건에 따라 보장 내용이 달라집니다. 자세한 내용은 담당 컨설턴트와 상담해 주세요.</p>${(data.sources && data.sources.length) ? `<p class="rp-disc" style="margin-top:6px">참고 자료: ${data.sources.map(x => rpEsc(x.title)).join(' · ')}</p>` : ''}`);
       return B.map(b => typeof b === 'string' ? { cls: '', html: b } : b);
     }
 

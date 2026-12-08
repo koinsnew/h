@@ -160,6 +160,21 @@
     .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);width:max-content;max-width:calc(100% - 32px);padding:13px 18px;border-radius:14px;background:rgba(25,31,40,.92);color:#fff;font-size:14.5px;font-weight:500;line-height:1.45;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .3s cubic-bezier(.16,1,.3,1);z-index:2000;word-break:keep-all}
     .toast.on{opacity:1;transform:translate(-50%,0)}
     .field-err{border-color:var(--danger)!important;background:#FFF5F6!important}
+    .cl-card{margin:0 0 14px;padding:16px;border-radius:18px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+    .cl-card h3{margin:0 0 4px;font-size:15px;font-weight:800;color:var(--ink,#191F28)}
+    .cl-card p{margin:0 0 12px;font-size:13px;color:#6B7684;line-height:1.5;word-break:keep-all}
+    .cl-url{display:block;padding:10px 12px;border-radius:12px;background:#F2F4F6;font-size:12.5px;color:#4E5968;word-break:break-all;margin-bottom:10px}
+    .cl-btns{display:flex;flex-wrap:wrap;gap:8px}
+    .cl-btns button{flex:1;height:44px;border:none;border-radius:12px;font-size:14.5px;font-weight:700;cursor:pointer;background:#E8F3FF;color:#1B64DA}
+    .cl-btns button.dark{flex:1 1 100%;background:#191F28;color:#fff}
+    .cl-btns button:active{transform:scale(.98)}
+    .cl-badge{display:inline-block;min-width:20px;padding:1px 7px;margin-left:4px;border-radius:10px;background:#F04452;color:#fff;font-size:12px;line-height:18px}
+    .cl-item{display:block;width:100%;text-align:left;padding:14px;margin-bottom:8px;border:1px solid #E5E8EB;border-radius:14px;background:#fff;cursor:pointer;font:inherit}
+    .cl-item b{font-size:15px;color:#191F28}
+    .cl-item .st{float:right;font-size:12px;font-weight:700;color:#F04452}
+    .cl-item .st.done{color:#8B95A1}
+    .cl-item small{display:block;margin-top:4px;font-size:12.5px;color:#6B7684;line-height:1.5}
+    .cl-empty{padding:30px 0;text-align:center;color:#8B95A1;font-size:14px}
   </style>
 </head>
 <body>
@@ -171,6 +186,16 @@
     </div>
 
     <div class="content">
+      <div class="cl-card" id="custLinkCard" hidden>
+        <h3>고객에게 지출 입력 링크 보내기</h3>
+        <p>내 전용 링크예요. 고객이 이 링크로 지출 내역을 입력하면 메일로 알려 드리고, <b>고객 입력 불러오기</b>로 바로 설계할 수 있어요. 여러 고객에게 계속 써도 돼요.</p>
+        <span class="cl-url" id="custLinkUrl">링크를 만드는 중…</span>
+        <div class="cl-btns">
+          <button type="button" onclick="copyCustLink()">링크 복사</button>
+          <button type="button" onclick="shareCustLink()">공유하기</button>
+          <button type="button" class="dark" onclick="openCustList()">고객 입력 불러오기<span class="cl-badge" id="custNewBadge" hidden>0</span></button>
+        </div>
+      </div>
       <form id="financialForm">
         <div class="form-section">
           <h2 class="section-label">기본 정보</h2>
@@ -316,6 +341,16 @@
     </div>
   </div>
 
+  <div class="modal-overlay" id="custListModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span>고객이 보낸 지출 내역</span>
+        <button type="button" onclick="document.getElementById('custListModal').classList.remove('active')" aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="modal-body" id="custListBody"><div class="cl-empty">불러오는 중…</div></div>
+    </div>
+  </div>
+
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
@@ -339,7 +374,7 @@
     });
 
     
-    const expenseItems = ['월세','관리비','공과금(전기/수도)','대출이자','통신(TV/인터넷)','구독료(OTT 등)','핸드폰 요금','차량(할부/렌트)','주차비','유류비','대중교통비','각종 회비','부모님 용돈','기부금'];
+    const expenseItems = ['월세','관리비','공과금(전기/수도)','대출이자','통신(TV/인터넷)','구독료(OTT 등)','핸드폰 요금','차량(할부/렌트)','주차비','유류비','대중교통비','각종 회비','부모님 용돈','기부금','보험료','자녀 교육비'];
     const expenseContainer = document.getElementById('expenseInputs');
 
     expenseItems.forEach(item => {
@@ -392,7 +427,9 @@
         children:  document.getElementById('children').value,
         housing:   document.getElementById('housing').value,
         goal:      document.getElementById('goal').value,
-        expense:   document.getElementById('expense').value
+        expense:   document.getElementById('expense').value,
+        expenseDetails: getExpenseDetails(),
+        custId:    window.__custId || ''
       };
     }
 
@@ -516,6 +553,78 @@
     }
 
     
+
+    // ── 고객 링크 (로그인한 FC 전용) ──
+    let custLink = '', custList = [];
+    function hpRun() { try { const p = window.parent; if (p && p !== window && p.google && p.google.script) return p.google.script.run; } catch (e) { } return (window.google && google.script) ? google.script.run : null; }
+    function hpUser() { try { const p = window.parent; if (p && p !== window) { if (typeof p.hpGetUser === 'function') return String(p.hpGetUser() || ''); if (p.loggedInUser) return String(p.loggedInUser); } } catch (e) { } return ''; }
+    function initCustLink() {
+      const run = hpRun(), me = hpUser();
+      if (!run || !me) return;
+      document.getElementById('custLinkCard').hidden = false;
+      run.withSuccessHandler(r => { custLink = r.url; document.getElementById('custLinkUrl').textContent = r.url; })
+         .withFailureHandler(e => { document.getElementById('custLinkUrl').textContent = '링크를 만들지 못했어요: ' + e.message; })
+         .fpMyLink(me);
+      loadCustList(false);
+    }
+    function loadCustList(show) {
+      const run = hpRun(), me = hpUser(); if (!run || !me) return;
+      run.withSuccessHandler(list => {
+        custList = list || [];
+        const n = custList.filter(x => x.status === '미확인').length, b = document.getElementById('custNewBadge');
+        b.hidden = !n; b.textContent = n;
+        if (show) renderCustList();
+      }).withFailureHandler(e => { if (show) document.getElementById('custListBody').innerHTML = '<div class="cl-empty">불러오지 못했어요: ' + fpE(e.message) + '</div>'; })
+        .fpCustomerList(me);
+    }
+    function renderCustList() {
+      const box = document.getElementById('custListBody');
+      if (!custList.length) { box.innerHTML = '<div class="cl-empty">아직 들어온 입력이 없어요.<br>링크를 고객에게 보내 보세요.</div>'; return; }
+      box.innerHTML = custList.map((x, i) => `<button type="button" class="cl-item" onclick="pickCust(${i})"><span class="st ${x.status === '미확인' ? '' : 'done'}">${x.status === '미확인' ? '새 입력' : fpE(x.status)}</span>
+        <b>${fpE(x.name)}</b> <span style="font-size:13px;color:#6B7684">${fpE(x.birthTxt)}</span>
+        <small>월 고정지출 ${Number(x.total).toLocaleString()}원 · ${fpE(x.at)}${x.memo ? '<br>메모: ' + fpE(x.memo) : ''}</small></button>`).join('');
+    }
+    function openCustList() {
+      document.getElementById('custListBody').innerHTML = '<div class="cl-empty">불러오는 중…</div>';
+      document.getElementById('custListModal').classList.add('active');
+      loadCustList(true);
+    }
+    function pickCust(i) {
+      const x = custList[i]; if (!x) return;
+      document.getElementById('name').value = x.name;
+      document.getElementById('birthDate').value = x.birth;
+      // 지출 항목 채우기: 같은 이름 칸에 넣고, 목록에 없는 항목은 첫 칸(총액 칸)에 합친다
+      const rows = [...document.querySelectorAll('#expenseInputs .expense-row')];
+      rows.forEach(r => { const a = r.querySelector('.sub-expense'); if (a) a.value = ''; const c = r.querySelector('.custom-label-input'); if (c) c.value = ''; });
+      let etc = 0, etcNames = [];
+      (x.items || []).forEach(it => {
+        const row = rows.find(r => { const l = r.querySelector('label'); return l && l.textContent.trim() === it.label; });
+        if (row) row.querySelector('.sub-expense').value = formatNum(String(it.amount));
+        else { etc += Number(it.amount) || 0; etcNames.push(it.label); }
+      });
+      if (etc > 0) { const r0 = rows[0]; r0.querySelector('.custom-label-input').value = etcNames.join('·').slice(0, 30); r0.querySelector('.sub-expense').value = formatNum(String(etc)); }
+      updateModalTotal(); confirmExpense();
+      window.__custId = x.id;
+      document.getElementById('custListModal').classList.remove('active');
+      toast(x.name + ' 고객님 지출을 불러왔어요. 급여·목표를 넣고 설계해 주세요.');
+    }
+    function copyCustLink() {
+      if (!custLink) return;
+      const done = () => toast('링크를 복사했어요. 고객에게 보내 주세요.');
+      (navigator.clipboard ? navigator.clipboard.writeText(custLink) : Promise.reject()).then(done).catch(() => {
+        const t = document.createElement('textarea'); t.value = custLink; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('복사가 안 되면 링크를 길게 눌러 복사해 주세요.'); } t.remove();
+      });
+    }
+    function shareCustLink() {
+      if (!custLink) return;
+      const text = '재무설계를 위해 월 고정지출을 입력해 주세요. 입력하신 내용은 담당 컨설턴트만 확인합니다.';
+      if (navigator.share) navigator.share({ title: '헤리티지 재무설계 지출 입력', text: text, url: custLink }).catch(() => { });
+      else copyCustLink();
+    }
+    // 새로 설계를 시작할 때(이름을 바꾸면) 불러온 고객 표시를 지운다
+    document.getElementById('name').addEventListener('input', () => { window.__custId = ''; });
+    initCustLink();
+
     // ── 최신 정보(Claude 웹 검색) 블록: 값이 없으면 빈 문자열 ──
     function fpE(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
     function fpMarketHtml(d) {

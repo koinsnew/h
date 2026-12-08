@@ -3335,6 +3335,7 @@ function applyBranchGoalForMonth() {
     let savedList = []; 
     let commChart = null;
     let loggedInUser = ""; 
+    window.hpGetUser = function () { return loggedInUser; };   // 재무설계 창(iframe)에서 로그인 사용자 이름을 읽는다
     let currentUser = ""; 
     let currentMonth = "2026-01"; 
     let allUsersData = []; 
@@ -9556,7 +9557,7 @@ function linkify(text) {
              const iframe = document.createElement('iframe');
              iframe.style.cssText = 'width:100%;height:100%;border:none;background:#F2F4F6;padding-top:env(safe-area-inset-top)';
              iframe.title = '재무설계';
-             iframe.src = 'fp.html?v=8';
+             iframe.src = 'fp.html?v=9';
              container.innerHTML = '';
              container.appendChild(iframe);
         }
@@ -9568,7 +9569,8 @@ function linkify(text) {
     }
     // [추가] 재무설계 팝업창과 통신하는 연결 다리 함수
     function runFinancialCalc(formData) {
-        // 서버(Code.gs)에 계산 요청
+        // 서버(Code.gs)에 계산 요청 — 로그인한 사용자 이름으로 시트에 저장된다
+        formData.fcName = (typeof loggedInUser !== 'undefined' && loggedInUser) ? String(loggedInUser) : '';
         google.script.run
             .withSuccessHandler(function(response) {
                 // 성공하면 팝업창 안의 showResult 함수 실행
@@ -17714,7 +17716,7 @@ window.openMoreTools=function(){ toggleMoreTools(true); }; window.closeMoreTools
 </script>
 <script>
 // [새 버전 알림] 화면이 예전 버전으로 남아 있으면(브라우저·홈화면 앱 캐시) 새로고침을 안내한다
-var HP_BUILD = '202612090740';
+var HP_BUILD = '202612090900';
 (function () {
     var asked = false;
     function check() {

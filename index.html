@@ -17716,7 +17716,7 @@ window.openMoreTools=function(){ toggleMoreTools(true); }; window.closeMoreTools
 </script>
 <script>
 // [새 버전 알림] 화면이 예전 버전으로 남아 있으면(브라우저·홈화면 앱 캐시) 새로고침을 안내한다
-var HP_BUILD = '202612100800';
+var HP_BUILD = '202612100740';
 (function () {
     var asked = false;
     function check() {
@@ -18478,12 +18478,23 @@ var HP_BUILD = '202612100800';
         });
         return out;
     }
+    // 둘째 줄(마지막 줄)이 3글자 이하로 애매하게 넘어가는지
+    function shortTail(t, w, sz) {
+        return String(t == null ? '' : t).split('\n').some(function (para) { var L = wrapLines(para, w, sz); return L.length > 1 && L[L.length - 1].replace(/[\s.,·:;!?()\[\]'"%]/g, '').length <= 3; });
+    }
+    // 애매한 줄바꿈이면 글자를 조금(최대 3pt) 줄여 한 줄로 끌어올린다
+    function noWidow(t, w, sz, min) {
+        if (!shortTail(t, w, sz)) return sz;
+        var n0 = wrapLines(t, w, sz).length;
+        for (var z = sz - 0.5; z >= Math.max(min || 7, sz - 3); z -= 0.5) if (wrapLines(t, w, z).length < n0 && !shortTail(t, w, z)) return z;
+        return sz;
+    }
     // 상자(w×h)에 맞는 가장 큰 글자 크기 + 단어가 잘리지 않게 나눈 줄
     function fit(t, w, h, max, min, lh) {
         lh = lh || 1.22;
         for (var sz = max; sz >= min; sz -= 0.5) {
             var L = wrapLines(t, w, sz);
-            if (L.length * sz * (lh + 0.12) / 72 <= h * 0.86) return { text: L.join('\n'), size: sz };
+            if (L.length * sz * (lh + 0.12) / 72 <= h * 0.86) { sz = noWidow(t, w, sz, min); return { text: wrapLines(t, w, sz).join('\n'), size: sz }; }
         }
         return { text: wrapLines(t, w, min).join('\n'), size: min };
     }
@@ -18550,7 +18561,8 @@ var HP_BUILD = '202612100800';
             var h = hs[i];
             box(p, s, 0.55, y, 8.9, h, i % 2 ? C.white : C.soft, C.line);
             s.addText(b[0], { x: 0.72, y: y, w: lw, h: h, fontFace: F, fontSize: 11.5, bold: true, color: C.blue, valign: 'middle', margin: 0 });
-            s.addText(wrapLines(b[1], w, sz).join('\n'), { x: tx, y: y, w: w, h: h, fontFace: F, fontSize: sz, color: C.ink, valign: 'middle', margin: 0, lineSpacingMultiple: 1.1 });
+            var bz = noWidow(b[1], w, sz, 8);
+            s.addText(wrapLines(b[1], w, bz).join('\n'), { x: tx, y: y, w: w, h: h, fontFace: F, fontSize: bz, color: C.ink, valign: 'middle', margin: 0, lineSpacingMultiple: 1.1 });
             y += h + gap;
         });
     }
@@ -18694,7 +18706,7 @@ var HP_BUILD = '202612100800';
     function sRatio(p, d) {
         var s = base(p, '재무비율 진단', '02  FINANCIAL ANALYSIS'), Y = d.years || [], R = ratios(d);
         var H = function (t) { return { text: t, options: { bold: true, color: C.deep, fill: { color: C.hdr } } }; };
-        var hdr = [{ text: '지표  (쉽게 말하면)', options: { bold: true, color: C.deep, fill: { color: C.hdr }, align: 'left' } }].concat(Y.map(function (y) { return H(y + '년'); })).concat([H('적정 범위'), H('판단')]);
+        var hdr = [{ text: '지표', options: { bold: true, color: C.deep, fill: { color: C.hdr }, align: 'left' } }].concat(Y.map(function (y) { return H(y + '년'); })).concat([H('적정 범위'), H('판단')]);
         var rows = [hdr].concat(R.map(function (r, i) {
             var t = tone(r.judge === '-' ? '보통' : r.judge), bg = i % 2 ? C.white : C.soft;
             return [{ text: [{ text: r.k, options: { bold: true, fontSize: 11, color: C.ink, breakLine: true } }, { text: r.e, options: { fontSize: 8, color: C.sub } }], options: { align: 'left', fill: { color: bg }, margin: [1, 4, 1, 8] } }]
@@ -18800,7 +18812,7 @@ var HP_BUILD = '202612100800';
             box(p, s, x, y, w, 3.6, C.white, C.line);
             s.addShape(p.shapes.RECTANGLE, { x: x, y: y, w: w, h: 0.08, fill: { color: i === 0 ? C.navy : C.blue }, line: { color: i === 0 ? C.navy : C.blue } });
             s.addText(String(i + 1).padStart(2, '0'), { x: x + 0.2, y: y + 0.22, w: 1, h: 0.45, fontFace: F, fontSize: 24, bold: true, color: C.blue, margin: 0 });
-            T(s, o.title || '', { x: x + 0.2, y: y + 0.72, w: w - 0.4, h: 0.7, max: 16, min: 11, bold: true });
+            T(s, o.title || '', { x: x + 0.2, y: y + 0.78, w: w - 0.4, h: 0.5, max: 16, min: 10, bold: true, one: true, valign: 'middle' });
             var pw = Math.min(w - 0.4, pillW(o.product || ''));
             pill(p, s, x + 0.2, y + 1.48, pw, o.product || '', C.blue, C.sky, false, w - 0.4);
             T(s, o.why || '', { x: x + 0.2, y: y + 1.95, w: w - 0.4, h: 0.88, max: 12, min: 9 });

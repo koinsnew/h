@@ -17716,7 +17716,7 @@ window.openMoreTools=function(){ toggleMoreTools(true); }; window.closeMoreTools
 </script>
 <script>
 // [새 버전 알림] 화면이 예전 버전으로 남아 있으면(브라우저·홈화면 앱 캐시) 새로고침을 안내한다
-var HP_BUILD = '202612100740';
+var HP_BUILD = '202612100745';
 (function () {
     var asked = false;
     function check() {
@@ -18604,7 +18604,6 @@ var HP_BUILD = '202612100740';
             { k: '부채비율', e: '회사 자기 돈 대비 빌린 돈의 크기', g: '100~150% 이하', f: function (i) { return at(bs.equity, i) ? at(bs.totalLiabilities, i) / at(bs.equity, i) * 100 : NaN; }, j: function (v) { return v <= 150 ? '양호' : v <= 200 ? '보통' : '주의'; } },
             { k: '유동비율', e: '1년 안에 갚을 빚을 감당하는 힘', g: '150~200% 이상', f: function (i) { return at(bs.currentLiabilities, i) ? at(bs.currentAssets, i) / at(bs.currentLiabilities, i) * 100 : NaN; }, j: function (v) { return v >= 150 ? '양호' : v >= 100 ? '보통' : '주의'; } },
             { k: '차입금 의존도', e: '회사 재산 중 대출로 마련한 비중', g: '20~30% 이하', f: function (i) { return at(bs.totalAssets, i) ? at(bs.borrowings, i) / at(bs.totalAssets, i) * 100 : NaN; }, j: function (v) { return v <= 30 ? '양호' : v <= 50 ? '보통' : '주의'; } },
-            { k: 'ROE (자기자본이익률)', e: '주주가 넣은 돈으로 번 1년 수익률', g: '8~15%', f: function (i) { return at(bs.equity, i) ? at(is.netIncome, i) / at(bs.equity, i) * 100 : NaN; }, j: function (v) { return v >= 8 ? '양호' : v >= 4 ? '보통' : '주의'; } },
             { k: '가지급금 / 자기자본', e: '대표님이 빌려 간 회사 돈의 비중', g: '0~5% (없을수록 좋음)', f: function (i) { return at(bs.equity, i) ? at(bs.officerLoans, i) / at(bs.equity, i) * 100 : NaN; }, j: function (v) { return v <= 1 ? '양호' : v <= 5 ? '보통' : '주의'; } }
         ];
         return rows.map(function (r) { var vals = Y.map(function (_, i) { return r.f(i); }); var lv = vals[vals.length - 1]; return { k: r.k, e: r.e, g: r.g, vals: vals, judge: isFinite(lv) ? r.j(lv) : '-' }; });
@@ -18714,7 +18713,14 @@ var HP_BUILD = '202612100740';
                 .concat([{ text: r.g, options: { color: C.blue, bold: true, fill: { color: C.sky }, fontSize: oneLine(r.g, 1.6, 11, 8.5) } }, { text: r.judge, options: { bold: true, color: t[0], fill: { color: t[1] } } }]);
         }));
         var cw = [2.75].concat(Y.map(function () { return 3.55 / Math.max(Y.length, 1); })).concat([1.7, 0.9]);
-        s.addTable(rows, { x: 0.55, y: 1.22, w: 8.9, colW: cw, rowH: [0.32].concat(R.map(function () { return 0.38; })), fontFace: F, fontSize: 11.5, margin: [1, 4, 1, 4], color: C.ink, align: 'center', valign: 'middle', border: { type: 'solid', color: C.line, pt: 0.75 } });
+        s.addTable(rows, { x: 0.55, y: 1.2, w: 8.9, colW: cw, rowH: [0.3].concat(R.map(function () { return 0.38; })), fontFace: F, fontSize: 11.5, margin: [1, 4, 1, 4], color: C.ink, align: 'center', valign: 'middle', border: { type: 'solid', color: C.line, pt: 0.75 } });
+        // 자기자본 쉬운 설명 (이 회사 숫자로)
+        var bs = d.bs || {}, ly = Y.length ? Y[Y.length - 1] + '년 ' : '', ta = last(bs.totalAssets), tl = last(bs.totalLiabilities), eq = last(bs.equity), cap = last(bs.capital), re = last(bs.retainedEarnings);
+        box(p, s, 0.55, 4.47, 8.9, 0.47, C.mint);
+        s.addText('자기자본이란?', { x: 0.75, y: 4.47, w: 1.35, h: 0.47, fontFace: F, fontSize: 12, bold: true, color: C.good, valign: 'middle', margin: 0 });
+        var ex = '회사 재산(자산)에서 빚(부채)을 뺀 회사 자기 몫. 자본금 + 쌓아 둔 이익(이익잉여금)이며 통장 현금과는 달라요.'
+            + (eq ? '\n' + ly + '자산 ' + won(ta) + ' − 부채 ' + won(tl) + ' = ' + won(eq) + (cap || re ? ' (자본금 ' + won(cap) + ' · 이익잉여금 ' + won(re) + ')' : '') : '');
+        T(s, ex, { x: 2.1, y: 4.47, w: 7.25, h: 0.47, max: 9.5, min: 7.5, color: C.ink, valign: 'middle', lh: 1.05 });
         s.addText('적정 범위는 일반적인 중소기업 기준 참고치예요. 업종에 따라 해석이 달라질 수 있어요.', { x: 0.55, y: 4.97, w: 8.9, h: 0.2, fontFace: F, fontSize: 8.5, color: C.mute, margin: 0 });
     }
     function sHighlights(p, d) {

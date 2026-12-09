@@ -628,6 +628,7 @@
     // ── 최신 정보(Claude 웹 검색) 블록: 값이 없으면 빈 문자열 ──
     function fpE(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
     function fpMarketHtml(d) {
+      if (d.fallbackWhy) return `<div style="margin:-12px 0 24px;padding:11px 13px;border-radius:12px;background:#FFF8E6;color:#8A5A00;font-size:12.5px;line-height:1.55;word-break:keep-all">최신 금리·제도 검색 없이 기본 리포트로 만들었어요. (${fpE(/401|x-api-key/.test(d.fallbackWhy) ? 'Claude API 키가 올바르지 않아요' : d.fallbackWhy.slice(0, 60))})</div>`;
       if (!d.market || !d.market.length) return '';
       return `<div class="report-title">지금 금융 지표<span class="mk-asof">${fpE(d.asOf || '')} 검색 기준</span></div>
         <div class="mk-grid" style="margin-top:0">${d.market.map(m => `<div class="mk-item"><p>${fpE(m.label)}</p><strong>${fpE(m.value)}</strong><small>${fpE(m.note)}</small></div>`).join('')}</div>`;

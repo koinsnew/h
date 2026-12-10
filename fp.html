@@ -493,6 +493,11 @@
         return;
       }
       const available = parseNum(fd.salary) - parseNum(fd.expense);
+      if (available <= 0) {
+        markErr('salary');
+        toast('고정지출(' + parseNum(fd.expense).toLocaleString() + '원)이 세후 급여보다 많아요. 급여와 지출을 다시 확인해 주세요.');
+        return;
+      }
       document.getElementById('optAvailable').textContent = available.toLocaleString();
 
       const rLiving    = Math.round(available * 0.3);
@@ -535,6 +540,9 @@
 
     
     function runPlanning(formData) {
+      if (parseNum(String(formData.salary || '')) - parseNum(String(formData.expense || '')) <= 0) {
+        markErr('salary'); toast('고정지출이 세후 급여보다 많아요. 급여와 지출을 다시 확인해 주세요.'); return;
+      }
       document.getElementById('loading').style.display = 'flex';
 
       
@@ -660,11 +668,14 @@
       const detail = data.allocation.detail;
 
       
-      const available   = Math.max(Number(info.salary) - Number(info.expense), 1);
-      const pctLiving   = Math.round((data.allocation.living    / available) * 100) || 0;
-      const pctSaving   = Math.round((data.allocation.saving    / available) * 100) || 0;
-      const pctEmergency = Math.round((data.allocation.emergency / available) * 100) || 0;
-      const pctInsurance = Math.round((data.allocation.insurance / available) * 100) || 0;
+      // 비율 = 배분한 돈 전체 중 각 항목 몫 (가용자금이 0 이하면 비율을 계산하지 않는다)
+      const _alSum = ['living', 'saving', 'emergency', 'insurance'].reduce((a, k) => a + Math.max(Number(data.allocation[k]) || 0, 0), 0);
+      const available   = _alSum > 0 ? _alSum : 1;
+      const _p = v => _alSum > 0 ? Math.round(Math.max(Number(v) || 0, 0) / available * 100) : 0;
+      const pctLiving   = _p(data.allocation.living);
+      const pctSaving   = _p(data.allocation.saving);
+      const pctEmergency = _p(data.allocation.emergency);
+      const pctInsurance = _p(data.allocation.insurance);
 
       const now        = new Date();
       const dateString = `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 기준`;
@@ -715,7 +726,7 @@
         <div class="summary-card">
           <p class="s-who">${info.name} 고객님 · ${info.goal}</p>
           <p class="s-label">매달 나눌 수 있는 돈</p>
-          <p class="s-amt">${available.toLocaleString()}원</p>
+          <p class="s-amt">${(Number(info.salary) - Number(info.expense)).toLocaleString()}원</p>
           <div class="alloc-bar" role="img" aria-label="배분 비율">${segs.map(x=>`<span style="width:${(Number(x[1])||0)/segSum*100}%;background:${x[2]}"></span>`).join('')}</div>
           <div class="alloc-legend">${segs.map((x,k)=>`<div><i style="background:${x[2]}"></i><span>${x[0]} ${pcts[k]}%<b>${(Number(x[1])||0).toLocaleString()}원</b></span></div>`).join('')}</div>
         </div>`;
@@ -945,11 +956,12 @@
     }
     function rpBlocks(resp) {
       const data = resp.data, info = resp.userInfo, al = data.allocation, d = al.detail || {};
-      const avail = Math.max(Number(info.salary) - Number(info.expense), 1);
+      const _aSum = [al.living, al.saving, al.emergency, al.insurance].reduce((a, v) => a + Math.max(Number(v) || 0, 0), 0);
+      const avail = _aSum > 0 ? _aSum : 1;
       const now = new Date(), ymd = now.getFullYear() + '. ' + (now.getMonth() + 1) + '. ' + now.getDate() + '.';
       const segs = [['생활비', al.living, '#1E6EE8'], ['저축·투자', al.saving, '#0B3D91'], ['비상금', al.emergency, '#8FBFFF'], ['보장자산', al.insurance, '#B0B8C1']];
       const sum = segs.reduce((a, x) => a + (Number(x[1]) || 0), 0) || 1;
-      const pct = v => Math.round((Number(v) || 0) / avail * 100) || 0;
+      const pct = v => _aSum > 0 ? Math.round(Math.max(Number(v) || 0, 0) / avail * 100) : 0;
       const who = rpConsultant();
       const prof = [];
       if (info.age) prof.push(info.age + '세');
@@ -965,7 +977,7 @@
         <div class="rp-figs">
           <div class="rp-fig"><p>세후 월 급여</p><strong>${rpWon(info.salary)}</strong></div>
           <div class="rp-fig"><p>월 고정지출</p><strong>${rpWon(info.expense)}</strong></div>
-          <div class="rp-fig main"><p>매달 나눌 수 있는 돈</p><strong>${rpWon(avail)}</strong></div>
+          <div class="rp-fig main"><p>매달 나눌 수 있는 돈</p><strong>${rpWon(Number(info.salary) - Number(info.expense))}</strong></div>
         </div>`);
       B.push(`<h2 class="rp-h">한눈에 보는 배분<span>나눌 수 있는 돈 기준 비율</span></h2>
         <div class="rp-bar">${segs.map(x => `<span style="width:${(Number(x[1]) || 0) / sum * 100}%;background:${x[2]}"></span>`).join('')}</div>

@@ -4128,6 +4128,13 @@ function isValidUser(user) {
         }
     });
 
+    // 원청자 데이터에서 같은 계약 찾기 (사람별로 한 번만 파싱)
+    const _ownerCache = {};
+    function _ownerItem(owner, id) {
+        if (!_ownerCache[owner]) { try { _ownerCache[owner] = JSON.parse(uniqueDataMap.get(owner) || '[]'); } catch (e) { _ownerCache[owner] = []; } }
+        return _ownerCache[owner].find(x => x && x.id === id && !x.isSharedView) || null;
+    }
+
     // 2. 내 데이터 처리
     if (uniqueDataMap.has(currentUser)) {
         const myJson = uniqueDataMap.get(currentUser);
@@ -4142,6 +4149,12 @@ function isValidUser(user) {
                 } else {
                     // ID 중복 체크 후 추가
                     if (!addedIds.has(item.id)) {
+                        // ★ 내 DB에 저장된 '쉐어·브리핑 사본'은 원청자의 최신 철회 상태를 따른다
+                        //   (사본이 먼저 들어가 원청자 데이터가 건너뛰어지면서 철회가 반영되지 않던 문제)
+                        if (item.isSharedView && item.originalOwner && uniqueDataMap.has(item.originalOwner)) {
+                            const _src = _ownerItem(item.originalOwner, item.id);
+                            if (_src) item.isWithdrawn = !!_src.isWithdrawn;
+                        }
                         const recalculated = calculateItemMetrics(item);
                         savedList.push(recalculated);
                         addedIds.add(item.id); // 등록된 ID 기록
@@ -6660,8 +6673,10 @@ function calculateCumulativeBonus() {
     const newWithdrawn = !item.isWithdrawn;
     item.isWithdrawn = newWithdrawn;
 
-    // 쉐어 파트너들에게도 동일하게 철회/복구 반영
-    const shares = item.shares || [];
+    // 쉐어 파트너·브리핑 담당자에게도 동일하게 철회/복구 반영
+    const shares = (item.shares || []).slice();
+    const _br = item.attributes && item.attributes.briefing && item.attributes.briefing.on && item.attributes.briefing.briefer;
+    if (_br && !shares.some(s => s.user === _br)) shares.push({ user: _br });
     if (shares.length > 0) {
         shares.forEach(s => {
             const partnerName = s.user;
@@ -17716,7 +17731,7 @@ window.openMoreTools=function(){ toggleMoreTools(true); }; window.closeMoreTools
 </script>
 <script>
 // [새 버전 알림] 화면이 예전 버전으로 남아 있으면(브라우저·홈화면 앱 캐시) 새로고침을 안내한다
-var HP_BUILD = '202612100940';
+var HP_BUILD = '202612100950';
 (function () {
     var asked = false;
     function check() {

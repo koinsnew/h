@@ -582,7 +582,7 @@
       if (!custList.length) { box.innerHTML = '<div class="cl-empty">아직 들어온 입력이 없어요.<br>링크를 고객에게 보내 보세요.</div>'; return; }
       box.innerHTML = custList.map((x, i) => `<button type="button" class="cl-item" onclick="pickCust(${i})"><span class="st ${x.status === '미확인' ? '' : 'done'}">${x.status === '미확인' ? '새 입력' : fpE(x.status)}</span>
         <b>${fpE(x.name)}</b> <span style="font-size:13px;color:#6B7684">${fpE(x.birthTxt)}</span>
-        <small>월 고정지출 ${Number(x.total).toLocaleString()}원 · ${fpE(x.at)}${x.memo ? '<br>메모: ' + fpE(x.memo) : ''}</small></button>`).join('');
+        <small>${x.salary ? '세후 월급여 ' + Number(x.salary).toLocaleString() + '원 · ' : ''}월 고정지출 ${Number(x.total).toLocaleString()}원 · ${fpE(x.at)}${x.memo ? '<br>메모: ' + fpE(x.memo) : ''}</small></button>`).join('');
     }
     function openCustList() {
       document.getElementById('custListBody').innerHTML = '<div class="cl-empty">불러오는 중…</div>';
@@ -593,6 +593,7 @@
       const x = custList[i]; if (!x) return;
       document.getElementById('name').value = x.name;
       document.getElementById('birthDate').value = x.birth;
+      if (x.salary) document.getElementById('salary').value = formatNum(String(x.salary));
       // 지출 항목 채우기: 같은 이름 칸에 넣고, 목록에 없는 항목은 첫 칸(총액 칸)에 합친다
       const rows = [...document.querySelectorAll('#expenseInputs .expense-row')];
       rows.forEach(r => { const a = r.querySelector('.sub-expense'); if (a) a.value = ''; const c = r.querySelector('.custom-label-input'); if (c) c.value = ''; });
@@ -606,7 +607,7 @@
       updateModalTotal(); confirmExpense();
       window.__custId = x.id;
       document.getElementById('custListModal').classList.remove('active');
-      toast(x.name + ' 고객님 지출을 불러왔어요. 급여·목표를 넣고 설계해 주세요.');
+      toast(x.name + ' 고객님 입력을 불러왔어요. ' + (x.salary ? '목표' : '급여·목표') + '를 넣고 설계해 주세요.');
     }
     function copyCustLink() {
       if (!custLink) return;

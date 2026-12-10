@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex">
   <title>재무설계 지출 입력</title>
   <meta property="og:title" content="헤리티지 재무설계 · 월 지출 입력">
-  <meta property="og:description" content="담당 컨설턴트가 맞춤 재무설계를 할 수 있도록 월 고정지출을 알려 주세요.">
+  <meta property="og:description" content="담당 컨설턴트가 맞춤 재무설계를 할 수 있도록 월급여와 고정지출을 알려 주세요.">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <style>
     :root{
@@ -37,6 +37,9 @@
     textarea{min-height:84px;padding:12px 14px;resize:vertical;line-height:1.5}
     input::placeholder,textarea::placeholder{color:var(--ink-5)}
     input:focus,textarea:focus{outline:none;background:#fff;border-color:var(--primary);box-shadow:0 0 0 3px rgba(30,110,232,.14)}
+    .won{position:relative}
+    .won input{padding-right:36px;text-align:right;font-variant-numeric:tabular-nums}
+    .won span{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--ink-4);pointer-events:none}
     .err{border-color:var(--danger)!important;background:#FFF5F6!important}
     .row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid #F2F4F6}
     .row:last-child{border-bottom:0}
@@ -73,7 +76,7 @@
   <div class="wrap" id="formView">
     <div class="brand">Heritage <em>Finance</em></div>
     <div class="hero">
-      <h1>맞춤 재무설계를 위해<br>매달 나가는 돈을 알려 주세요</h1>
+      <h1>맞춤 재무설계를 위해<br>한 달 수입과 지출을 알려 주세요</h1>
       <p>아는 만큼만 적어도 괜찮아요. 입력하신 내용은 담당 컨설턴트만 확인해요.</p>
       <div class="fc" id="fcTag" hidden><i></i><span id="fcName"></span> 컨설턴트</div>
     </div>
@@ -82,6 +85,8 @@
       <h2>기본 정보</h2>
       <div class="field"><label for="cName">성함</label><input id="cName" type="text" autocomplete="name" placeholder="홍길동" maxlength="30"></div>
       <div class="field"><label for="cBirth">생년월일 8자리</label><input id="cBirth" type="text" inputmode="numeric" maxlength="8" placeholder="19900515" autocomplete="bday"></div>
+      <div class="field"><label for="cSalary">세후 월급여 <span class="opt">(실제 통장에 들어오는 금액)</span></label>
+        <div class="won"><input id="cSalary" type="text" inputmode="numeric" placeholder="0" maxlength="13"><span>원</span></div></div>
       <div class="field"><label for="cPhone">연락처 <span class="opt">(선택)</span></label><input id="cPhone" type="tel" inputmode="tel" maxlength="20" placeholder="010-0000-0000" autocomplete="tel"></div>
     </div>
 
@@ -98,7 +103,7 @@
 
     <label class="agree"><input type="checkbox" id="cAgree">
       <span>재무설계 상담을 위한 개인정보 수집·이용에 동의해요.
-        <details><summary>자세히 보기</summary><p>수집 항목: 성함, 생년월일, 연락처(선택), 월 지출 내역, 메모<br>이용 목적: 담당 컨설턴트의 재무설계 상담<br>보관 기간: 상담 종료 후 1년, 요청 시 즉시 삭제<br>동의하지 않으시면 입력을 보낼 수 없어요.</p></details>
+        <details><summary>자세히 보기</summary><p>수집 항목: 성함, 생년월일, 세후 월급여, 연락처(선택), 월 지출 내역, 메모<br>이용 목적: 담당 컨설턴트의 재무설계 상담<br>보관 기간: 상담 종료 후 1년, 요청 시 즉시 삭제<br>동의하지 않으시면 입력을 보낼 수 없어요.</p></details>
       </span>
     </label>
     <p class="foot">헤리티지 금융지사 · 한국보험금융</p>
@@ -158,11 +163,13 @@
       var name = $('cName').value.trim(), birth = $('cBirth').value.replace(/\D/g, '');
       if (!name) return bad($('cName'), '성함을 입력해 주세요.');
       if (birth.length !== 8 || +birth.slice(4, 6) < 1 || +birth.slice(4, 6) > 12 || +birth.slice(6) < 1 || +birth.slice(6) > 31) return bad($('cBirth'), '생년월일 8자리를 확인해 주세요. 예) 19900515');
+      var sal = num($('cSalary').value);
+      if (!sal) return bad($('cSalary'), '세후 월급여를 입력해 주세요.');
       var it = items();
       if (!it.length) { toast('지출 금액을 한 개 이상 입력해 주세요.'); return; }
       if (!$('cAgree').checked) { toast('개인정보 수집·이용에 동의해 주세요.'); $('cAgree').focus(); return; }
       var b = $('send'); b.disabled = true; b.textContent = '보내는 중…';
-      api('fpCustomerSubmit', [KEY, { name: name, birthDate: birth, phone: $('cPhone').value.trim(), items: it, memo: $('cMemo').value.trim() }])
+      api('fpCustomerSubmit', [KEY, { name: name, birthDate: birth, salary: sal, phone: $('cPhone').value.trim(), items: it, memo: $('cMemo').value.trim() }])
         .then(function (r) {
           if (!r || !r.ok) throw new Error((r && r.error) || '저장하지 못했어요.');
           $('formView').style.display = 'none'; $('bar').style.display = 'none';
@@ -172,6 +179,7 @@
         })
         .catch(function (e) { toast(e.message || '잠시 후 다시 시도해 주세요.'); b.disabled = false; b.textContent = '입력 완료'; });
     }
+    $('cSalary').addEventListener('input', function (e) { e.target.value = fmt(e.target.value); });
     $('cBirth').addEventListener('input', function (e) { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 8); });
     ITEMS.forEach(function (x) { rowHtml(x, false); });
     if (!KEY) { $('formView').style.display = 'none'; $('bar').style.display = 'none'; $('badView').style.display = 'block'; }

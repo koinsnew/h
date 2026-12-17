@@ -16422,6 +16422,7 @@ var BRIEF_RECEIVER = '박동준';
 var BRIEF_RECV_RATE = 0.4;               // 본부장 쉐어율(고정 40%) — 쉐어 받는 본부장(고정)
 var BRIEF_DEC_MONTH = '2026-12';         // 이 달 실적부터 브리핑 쉐어 알림·13회 분배 방식 변경
 var BRIEF_DEC_B13_GIVE = 0.20;           // 단장 → 브리퍼: 13회 시책·2~5차년 유지 = 계약 전체의 20%
+var BRIEF_DEC_LT_GIVE = 0.20;            // 브리퍼 → 단장: 장기근속성장지원금 20%
 window.briefBrokers = window.briefBrokers || null;   // [{name, rate, from}] — 구글시트 '마스터본부' 탭
 window.briefLoadError = '';                           // 마지막 로드 실패 사유(성공 시 빈 문자열)
 
@@ -16501,7 +16502,7 @@ function noticeLongtermBase(item) {
     return Math.round(prem * r);
 }
 // [브리핑 계약, 2026-12~] 쉐어 알림 (받는 사람·주는 사람 둘 다 보인다)
-//  메인(브리퍼) → 단장: 익월시책 rv(40%) · 장기근속성장지원금 40%
+//  메인(브리퍼) → 단장: 익월시책 rv(40%) · 장기근속성장지원금 20%
 //  단장 → 섭외자: 익월수수료 · 익월시책 = 섭외자 쉐어율(br)
 //  단장 → 메인(브리퍼): 13회 시책 · 2차년·3차년 유지 = 계약 전체의 20%
 function briefDecNotices(item, owner, perfMonth, bsp, notifications, completed) {
@@ -16530,10 +16531,10 @@ function briefDecNotices(item, owner, perfMonth, bsp, notifications, completed) 
     add(rcv, owner, 'bonus13', (full.bonus13Money || 0) * g, new Date(pY + 1, pM - 1, 1), (pY + 1) + '년 ' + pM + '월');
     add(rcv, owner, 'y2', (full.y2Money || 0) * g, new Date(pY + 1, pM - 1, 2), (pY + 1) + '년 ' + pM + '월부터');
     add(rcv, owner, 'y3', (full.y3Money || 0) * g, new Date(pY + 2, pM - 1, 2), (pY + 2) + '년 ' + pM + '월부터');
-    // 4) 메인 → 단장: 장기근속 성장지원금 40% (지급월: 1년 뒤 1월 또는 7월)
+    // 4) 메인 → 단장: 장기근속 성장지원금 20% (지급월: 1년 뒤 1월 또는 7월)
     var ly = pY + 1, lm = (pM === 1) ? 1 : (pM <= 7 ? 7 : 1);
     if (pM > 7) ly = pY + 2;
-    add(owner, rcv, 'longterm', noticeLongtermBase(item) * bsp.rv, new Date(ly, lm - 1, 1), ly + '년 ' + lm + '월');
+    add(owner, rcv, 'longterm', noticeLongtermBase(item) * BRIEF_DEC_LT_GIVE, new Date(ly, lm - 1, 1), ly + '년 ' + lm + '월');
 }
 function briefSplit(item) {
     var bf = item && item.attributes && item.attributes.briefing;
@@ -17903,7 +17904,7 @@ window.openMoreTools=function(){ toggleMoreTools(true); }; window.closeMoreTools
 </script>
 <script>
 // [새 버전 알림] 화면이 예전 버전으로 남아 있으면(브라우저·홈화면 앱 캐시) 새로고침을 안내한다
-var HP_BUILD = '202612171005';
+var HP_BUILD = '202612171135';
 (function () {
     var asked = false;
     function check() {

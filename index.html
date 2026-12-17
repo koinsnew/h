@@ -4258,12 +4258,16 @@ function calculateItemMetrics(item, ownerName) {
         const _rv = parseFloat(_bf.recvRate) || 0;
         const _cm = (item.date && String(item.date).length >= 7) ? String(item.date).substring(0, 7) : currentMonth;
         const _br = Math.min(_rv, briefBrokerRate(_bf, _cm));
-        if (item.isBriefView) {                       // 브리퍼 본인 화면
+        // [2026-12~] 13회·유지는 60/40으로 받은 뒤 단장이 브리퍼(메인)에게 계약 전체의 20%를 준다 → 메인 80 / 단장 20
+        const _dec = (_cm >= BRIEF_DEC_MONTH);
+        if (item.isBriefView) {                       // 섭외자 본인 화면
             nextPrem = Math.round(basePrem * _br); othPrem = 0;
-        } else if (item.isSharedView) {               // 본부장(쉐어 받은 사람)
-            nextPrem = Math.round(basePrem * (_rv - _br)); othPrem = nextPrem;            // 13회·유지도 단장 몫(rv-br)
-        } else {                                      // 메인(원청자)
-            nextPrem = myPrem; othPrem = Math.round(basePrem * (1 - _rv + _br));         // 13회·유지는 섭외자 몫까지 메인
+        } else if (item.isSharedView) {               // 단장(쉐어 받은 사람)
+            nextPrem = Math.round(basePrem * (_rv - _br));
+            othPrem = _dec ? Math.round(basePrem * Math.max(0, _rv - BRIEF_DEC_B13_GIVE)) : nextPrem;   // 10~11월: 13회·유지도 단장 몫(rv-br)
+        } else {                                      // 메인(원청자·브리퍼)
+            nextPrem = myPrem;
+            othPrem = _dec ? Math.round(basePrem * (1 - _rv + BRIEF_DEC_B13_GIVE)) : Math.round(basePrem * (1 - _rv + _br));
         }
     }
 
@@ -4400,6 +4404,7 @@ if (item.attributes && item.attributes.isSilson) {
     item.bonusMoney = bonusMoney;
     item.bonus13Money = bonus13Money;
     item.totalMoney = nextMoney + bonusMoney + bonus13Money + y2Money + y3Money;
+    item.y2Money = y2Money; item.y3Money = y3Money;   // 쉐어 알림(2·3차년 유지)용
     item.rates = rateInfo; 
     item.monthlyInitialP = calculateMonthlyInitialP(item); 
 
@@ -4927,7 +4932,25 @@ function calculateOverriding() {
     // ===== [본부장 수수료] 지사 총 환산P 기준 =====
     // 미달성(지사목표 미만): 0원 / 달성(지사목표 이상): 지사 총 환산P의 10% / 3천만 이상: 15%
     // 미달성이어도 '달성 시 예상 금액'을 함께 보여준다.
-    if (me.role && (me.role.includes('본부장') || me.role.includes('사업단장'))) {
+    if (me.role && (me.role.includes('본부장') || me.role.includes('사업단장')) && mgr27On()) {
+        const _hqCard = document.getElementById('hqManagerCard');
+        const _h = hq27(me, uniqueDataMap);
+        const _elP = document.getElementById('hqBranchTotalP');
+        if (_elP) _elP.innerText = Math.round(getBranchTotalGrossP(uniqueDataMap)).toLocaleString() + ' P';
+        const _elAmt = document.getElementById('hqPayAmount'); if (_elAmt) _elAmt.innerText = _h.total.toLocaleString() + '원';
+        const _elNote = document.getElementById('hqPayNote');
+        if (_elNote) _elNote.innerText = '익월수수료(시책 제외) 기준 · 지사목표 ' + (_h.goalMet ? '달성 → 산하 지점 100%' : '미달성 → 산하 지점 50%');
+        const _elExpect = document.getElementById('hqExpectBox');
+        if (_elExpect) {
+            let html = '<div>사업단 직할 (생보 24.1%·손보장기 13.75%): <b>' + _h.direct.toLocaleString() + '원</b></div>'
+                + '<div>산하 지점장 본인 실적 (24.1%·13.75%): <b>' + _h.mgrOwn.toLocaleString() + '원</b></div>'
+                + '<div>산하 지점 FC (생보 8.7%·손보장기 5%): <b>' + _h.branchPaid.toLocaleString() + '원</b>' + (_h.goalMet ? '' : ' <span class="text-gray-400">(50%)</span>') + '</div>';
+            if (!_h.goalMet && _h.branchFull > _h.branchPaid) html += '<div class="pt-1">지사목표 달성 시 <b class="text-teal-600">+' + (_h.branchFull - _h.branchPaid).toLocaleString() + '원</b> (총 ' + (_h.total + _h.branchFull - _h.branchPaid).toLocaleString() + '원)</div>';
+            html += '<div class="text-gray-400">사업단장 본인 실적은 제외</div>';
+            _elExpect.innerHTML = html; _elExpect.classList.remove('hidden');
+        }
+        if (_hqCard) _hqCard.classList.remove('hidden');
+    } else if (me.role && (me.role.includes('본부장') || me.role.includes('사업단장'))) {
         const _hqCard = document.getElementById('hqManagerCard');
         const _hqBranchP = getBranchTotalGrossP(uniqueDataMap);   // 지사 총 환산P(일시납 제외)
         const HQ_TIER_HIGH = 30000000;   // 3천만 이상 -> 15%
@@ -5125,6 +5148,13 @@ function calculateOverriding() {
         if(gmOAPremTotal > 0 || gmORTotal > 0 || gmRecruitTotal > 0) {
             orDetails.push({ from: "합계", money: _gmSumTotal, type: [(_gmMgrOR ? '지점장OR -' + _gmMgrOR.toLocaleString() : ''), (_gmHqPay ? '사업단장 수수료 -' + _gmHqPay.toLocaleString() : '')].filter(Boolean).join('<br>'), _displayOnly: true });
         }
+    }
+    else if (me.role.includes("지점장") && mgr27On()) {
+        // [2027-01~] 지점원 익월수수료(시책 제외) × 생보 15.4% / 손보장기 8.75% (조건 없음)
+        const _m27 = mgr27Branch(me, uniqueDataMap);
+        _m27.rows.forEach(r => orDetails.push({ from: r.from, money: r.money, type: r.type }));
+        orConditionMsg.innerHTML = '2027년 1월부터 지점원 익월수수료(시책 제외) 기준 · 생보 15.4% / 손보장기 8.75%';
+        orConditionMsg.classList.remove('hidden');
     }
     else if (me.role.includes("지점장")) {
         // 1. 지점 전체 환산P 계산 
@@ -5815,6 +5845,8 @@ function updateSummary(premium, p, next, bonus, total) {
                 // [브리핑 계약, 2026-10~] 주고받는 흐름: 메인 → 단장(익월시책 rv / 13회·장기근속 rv-br), 단장 → 섭외자(익월시책 br)
                 // 메인과 섭외자는 직접 주고받지 않는다
                 const _bsp = perfMonth >= '2026-10' ? briefSplit(item) : null;
+                // [2026-12~] 브리핑 계약은 새 흐름으로 따로 만든다
+                if (_bsp && perfMonth >= BRIEF_DEC_MONTH) { briefDecNotices(item, d.name, perfMonth, _bsp, notifications, completedSignatures); return; }
                 let _rcv = item.shares.map(s => ({ user: s.user, rate: (_bsp && s.user === _bsp.receiver) ? (_bsp.rv - _bsp.br) : s.rate, bonusRate: s.rate }));
                 if (_bsp && _bsp.briefer && _bsp.br > 0) _rcv.push({ user: _bsp.briefer, giver: _bsp.receiver, rate: 0, bonusRate: _bsp.br, bonusOnly: true });
                 _rcv.forEach(s => {
@@ -5961,9 +5993,7 @@ function updateSummary(premium, p, next, bonus, total) {
         if (isGiver) {
             let title = "";
             let color = "";
-            if (n.type === 'bonus') { title = "쉐어 시책금 알림"; color = "text-red-700"; }
-            else if (n.type === 'bonus13') { title = "쉐어 13회 시책 알림"; color = "text-purple-700"; }
-            else { title = "쉐어 장기근속 성장지원금 알림"; color = "text-blue-700"; }
+            title = shareNoticeTitle(n.type);
             
             msg = `<p class="sn-head"><span class="sn-dot sn-give"></span>${title.replace('쉐어 ','').replace(' 알림','')} · ${n.perfMonth.replace('-', '.')} 실적</p>
                    <p class="sn-body"><b>${n.receiver}</b>님에게 <b class="tabular-nums">${n.amount.toLocaleString()}원</b> 지급 · ${n.payDateText}</p>`;
@@ -5973,10 +6003,7 @@ function updateSummary(premium, p, next, bonus, total) {
                     actionBtn = `<button onclick="togglePaymentStatus('${n.perfMonth}', '${n.receiver}', '${n.type}', 'unpaid')" class="sn-btn">지급</button>`;
             }
         } else {
-            let title = "";
-            if (n.type === 'bonus') title = "쉐어 시책금 알림";
-            else if (n.type === 'bonus13') title = "쉐어 13회 시책 알림";
-            else title = "쉐어 장기근속 성장지원금 알림";
+            let title = shareNoticeTitle(n.type);
             
             const color = "text-gray-700";
             const statusText = n.isPaid ? "<span class='sn-paid'>지급 완료</span>" : "";
@@ -13502,6 +13529,8 @@ function calcORForUser(targetName, uniqueDataMap) {
             }
         });
 
+    } else if (me.role.includes('지점장') && mgr27On()) {
+        orTotal = mgr27Branch(me, uniqueDataMap).total;
     } else if (me.role.includes('지점장')) {
         // 1. 지점 전체 환산P 계산
         let branchTotalP = myGrossP;
@@ -13605,7 +13634,67 @@ function calcORForUser(targetName, uniqueDataMap) {
 }
 
 // [지사운영 합계] 특정 지점장의 오버라이딩 총액 계산 (calcORForUser 지점장 로직을 대상 기준으로 복제)
+// ===== [2027-01~] 지점장·사업단장 수수료: 익월수수료(시책 제외) 기준 =====
+//  지점장: 지점원(본인 제외) 익월수수료 × 생보 15.4% / 손보장기 8.75%
+//  사업단장: 사업단 직할 FC·산하 지점장 본인 실적 × 생보 24.1% / 손보장기 13.75%
+//            산하 지점 FC × (직할 − 지점장) = 생보 8.7% / 손보장기 5% → 지사목표 미달성 시 50%
+//            사업단장 본인 실적은 제외
+var MGR27_MONTH = '2027-01';
+var MGR27_RATE = { life: 0.154, sonbo: 0.0875 };
+var HQ27_RATE = { life: 0.241, sonbo: 0.1375 };
+var MGR27_SONBO_CO = ['삼성화재', '현대해상', 'DB손보', 'KB손보', '메리츠', '한화손보', '롯데손보', '흥국화재', '농협손보', '하나손보', '라이나손보'];
+function mgr27On() { return (typeof currentMonth !== 'undefined') && currentMonth >= MGR27_MONTH; }
+// 그 사람 몫의 익월수수료: 생보 / 손보장기 (자동차·일반·실손 등 기타 손보 제외)
+function mgr27NextFee(name, map) {
+    var out = { life: 0, sonbo: 0 };
+    (_buildUserItemsForIncome(name, map) || []).forEach(function (x) {
+        if (!x || x.type || !x.productKey || x.isWithdrawn) return;
+        if (x.rates && x.rates.onlyPerformance) return;
+        var nm = Number(x.nextMoney) || 0; if (nm <= 0) return;
+        var k = String(x.productKey), isSonbo = k.indexOf('sonbo') === 0 || MGR27_SONBO_CO.indexOf(x.company) >= 0;
+        if (isSonbo) { if (k.indexOf('sonbo_long') === 0) out.sonbo += nm; }
+        else out.life += nm;
+    });
+    return out;
+}
+function mgr27Fee(f, r, factor) { return Math.round(f.life * r.life * (factor || 1)) + Math.round(f.sonbo * r.sonbo * (factor || 1)); }
+// 지점장
+function mgr27Branch(mgr, map) {
+    var rows = [], total = 0;
+    userDB.filter(function (u) { return u && u.branch === mgr.branch && u.name !== mgr.name && u.role !== 'CM' && isUserActiveInMonth(u.name, currentMonth); }).forEach(function (u) {
+        var f = mgr27NextFee(u.name, map), money = mgr27Fee(f, MGR27_RATE);
+        if (money > 0) { rows.push({ from: u.name, money: money, type: '생보 15.4%·손보장기 8.75%', fee: f }); total += money; }
+    });
+    return { rows: rows, total: total };
+}
+// 사업단장
+function hq27(hq, map) {
+    var sd = String(hq.saeopdan || '').trim() || String(hq.branch || '').trim();
+    var goalMet = getBranchTotalGrossP(map) >= BRANCH_GOAL, factor = goalMet ? 1 : 0.5;
+    var part = { life: HQ27_RATE.life - MGR27_RATE.life, sonbo: HQ27_RATE.sonbo - MGR27_RATE.sonbo };
+    var direct = 0, mgrOwn = 0, branchFull = 0, rows = [];
+    userDB.forEach(function (u) {
+        if (!u || u.name === hq.name || !isUserActiveInMonth(u.name, currentMonth)) return;
+        if (String(u.saeopdan || '').trim() !== sd && String(u.branch || '').trim() !== sd) return;
+        var f = mgr27NextFee(u.name, map); if (f.life <= 0 && f.sonbo <= 0) return;
+        var raw = String(u.branchRaw || '').replace(/\s+/g, '');
+        var isDirect = /직할$/.test(raw) || String(u.branch || '').trim() === sd;
+        var isMgr = String(u.role || '').indexOf('지점장') >= 0;
+        if (isDirect || isMgr) {
+            var m = mgr27Fee(f, HQ27_RATE);
+            if (isDirect) direct += m; else mgrOwn += m;
+            rows.push({ from: u.name, money: m, type: isDirect ? '사업단 직할' : (u.branch + ' 지점장 본인') });
+        } else {
+            var full = mgr27Fee(f, part);
+            branchFull += full;
+            rows.push({ from: u.name, money: mgr27Fee(f, part, factor), type: u.branch + ' 지점' + (goalMet ? '' : ' (50%)') });
+        }
+    });
+    var branchPaid = goalMet ? branchFull : Math.round(branchFull * 0.5);
+    return { direct: direct, mgrOwn: mgrOwn, branchFull: branchFull, branchPaid: branchPaid, total: direct + mgrOwn + branchPaid, goalMet: goalMet, rows: rows };
+}
 function calcManagerORForTarget(mgr, uniqueDataMap) {
+    if (mgr27On()) return mgr27Branch(mgr, uniqueDataMap).total;
     let orTotal = 0;
     const myGrossP = calcGrossPForUser(mgr.name, uniqueDataMap);
     const avgTotalP = getTwoMonthAverageNetP(mgr.name, currentMonth);
@@ -13715,7 +13804,9 @@ function calcBranchManagerCmOR(uniqueDataMap) {
     });
     // [본부장 수수료] 지사 총 환산P 기준: 미달성 0원 / 달성 10% / 3천만 이상 15% (본부장 1인당 동일 금액)
     let hqTotal = 0;
-    if (hqCount > 0) {
+    if (mgr27On()) {
+        userDB.forEach(u => { if (u && u.role && (u.role.includes('본부장') || u.role.includes('사업단장')) && isUserActiveInMonth(u.name, currentMonth)) hqTotal += hq27(u, uniqueDataMap).total; });
+    } else if (hqCount > 0) {
         const _hqBranchP = getBranchTotalGrossP(uniqueDataMap);
         const _hqAchieved = (_hqBranchP >= BRANCH_GOAL);
         const _hqRate = _hqAchieved ? (_hqBranchP >= 30000000 ? 0.15 : 0.10) : 0;
@@ -16323,6 +16414,8 @@ function stopFlAnim() {
 // ===== [브리핑 계약] 폼 + 마스터 본부 페이지 =====
 var BRIEF_RECEIVER = '박동준';
 var BRIEF_RECV_RATE = 0.4;               // 본부장 쉐어율(고정 40%) — 쉐어 받는 본부장(고정)
+var BRIEF_DEC_MONTH = '2026-12';         // 이 달 실적부터 브리핑 쉐어 알림·13회 분배 방식 변경
+var BRIEF_DEC_B13_GIVE = 0.20;           // 단장 → 브리퍼: 13회 시책·2~5차년 유지 = 계약 전체의 20%
 window.briefBrokers = window.briefBrokers || null;   // [{name, rate, from}] — 구글시트 '마스터본부' 탭
 window.briefLoadError = '';                           // 마지막 로드 실패 사유(성공 시 빈 문자열)
 
@@ -16363,6 +16456,79 @@ function briefBrokerRate(bf, month) {
     return parseFloat(bf.brieferRate) || 0;
 }
 // 브리핑 계약의 실제 분배(익월수수료·익월시책): 메인 1-rv / 단장 rv-br / 섭외자 br. 쉐어 유지형·일반 계약은 null
+// 쉐어 알림 제목 (종류별)
+function shareNoticeTitle(t) {
+    return ({ bonus: '쉐어 시책금 알림', comm: '쉐어 익월수수료 알림', bonus13: '쉐어 13회 시책 알림', y2: '쉐어 2차년 유지 알림', y3: '쉐어 3차년 유지 알림' })[t] || '쉐어 장기근속 성장지원금 알림';
+}
+// 쉐어 알림용: 계약 전체(쉐어 전) 금액
+function briefFullMetrics(item, owner) {
+    var c = JSON.parse(JSON.stringify(item));
+    c.shares = []; c.isSharedView = false; c.isBriefView = false;
+    if (c.attributes) c.attributes.briefing = null;
+    return calculateItemMetrics(c, owner);
+}
+// 익월 시책 계약 전체 금액 (checkNotifications와 같은 계산)
+function noticeBonusRaw(item) {
+    var ri = (item.rates && Object.keys(item.rates).length > 0) ? item.rates : (productsData.find(function (p) { return p.key === item.productKey; }) || {});
+    var adj = 0, sa = (item.attributes && item.attributes.bonusAdj) ? Number(item.attributes.bonusAdj) : 0;
+    if (sa !== 0) {
+        var raw = sa / 100, met = (item.productKey === 'met5' || item.productKey === 'met7');
+        var fixed = met && item.attributes && item.attributes.isKrwFixed;
+        if (met && !fixed && !(item.attributes && item.attributes.krwFixed)) raw = raw * 1.1;
+        adj = raw;
+    }
+    var prem = item.premium;
+    if (item.attributes && item.attributes.isKrwFixed) prem = Math.round(item.premium * 1.1);
+    return (item.productKey === 'etc_money') ? item.premium : Math.round(prem * ((ri.bonus || 0) + adj));
+}
+// 장기근속 성장지원금 계약 전체 기준 월초P
+function noticeLongtermBase(item) {
+    var ri = (item.rates && Object.keys(item.rates).length > 0) ? item.rates : (productsData.find(function (p) { return p.key === item.productKey; }) || {});
+    if (!ri || ri.onlyPerformance) return 0;
+    var prem = item.premium;
+    if (item.attributes && item.attributes.isKrwFixed) prem = Math.round(prem * 1.1);
+    var r = 1.0, nm = item.productName || '', k = item.productKey || '';
+    if (nm.includes('일시납')) r = 0;
+    else if (nm.includes('5년') || nm.includes('3년') || nm.includes('2년') || k === 'met5') r = 0.5;
+    else if (nm.includes('7년') || k === 'met7') r = 0.9;
+    else if (nm.includes('연금') || nm.includes('저축')) r = 0.5;
+    return Math.round(prem * r);
+}
+// [브리핑 계약, 2026-12~] 쉐어 알림 (받는 사람·주는 사람 둘 다 보인다)
+//  메인(브리퍼) → 단장: 익월시책 rv(40%) · 장기근속성장지원금 40%
+//  단장 → 섭외자: 익월수수료 · 익월시책 = 섭외자 쉐어율(br)
+//  단장 → 메인(브리퍼): 13회 시책 · 2차년·3차년 유지 = 계약 전체의 20%
+function briefDecNotices(item, owner, perfMonth, bsp, notifications, completed) {
+    var pY = Number(perfMonth.slice(0, 4)), pM = Number(perfMonth.slice(5, 7));
+    var rcv = bsp.receiver, brf = bsp.briefer, full = briefFullMetrics(item, owner);
+    function add(giver, receiver, type, amount, payDate, payText) {
+        amount = Math.round(amount || 0);
+        if (amount <= 0 || !giver || !receiver || giver === receiver) return;
+        var sig = perfMonth + '_' + giver + '_' + receiver + '_' + type, paid = completed.has(sig);
+        var ex = notifications.find(function (n) { return n.id === sig; });
+        if (ex) { ex.amount += amount; ex.isPaid = paid; return; }
+        notifications.push({ id: sig, perfMonth: perfMonth, payDateText: payText, giver: giver, receiver: receiver, type: type, amount: amount, payDateObj: payDate, isPaid: paid });
+    }
+    var bonusRaw = noticeBonusRaw(item);
+    var bD = new Date(pY, pM + 1, 15), bT = bD.getFullYear() + '년 ' + (bD.getMonth() + 1) + '월 15일';
+    var cD = new Date(pY, pM, 15), cT = cD.getFullYear() + '년 ' + (cD.getMonth() + 1) + '월 15일';
+    // 1) 메인 → 단장: 익월시책 rv
+    add(owner, rcv, 'bonus', bonusRaw * bsp.rv, bD, bT);
+    // 2) 단장 → 섭외자: 익월수수료·익월시책 br
+    if (brf && bsp.br > 0) {
+        add(rcv, brf, 'comm', (full.nextMoney || 0) * bsp.br, cD, cT);
+        add(rcv, brf, 'bonus', bonusRaw * bsp.br, bD, bT);
+    }
+    // 3) 단장 → 메인: 13회 시책 · 2차년 · 3차년 유지 20%
+    var g = BRIEF_DEC_B13_GIVE;
+    add(rcv, owner, 'bonus13', (full.bonus13Money || 0) * g, new Date(pY + 1, pM - 1, 1), (pY + 1) + '년 ' + pM + '월');
+    add(rcv, owner, 'y2', (full.y2Money || 0) * g, new Date(pY + 1, pM - 1, 2), (pY + 1) + '년 ' + pM + '월부터');
+    add(rcv, owner, 'y3', (full.y3Money || 0) * g, new Date(pY + 2, pM - 1, 2), (pY + 2) + '년 ' + pM + '월부터');
+    // 4) 메인 → 단장: 장기근속 성장지원금 40% (지급월: 1년 뒤 1월 또는 7월)
+    var ly = pY + 1, lm = (pM === 1) ? 1 : (pM <= 7 ? 7 : 1);
+    if (pM > 7) ly = pY + 2;
+    add(owner, rcv, 'longterm', noticeLongtermBase(item) * bsp.rv, new Date(ly, lm - 1, 1), ly + '년 ' + lm + '월');
+}
 function briefSplit(item) {
     var bf = item && item.attributes && item.attributes.briefing;
     if (!bf || !bf.on || bf.keepShare) return null;
@@ -17731,7 +17897,7 @@ window.openMoreTools=function(){ toggleMoreTools(true); }; window.closeMoreTools
 </script>
 <script>
 // [새 버전 알림] 화면이 예전 버전으로 남아 있으면(브라우저·홈화면 앱 캐시) 새로고침을 안내한다
-var HP_BUILD = '202612101215';
+var HP_BUILD = '202612171030';
 (function () {
     var asked = false;
     function check() {

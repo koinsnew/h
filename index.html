@@ -17904,7 +17904,7 @@ window.openMoreTools=function(){ toggleMoreTools(true); }; window.closeMoreTools
 </script>
 <script>
 // [새 버전 알림] 화면이 예전 버전으로 남아 있으면(브라우저·홈화면 앱 캐시) 새로고침을 안내한다
-var HP_BUILD = '202612221240';
+var HP_BUILD = '202612221310';
 (function () {
     var asked = false;
     function check() {
@@ -18724,7 +18724,7 @@ var HP_BUILD = '202612221240';
         var base = last(is.netIncome), basis = '당기순이익';
         if (base <= 0) { base = last(is.operatingProfit); basis = '영업이익'; }
         if (base <= 0) return null;
-        var lo = base * 0.10, hi = base * 0.20;
+        var lo = base * 0.20, hi = base * 0.40;
         var need = Math.max(0, last(bs.borrowings)) + Math.max(0, last(is.sgna)) / 2;
         return { base: base, basis: basis, yLo: lo, yHi: hi, mLo: lo / 12, mHi: hi / 12, cash: last(bs.cash), need: need, borrow: last(bs.borrowings), sgna6: Math.max(0, last(is.sgna)) / 2 };
     }
@@ -18751,9 +18751,11 @@ var HP_BUILD = '202612221240';
     function ceoPayInfo(d) {
         var is = d.is || {}, cur = last(is.officerPay), op = last(is.operatingProfit), pre = op + cur;
         if (pre <= 0) return { cur: cur, pre: pre, ok: false };
-        var lo = pre * 0.15, hi = pre * 0.25;
+        // 공격적 기준: 급여 지급 전 영업이익의 30~50%. 이미 그 이상 받고 있으면 낮추지 않고 현재 수준을 유지
         var r = function (v) { return Math.round(v / 1e6) * 1e6; };
-        return { cur: cur, pre: pre, ok: true, yLo: r(lo), yHi: r(hi) };
+        var lo = r(pre * 0.30), hi = r(pre * 0.50), keep = cur >= hi;
+        if (keep) lo = hi = cur; else if (cur > lo) lo = cur;
+        return { cur: cur, pre: pre, ok: true, keep: keep, yLo: lo, yHi: hi, rate: hi > 1e9 ? 45 : hi > 5e8 ? 42 : hi > 3e8 ? 40 : hi > 1.5e8 ? 38 : 35 };
     }
     // 근거 표: 글 양에 맞춰 줄 높이를 정하고 위아래 여백을 넉넉히 둔다
     function basisRows(p, s, rows, lw, y0, y1) {
@@ -19049,8 +19051,8 @@ var HP_BUILD = '202612221240';
         s.addText(won(k.need) + ' 이상', { x: 5.3, y: 1.75, w: 3.95, h: 0.55, fontFace: F, fontSize: oneLine(won(k.need) + ' 이상', 3.95, 28, 16), bold: true, color: C.deep, margin: 0 });
         s.addText('차입금 + 판관비 6개월분', { x: 5.3, y: 2.3, w: 3.9, h: 0.3, fontFace: F, fontSize: 12, color: C.sub, margin: 0 });
         var basis = [
-            ['재원', '최근 ' + k.basis + ' ' + won(k.base) + '의 10~20%를 보험료로 배정 (이익을 쌓아 두는 대신 CEO 리스크 대비 자산으로 전환)'],
-            ['유동성', '현금성 자산 ' + won(k.cash) + ' 대비 연 보험료 ' + (k.cash > 0 ? (k.yLo / k.cash * 100).toFixed(0) + '~' + (k.yHi / k.cash * 100).toFixed(0) + '%' : '-') + ' 수준으로 운영자금에 무리가 없는 범위'],
+            ['재원', '최근 ' + k.basis + ' ' + won(k.base) + '의 20~40%를 보험료로 적극 배정 (이익을 쌓아 두는 대신 CEO 리스크 대비 자산으로 전환)'],
+            ['유동성', '현금성 자산 ' + won(k.cash) + ' 대비 연 보험료 ' + (k.cash > 0 ? (k.yLo / k.cash * 100).toFixed(0) + '~' + (k.yHi / k.cash * 100).toFixed(0) + '%' : '-') + (k.cash > 0 && k.yHi <= k.cash * 0.5 ? ' 수준으로 보유 현금 안에서 납입할 수 있는 범위' : ' 수준이라 납입 전에 운영자금 계획을 함께 확인')],
             ['보장', '대표 유고 시 상환 요구될 수 있는 차입금 ' + won(k.borrow) + ' + 6개월 고정비 ' + won(k.sgna6) + '를 보험금으로 대비'],
             ['의견', d.keymanComment || '']
         ];
@@ -19067,13 +19069,14 @@ var HP_BUILD = '202612221240';
             s.addText(sub, { x: x + 0.2, y: 2.06, w: w - 0.4, h: 0.28, fontFace: F, fontSize: oneLine(sub, w - 0.4, 11.5, 8), color: C.sub, margin: 0 });
         }
         card(0.55, 2.85, C.hero, '현재 보험료 (' + ly + ' 추정)', !v.any ? '자료에 없음' : v.unknown && !v.total ? '납입액 확인 필요' : '월 ' + manwon(v.total / 12), v.any ? (v.unknown && !v.total ? '1개년 자료라 늘어난 금액을 알 수 없어요' : '연 ' + won(v.total) + (v.unknown ? ' + 적립분 확인 필요' : '')) : '재무제표에 보험 계정이 보이지 않음', C.deep);
-        var lv = { yes: ['가입 흔적 있음', '보험 자산이 장부에 잡혀 있어요', C.good, C.mint], check: ['확인 필요', '장기보험인지 증권 확인이 필요해요', C.warn, C.peach], none: ['확인 안 됨', '미가입으로 단정할 수는 없어요', C.sub, C.soft] }[v.level];
+        var on = v.rows.some(function (r) { return r.kind !== '퇴직연금' && (r.sure || /보험/.test(r.name)) && r.last > 0; });
+        var lv = on ? ['가입 상태', v.level === 'yes' ? '보험 자산이 장부에 잡혀 있어요' : '보험료가 나가요 (종류는 증권 확인)', C.good, C.mint] : ['미가입 상태', '재무제표 기준이에요 (증권 확인)', C.warn, C.peach];
         card(3.575, 2.85, lv[3], '기존 장기보험 가입 여부', lv[0], lv[1], lv[2]);
         var lo = k ? Math.max(0, k.yLo - v.total) : 0, hi = k ? Math.max(0, k.yHi - v.total) : 0, big, sub;
         if (!k) { big = '이익 개선 후 검토'; sub = '최근 이익이 적자예요'; }
         else if (hi <= 0) { big = '기존 보험 점검 먼저'; sub = '적정 상한 월 ' + manwon(k.mHi) + '을 넘었어요'; }
         else { big = lo > 0 ? '월 ' + manwon(lo / 12) + '~' + manwon(hi / 12) : '월 최대 ' + manwon(hi / 12); sub = '적정 월 ' + manwon(k.mLo) + '~' + manwon(k.mHi) + (v.any && v.total ? ' − 현재' : ''); }
-        card(6.6, 2.85, C.lilac, '추가 가입 여력' + (v.any && !v.unknown ? '' : ' (확인 전)'), big, sub, C.deep);
+        card(6.6, 2.85, C.lilac, '추가 가입 여력' + (v.unknown ? ' (확인 전)' : ''), big, sub, C.deep);
         var foot;
         if (v.any) {
             var H = function (t, al) { return { text: t, options: { bold: true, color: C.deep, fill: { color: C.hdr }, align: al || 'center' } }; };
@@ -19115,17 +19118,17 @@ var HP_BUILD = '202612221240';
         s.addText(c.cur > 0 ? '연 ' + won(c.cur) : '', { x: 0.8, y: 2.3, w: 3.8, h: 0.3, fontFace: F, fontSize: 13, color: C.sub, margin: 0 });
         box(p, s, 5.05, 1.35, 4.4, 1.42, C.hero);
         s.addText('적정 대표 급여', { x: 5.3, y: 1.47, w: 3.9, h: 0.3, fontFace: F, fontSize: 13, color: C.sub, margin: 0 });
-        var rng = c.ok ? '월 ' + manwon(c.yLo / 12) + ' ~ ' + manwon(c.yHi / 12) : '이익 개선 후 검토';
+        var rng = !c.ok ? '이익 개선 후 검토' : c.keep ? '현재 수준 유지' : '월 ' + manwon(c.yLo / 12) + ' ~ ' + manwon(c.yHi / 12);
         s.addText(rng, { x: 5.3, y: 1.75, w: 3.95, h: 0.55, fontFace: F, fontSize: oneLine(rng, 3.95, 26, 14), bold: true, color: C.deep, margin: 0 });
-        if (c.ok) s.addText('연 ' + won(c.yLo) + ' ~ ' + won(c.yHi), { x: 5.3, y: 2.3, w: 3.9, h: 0.3, fontFace: F, fontSize: 13, color: C.blue, bold: true, margin: 0 });
+        if (c.ok) s.addText(c.keep ? '이미 이익의 50% 이상을 보수로 지급 중' : '연 ' + won(c.yLo) + ' ~ ' + won(c.yHi), { x: 5.3, y: 2.3, w: 3.9, h: 0.3, fontFace: F, fontSize: 13, color: C.blue, bold: true, margin: 0 });
         var basis = [
-            ['이익 규모', c.ok ? '급여 지급 전 영업이익 ' + won(c.pre) + '(영업이익 + 임원급여)의 15~25%를 대표 보수로 책정' : '급여 지급 전 영업이익이 적자라 현재는 보수 인상보다 수익 개선이 우선'],
-            ['세율 비교', '법인세는 과세표준 2억 원 초과분 19%, 소득세는 과세표준 1.5억 원 초과분 38% — 급여를 소득세 35% 구간(1.5억 이하) 안에서 정하면 부담을 고르게 나눌 수 있음'],
-            ['퇴직금 연계', '임원 퇴직금은 최근 급여를 기준으로 계산되므로, 급여가 너무 낮으면 퇴직금(퇴직소득) 한도도 함께 줄어듦'],
+            ['이익 규모', c.ok ? '급여 지급 전 영업이익 ' + won(c.pre) + '(영업이익 + 임원급여)의 30~50%까지 대표 보수로 적극 책정' : '급여 지급 전 영업이익이 적자라 현재는 보수 인상보다 수익 개선이 우선'],
+            ['퇴직금 효과', '임원 퇴직소득 한도는 퇴직 전 3년 평균 연봉 × 10% × 근속연수 × 2배' + (c.ok ? ' — 연봉 ' + won(c.yHi) + '이면 근속 1년마다 한도가 약 ' + won(c.yHi * 0.2) + '씩 늘어남' : '') + ' (2020년 이후 근속분)'],
+            ['세율 비교', '법인세는 과세표준 2억 원 초과분 20%(2026년~), 소득세는 ' + (c.ok ? '이 급여 수준에서 최고 ' + c.rate + '%' : '최고 45%') + ' — 늘어난 급여는 가지급금 상환, 승계 재원 등 쓸 곳을 정해 두고 올리는 것이 유리'],
             ['의견', d.ceoPayComment || '']
         ];
         basisRows(p, s, basis, 1.05, 2.88, 4.95);
-        s.addText('※ 임원 보수는 정관·주주총회 결의로 정한 한도 안에서 지급해야 손금으로 인정됩니다. 개인 상황(다른 소득·부양가족)에 따라 적정액은 달라집니다.', { x: 0.55, y: 4.98, w: 8.9, h: 0.2, fontFace: F, fontSize: 8.5, color: C.mute, margin: 0 });
+        s.addText('※ 정관·주주총회 결의 한도 안에서 지급하고, 직무·동종업계 수준에 비해 지나치게 많으면 손금으로 인정되지 않을 수 있어 확정 전 세무 확인이 필요합니다.', { x: 0.55, y: 4.98, w: 8.9, h: 0.2, fontFace: F, fontSize: 8.5, color: C.mute, margin: 0 });
     }
     function sKeyman(p) {
         var s = base(p, '경영인정기보험 활용 구조', '04  SOLUTIONS');
@@ -19276,7 +19279,15 @@ var HP_BUILD = '202612221240';
         s.addText('본 보고서는 제공된 재무제표를 바탕으로 작성한 참고 자료이며, 세무·법률 자문이 아닙니다. 실제 실행 전 세무사·법무사 등 전문가 검토를 권장합니다.', { x: 1.0, y: 4.6, w: 8, h: 0.45, fontFace: F, fontSize: 9.5, color: C.mute, align: 'center', margin: 0 });
     }
 
+    // 회계 줄임말 풀어쓰기: 주임종·주·임·종 → 주주·임원·종업원
+    function plain(v) {
+        if (typeof v === 'string') return v.replace(/주\s?[·.,ㆍ・∙/]?\s?임\s?[·.,ㆍ・∙/]?\s?종(?!업|사|합|료|목|류)/g, '주주·임원·종업원');
+        if (Array.isArray(v)) return v.map(plain);
+        if (v && typeof v === 'object') { var o = {}; Object.keys(v).forEach(function (k) { o[k] = plain(v[k]); }); return o; }
+        return v;
+    }
     function build(d, meta) {
+        d = plain(d);
         PAGE.n = 0;
         var p = new PptxGenJS(); p.layout = 'LAYOUT_16x9';
         p.author = '헤리티지 금융지사'; p.company = '헤리티지 금융지사'; p.title = ((d.company && d.company.name) || meta.corp || '법인') + ' 종합 법인 컨설팅 보고서';

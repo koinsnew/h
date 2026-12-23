@@ -2096,6 +2096,7 @@ window.HERITAGE_API_URL = 'https://script.google.com/macros/s/AKfycbyMe3UYDXKK5g
                   <div class="ds-field">
                       <div class="ds-lab"><label for="dsFxOut">찾을 때 환율</label><span class="ds-num"><input type="text" inputmode="decimal" id="dsFxOutV" aria-label="찾을 때 환율 직접 입력 (원)" autocomplete="off"><i>원</i></span></div>
                       <input type="range" id="dsFxOut" min="800" max="2500" step="1" value="1340">
+                      <div class="ds-ai" id="dsFc" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 3l1.9 5.6L18.500 10.500l-5.600 1.900L11 18l-1.900-5.600L3.500 10.500l5.600-1.900zM19 15l.9 2.600 2.600.9-2.600.9L19 22l-.9-2.600-2.600-.9 2.600-.9z"/></svg><div><p>AI가 예측하는 10년 뒤 환율 <b id="dsFcMid"></b></p><small id="dsFcSub"></small></div><button type="button" id="dsFcUse" hidden>적용</button></div>
                   </div>
                   <div class="ds-field">
                       <div class="ds-lab"><span class="ds-lab-t" id="dsModeLab">적용 이율 가정</span></div>
@@ -17999,7 +18000,7 @@ window.openMoreTools=function(){ toggleMoreTools(true); }; window.closeMoreTools
 </script>
 <script>
 // [새 버전 알림] 화면이 예전 버전으로 남아 있으면(브라우저·홈화면 앱 캐시) 새로고침을 안내한다
-var HP_BUILD = '202612231440';
+var HP_BUILD = '202612231500';
 (function () {
     var asked = false;
     function check() {
@@ -19502,7 +19503,7 @@ var HP_BUILD = '202612231440';
   .ds-cmp.is-diff{border-bottom:0;padding-bottom:0}.ds-cmp.is-diff b{font-size:24px;font-weight:800}
   @media (max-width:400px){.ds-two>div{padding:12px 10px}.ds-two b{font-size:16px;letter-spacing:-.03em}}
   @media (max-width:360px){.ds-flow .is-main b{font-size:23px}.ds-flow b{font-size:17px}}
-  @media (min-width:1024px){.ds-layout{grid-template-columns:minmax(320px,5fr) 7fr;gap:16px}.ds-card{padding:24px}}
+  @media (min-width:1024px){.ds-layout{grid-template-columns:minmax(320px,5fr) 7fr;gap:16px;align-items:stretch}.ds-left,.ds-out{display:flex;flex-direction:column}.ds-form{flex:1}.ds-out>.ds-card{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}.ds-card{padding:24px}}
   @media (prefers-reduced-motion:reduce){.ds-bar i{transition:none}}
   .ds-back{width:36px;height:44px;margin:0 4px 0 -10px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;color:#333D4B}
   .ds-back:hover{background:#E5E8EB}
@@ -19541,6 +19542,14 @@ var HP_BUILD = '202612231440';
   .ds-num:focus-within{background:#fff;border-color:#1E6EE8;box-shadow:0 0 0 3px rgba(49,130,246,.16)}
   .ds-lab{align-items:center}
   .ds-modes button:disabled{color:#B0B8C1;cursor:not-allowed}
+  .ds-ai{display:flex;align-items:center;gap:10px;margin-top:4px;padding:12px 14px;border-radius:14px;background:#F3F0FF;color:#6B4EE6}
+  .ds-ai svg{flex:none}.ds-ai>div{flex:1;min-width:0}
+  .ds-ai p{margin:0;font-size:13.5px;font-weight:600;color:#333D4B;word-break:keep-all}.ds-ai p b{color:#5B3FD6;font-weight:800;white-space:nowrap}
+  .ds-ai small{display:block;margin-top:2px;font-size:12px;line-height:1.5;color:#5F6673;word-break:keep-all}
+  .ds-ai button{flex:none;height:40px;padding:0 14px;border-radius:10px;background:#fff;color:#5B3FD6;font-size:14px;font-weight:700}
+  .ds-ai button[hidden]{display:none}
+  .ds-ai.is-wait{background:linear-gradient(100deg,#F3F0FF 35%,#E2DBFF 50%,#F3F0FF 65%) 0 0/300% 100%;animation:dsWait 1.6s linear infinite}
+  @keyframes dsWait{from{background-position:100% 0}to{background-position:0 0}}
   /* 고객용 이미지 */
   .dp{padding-bottom:1px;position:absolute;left:-99999px;top:0;width:480px;background:#EEF3FA;color:#191F28;word-break:keep-all}
   .dp h1,.dp h2,.dp h3,.dp p{margin:0}
@@ -19693,6 +19702,19 @@ var HP_BUILD = '202612231440';
             }, Math.max(500, 1400 - (Date.now() - t0)));
         });
     }
+    // 10년 뒤 환율 예측은 오래 걸릴 수 있어 로딩 창과 따로, 칸 안에서 기다린다
+    var fc = null, fcBusy = false;
+    function forecast(tries) {
+        if (fc || (fcBusy && !tries)) return; fcBusy = true;
+        $('dsFc').className = 'ds-ai is-wait'; set('dsFcMid', ''); set('dsFcSub', 'AI가 전망 자료를 살펴보고 있어요'); $('dsFcUse').hidden = true;
+        var end = function (r) {
+            if (r && r.busy && (tries || 0) < 6) { setTimeout(function () { forecast((tries || 0) + 1); }, 10000); return; }
+            fcBusy = false; $('dsFc').className = 'ds-ai';
+            if (r && r.ok) { fc = r; set('dsFcMid', fxi(r.mid)); set('dsFcSub', '예상 범위 ' + r.low.toLocaleString() + '~' + fxi(r.high) + (r.reason ? ' · ' + r.reason : '')); $('dsFcUse').hidden = false; }
+            else set('dsFcSub', '지금은 예측을 불러오지 못했어요');
+        };
+        google.script.run.withSuccessHandler(end).withFailureHandler(function () { end(null); }).dollarFxForecast();
+    }
     window.renderDollarSim = function () {
         if (!bound) {
             bound = true;
@@ -19709,10 +19731,12 @@ var HP_BUILD = '202612231440';
             });
             $('dsChips').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { touched = true; put('dsMonthly', Number(b.dataset.v)); render(); } });
             $('dsTerms').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { touched = true; setTerm(Number(b.dataset.t)); } });
+            $('dsFcUse').addEventListener('click', function () { touched = true; put('dsFxOut', fc.mid); render(); });
             $('dsModes').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { touched = true; setMode(b.dataset.m); } });
         }
         window.scrollTo(0, 0); paintLive(); if (!touched) defaults(); else render();
         if (Date.now() - live.at > 60000) load();
+        forecast();
     };
     window.dsReset = function () { defaults(); load(); };
 

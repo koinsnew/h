@@ -1547,6 +1547,7 @@ window.HERITAGE_API_URL = 'https://script.google.com/macros/s/AKfycbyMe3UYDXKK5g
                 <li id="menuGoalAchievement"><button onclick="navigateTo('goal-achievement')" data-nav="goal-achievement" class="nav-item w-full text-left px-5 h-11 flex items-center gap-2.5 text-[15px] text-gray-700 font-medium border-l-4 border-transparent hover:bg-gray-50 transition"><svg class="ts-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span>목표달성률</span></button></li>
                 <li id="menuLapse"><button onclick="navigateTo('lapse')" data-nav="lapse" class="nav-item w-full text-left px-5 h-11 flex items-center gap-2.5 text-[15px] text-gray-700 font-medium border-l-4 border-transparent hover:bg-gray-50 transition"><svg class="ts-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg><span>연체·실효 관리</span></button></li>
                 <li id="menuShareSettle"><button onclick="navigateTo('share-settle')" data-nav="share-settle" class="nav-item w-full text-left px-5 h-11 flex items-center gap-2.5 text-[15px] text-gray-700 font-medium border-l-4 border-transparent hover:bg-gray-50 transition"><svg class="ts-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="4"/><circle cx="16" cy="16" r="4"/><path d="M14 6h3a2 2 0 0 1 2 2v2M10 18H7a2 2 0 0 1-2-2v-2"/></svg><span>쉐어 정산</span></button></li>
+                <li id="menuDollarSim"><button onclick="navigateTo('dollar-sim')" data-nav="dollar-sim" class="nav-item w-full text-left px-5 h-11 flex items-center gap-2.5 text-[15px] text-gray-700 font-medium border-l-4 border-transparent hover:bg-gray-50 transition"><svg class="ts-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 9.2A2.8 2.4 0 0 0 12 7.8c-1.7 0-2.9.8-2.9 2.1 0 2.9 5.9 1.4 5.9 4.2 0 1.3-1.3 2.1-3 2.1a3.1 2.6 0 0 1-3.1-1.6M12 6v12"/></svg><span>달러보험 시뮬레이션</span></button></li>
                 <li role="presentation" class="px-5 pt-4 pb-1 text-xs font-bold text-gray-500 tracking-wide">지사</li>
                 <li><button onclick="navigateTo('orgchart')" data-nav="orgchart" class="nav-item w-full text-left px-5 h-11 flex items-center gap-2.5 text-[15px] text-gray-700 font-medium border-l-4 border-transparent hover:bg-gray-50 transition"><svg class="ts-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-2h12v2"/></svg><span>조직도</span></button></li>
                 <li><button onclick="navigateTo('contact')" data-nav="contact" class="nav-item w-full text-left px-5 h-11 flex items-center gap-2.5 text-[15px] text-gray-700 font-medium border-l-4 border-transparent hover:bg-gray-50 transition"><svg class="ts-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg><span>헤리티지 연락망</span></button></li>
@@ -2061,6 +2062,82 @@ window.HERITAGE_API_URL = 'https://script.google.com/macros/s/AKfycbyMe3UYDXKK5g
 
       <!-- RP영상 페이지 (유튜브 재생목록 교육영상) -->
       <!-- 쉐어 정산 페이지 (헤리티지 쉐어를 통합: 로그인 없이 헤리티지 프로 사용자로 바로 사용) -->
+      <!-- 달러보험 시뮬레이션 -->
+      <div id="page-dollar-sim" class="page-section hidden p-4 pb-24">
+          <div class="flex justify-between items-center gap-2 mb-3">
+              <h2 class="text-xl font-bold text-gray-800 flex items-center"><span class="w-1.5 h-6 bg-indigo-500 rounded-full mr-2"></span>달러보험 시뮬레이션</h2>
+              <button type="button" onclick="dsReset()" class="sh-tool"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v5h5"/><path d="M4.6 9A8 8 0 1 1 4 13"/></svg><span>처음 값으로</span></button>
+          </div>
+          <div class="ds-layout">
+              <section class="ts-card ds-card ds-form" aria-labelledby="dsFormTitle">
+                  <h3 id="dsFormTitle">시뮬레이션 조건</h3>
+                  <div class="ds-field">
+                      <div class="ds-lab"><label for="dsMonthly">월 보험료 (원화)</label><output id="dsMonthlyV" for="dsMonthly"></output></div>
+                      <input type="range" id="dsMonthly" min="10" max="500" step="5" value="50">
+                      <div class="ds-chips" id="dsChips" role="group" aria-label="월 보험료 빠른 선택"><button type="button" data-v="30">30만</button><button type="button" data-v="50">50만</button><button type="button" data-v="100">100만</button><button type="button" data-v="200">200만</button></div>
+                      <p class="ds-hint">가입 환율 <span id="dsHintFx"></span> 기준 월 <b id="dsMonthlyUsd"></b></p>
+                  </div>
+                  <div class="ds-field">
+                      <div class="ds-lab"><label for="dsFxIn">가입 환율 (납입할 때)</label><output id="dsFxInV" for="dsFxIn"></output></div>
+                      <input type="range" id="dsFxIn" min="1000" max="2000" step="10" value="1340">
+                  </div>
+                  <div class="ds-field">
+                      <div class="ds-lab"><label for="dsFxOut">찾을 때 환율</label><output id="dsFxOutV" for="dsFxOut"></output></div>
+                      <input type="range" id="dsFxOut" min="800" max="2500" step="10" value="1510">
+                  </div>
+                  <div class="ds-field">
+                      <div class="ds-lab"><label for="dsGuar">10년차 보증 환급률 (상품별)</label><output id="dsGuarV" for="dsGuar"></output></div>
+                      <input type="range" id="dsGuar" min="100" max="150" step="1" value="130">
+                  </div>
+                  <div class="ds-field">
+                      <div class="ds-lab"><label for="dsRate">비교용 예금 금리 (연)</label><output id="dsRateV" for="dsRate"></output></div>
+                      <input type="range" id="dsRate" min="1" max="6" step="0.1" value="2.5">
+                  </div>
+              </section>
+
+              <div class="ds-out">
+                  <section class="ts-card ds-card" aria-labelledby="dsResTitle">
+                      <h3 id="dsResTitle">10년 유지하면, 낸 달러의 <em id="dsPct"></em></h3>
+                      <p class="ds-desc">5년 납입하고 10년째가 되면, 이율이 최저보증까지 떨어져도 받는 금액이에요.</p>
+                      <div class="ds-flow">
+                          <div><span>5년 동안 낸 돈</span><b id="dsPaidUsd"></b><small id="dsPaidKrw"></small></div>
+                          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                          <div class="is-main"><span>10년째 보증 금액</span><b id="dsGetUsd"></b><small id="dsGetKrw"></small></div>
+                      </div>
+                      <div class="ds-total"><span>원화로 보면 낸 돈보다</span><b id="dsGain"></b></div>
+                      <div class="ds-two">
+                          <div><span>보증이익</span><b id="dsGainG"></b><small id="dsGainGSub"></small></div>
+                          <div><span id="dsGainFLab"></span><b id="dsGainF"></b><small id="dsGainFSub"></small></div>
+                      </div>
+                      <div class="ds-bar" id="dsBar" aria-hidden="true"><i class="p"></i><i class="g"></i><i class="f"></i></div>
+                      <div class="ds-legend" id="dsLegend"><span><i class="p"></i><span id="dsLegP"></span></span><span><i class="g"></i>보증이익</span><span><i class="f"></i>환차익</span></div>
+                  </section>
+
+                  <section class="ts-card ds-card" id="dsSafe" aria-labelledby="dsSafeTitle">
+                      <h3 id="dsSafeTitle">원금 지키는 환율 <em id="dsBe"></em></h3>
+                      <p class="ds-desc" id="dsBeTxt"></p>
+                      <div class="ds-track" aria-hidden="true"><i id="dsTrackLoss"></i><b id="dsTrackMark"></b><u id="dsTrackNow"></u></div>
+                      <div class="ds-track-lab"><span id="dsTrMin"></span><span>손실 구간 ◀ ▶ 이익 구간</span><span id="dsTrMax"></span></div>
+                      <p class="ds-hint"><i class="ds-dot"></i>찾을 때 환율 <b id="dsNowFx"></b></p>
+                  </section>
+
+                  <section class="ts-card ds-card" aria-labelledby="dsCmpTitle">
+                      <h3 id="dsCmpTitle">같은 돈을 예금에 넣었다면</h3>
+                      <div class="ds-cmp"><div><span id="dsDepLab"></span><small id="dsDepSub"></small></div><b id="dsDep"></b></div>
+                      <div class="ds-cmp"><div><span id="dsInsLab"></span><small id="dsInsSub"></small></div><b id="dsIns"></b></div>
+                      <div class="ds-cmp is-diff"><div><span>10년 기준 예금보다</span><small>찾을 때 환율 기준</small></div><b id="dsDiff"></b></div>
+                  </section>
+
+                  <ul class="ds-note">
+                      <li>보증은 5년 보험료를 모두 내고 10년을 유지했을 때 기준이에요. 중간에 해지하면 낸 돈보다 훨씬 적게 받을 수 있어요.</li>
+                      <li>보증은 달러 금액 기준이에요. 환율이 내리면 원화로는 손실이 날 수 있어요.</li>
+                      <li>매달 같은 환율로 낸다고 보고 계산했고, 환전 수수료는 빠져 있어요. 비과세는 세법 요건을 채웠을 때예요.</li>
+                      <li>예금은 5년 적금(단리) 뒤 5년 정기예금(연복리), 이자소득세 15.4%로 계산했어요.</li>
+                      <li>상담 참고용이에요. 실제 보증 환급률은 상품·납입기간별로 다르니 가입설계서로 확인해 주세요.</li>
+                  </ul>
+              </div>
+          </div>
+      </div>
       <div id="page-share-settle" class="page-section hidden p-4 pb-24">
           <div class="flex justify-between items-center gap-2 mb-3">
               <h2 class="text-xl font-bold text-gray-800 flex items-center"><span class="w-1.5 h-6 bg-indigo-500 rounded-full mr-2"></span>쉐어 정산</h2>
@@ -9907,6 +9984,7 @@ function navigateTo(pageId) {
     if (pageId === 'product-strategy') loadProductStrategyFiles();
     if (pageId === 'rp-videos' && typeof window.loadRpVideos === 'function') window.loadRpVideos(false);
     if (pageId === 'share-settle') openShareSettle();
+    if (pageId === 'dollar-sim' && typeof window.renderDollarSim === 'function') window.renderDollarSim();
     if (pageId === 'goal-achievement' && typeof window.renderGoalAchievementPage === 'function') window.renderGoalAchievementPage();
     if (pageId === 'lapse' && typeof window.renderLapsePage === 'function') window.renderLapsePage();
     if (pageId === 'master-hq' && typeof window.renderMasterHqPage === 'function') window.renderMasterHqPage();
@@ -17904,7 +17982,7 @@ window.openMoreTools=function(){ toggleMoreTools(true); }; window.closeMoreTools
 </script>
 <script>
 // [새 버전 알림] 화면이 예전 버전으로 남아 있으면(브라우저·홈화면 앱 캐시) 새로고침을 안내한다
-var HP_BUILD = '202612221310';
+var HP_BUILD = '202612231130';
 (function () {
     var asked = false;
     function check() {
@@ -19347,6 +19425,139 @@ var HP_BUILD = '202612221310';
             }).catch(function (e) { Swal.fire({ icon: 'error', title: '보고서를 만들지 못했어요', text: String(e && e.message || e) }); });
         });
     };
+})();
+</script>
+<style>
+  /* ===== 달러보험 시뮬레이션 ===== */
+  .ds-layout{display:grid;gap:12px;align-items:start}
+  .ds-out{display:grid;gap:12px;min-width:0}
+  .ds-card{padding:20px}
+  .ds-card h3{font-size:17px;font-weight:700;color:#191F28;margin:0;word-break:keep-all}
+  .ds-card h3 em{font-style:normal;color:#1B64DA}
+  .ds-desc{margin:6px 0 0;font-size:14px;line-height:1.6;color:#4E5968;word-break:keep-all}
+  .ds-field{margin-top:20px}
+  .ds-lab{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+  .ds-lab label{font-size:14px;color:#4E5968;font-weight:500}
+  .ds-lab output{font-size:18px;font-weight:700;color:#191F28;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ds-field input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:36px;margin:0;background:transparent;cursor:pointer;touch-action:pan-y}
+  .ds-field input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,#3182F6 var(--p,0%),#E5E8EB var(--p,0%))}
+  .ds-field input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#E5E8EB}
+  .ds-field input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:#3182F6}
+  .ds-field input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:#fff;border:6px solid #1E6EE8;box-shadow:0 1px 4px rgba(0,23,51,.18)}
+  .ds-field input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:6px solid #1E6EE8}
+  .ds-field input[type=range]:focus-visible{outline:2px solid #1E6EE8;outline-offset:2px;border-radius:8px}
+  .ds-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:4px}
+  .ds-chips button{height:44px;border-radius:12px;background:#F2F4F6;color:#4E5968;font-size:15px;font-weight:600}
+  .ds-chips button[aria-pressed=true]{background:#E8F3FF;color:#1B64DA}
+  .ds-hint{margin:10px 0 0;font-size:13px;color:#6B7684}
+  .ds-hint b{color:#1B64DA;font-variant-numeric:tabular-nums}
+  .ds-flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.2fr);gap:10px;align-items:center;margin-top:18px}
+  .ds-flow svg{color:#8B95A1}
+  .ds-flow span,.ds-flow small{display:block;font-size:13px;color:#6B7684;font-variant-numeric:tabular-nums}
+  .ds-flow b{display:block;font-size:20px;font-weight:700;color:#333D4B;letter-spacing:-.02em;line-height:1.4;font-variant-numeric:tabular-nums}
+  .ds-flow .is-main b{font-size:28px;font-weight:800;color:#191F28;line-height:1.3}
+  .ds-total{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid #F2F4F6}
+  .ds-total span{font-size:15px;color:#333D4B;font-weight:600;word-break:keep-all}
+  .ds-total b{font-size:26px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .ds-plus{color:#0E8A4F!important}.ds-minus{color:#D22030!important}
+  .ds-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .ds-two>div{background:#F9FAFB;border-radius:14px;padding:14px;min-width:0}
+  .ds-two span,.ds-two small{display:block;font-size:13px;color:#4E5968}
+  .ds-two small{color:#6B7684;font-size:12px;word-break:keep-all}
+  .ds-two b{display:block;font-size:19px;font-weight:700;margin:2px 0;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .ds-bar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin-top:16px;background:#F2F4F6;gap:2px}
+  .ds-bar i{display:block;height:100%;transition:width .2s}
+  .ds-bar .p,.ds-legend .p{background:#B0B8C1}.ds-bar .g,.ds-legend .g{background:#3182F6}.ds-bar .f,.ds-legend .f{background:#22B573}
+  .ds-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13px;color:#4E5968}
+  .ds-legend>span{display:inline-flex;align-items:center;gap:6px}
+  .ds-legend i{width:10px;height:10px;border-radius:3px}
+  .ds-track{position:relative;height:10px;border-radius:5px;background:#BFEAD3;margin-top:20px}
+  .ds-track i{position:absolute;left:0;top:0;height:100%;background:#FFD0D3;border-radius:5px 0 0 5px}
+  .ds-track b{position:absolute;top:-5px;width:3px;height:20px;margin-left:-1px;border-radius:2px;background:#191F28}
+  .ds-track u,.ds-dot{width:14px;height:14px;border-radius:50%;background:#1E6EE8;border:3px solid #fff;box-shadow:0 0 0 1px #1E6EE8}
+  .ds-track u{position:absolute;top:-2px;margin-left:-7px}
+  .ds-dot{display:inline-block;vertical-align:-2px;margin-right:6px}
+  .ds-track-lab{display:flex;justify-content:space-between;gap:8px;margin-top:10px;font-size:12px;color:#6B7684;font-variant-numeric:tabular-nums}
+  .ds-cmp{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #F2F4F6}
+  .ds-cmp span{display:block;font-size:15px;color:#333D4B;font-weight:600;word-break:keep-all}
+  .ds-cmp small{display:block;font-size:12.5px;color:#6B7684;margin-top:2px;word-break:keep-all}
+  .ds-cmp b{font-size:19px;font-weight:700;color:#191F28;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .ds-cmp.is-diff{border-bottom:0;padding-bottom:0}.ds-cmp.is-diff b{font-size:24px;font-weight:800}
+  .ds-note{list-style:none;margin:4px 4px 0;padding:0;display:grid;gap:4px;font-size:12.5px;line-height:1.6;color:#6B7684;word-break:keep-all}
+  .ds-note li{padding-left:10px;position:relative}
+  .ds-note li::before{content:'';position:absolute;left:0;top:8px;width:4px;height:4px;border-radius:50%;background:#B0B8C1}
+  @media (max-width:400px){.ds-two>div{padding:12px 10px}.ds-two b{font-size:16px;letter-spacing:-.03em}}
+  @media (max-width:360px){.ds-flow .is-main b{font-size:23px}.ds-flow b{font-size:17px}}
+  @media (min-width:1024px){.ds-layout{grid-template-columns:minmax(320px,5fr) 7fr;gap:16px}.ds-form{position:sticky;top:80px}.ds-card{padding:24px}}
+  @media (prefers-reduced-motion:reduce){.ds-bar i{transition:none}}
+</style>
+<script>
+// ===== [달러보험 시뮬레이션] 5년 납입·10년 보증 환급률을 환율·예금과 비교 (화면에서만 계산) =====
+(function () {
+    var ids = ['dsMonthly', 'dsFxIn', 'dsFxOut', 'dsGuar', 'dsRate'], bound = false;
+    var $ = function (id) { return document.getElementById(id); };
+    var set = function (id, t) { $(id).textContent = t; };
+    var usd = function (n) { return '$' + Math.round(n).toLocaleString('en-US'); };
+    var man = function (n) {
+        var v = Math.round(Math.abs(n) / 1e4), e = Math.floor(v / 1e4), r = v % 1e4;
+        return e ? e.toLocaleString() + '억' + (r ? ' ' + r.toLocaleString() + '만' : '') + '원' : v.toLocaleString() + '만원';
+    };
+    var sg = function (n) { return Math.round(n / 1e4) === 0 ? '0원' : (n > 0 ? '+' : '−') + man(n); };
+    var fxw = function (n) { return Math.round(n).toLocaleString() + '원'; };
+    function money(id, n) { var e = $(id), z = Math.round(n / 1e4); e.textContent = sg(n); e.classList.toggle('ds-plus', z > 0); e.classList.toggle('ds-minus', z < 0); }
+
+    // 순수 계산 (만원·% 입력 → 원 단위 결과)
+    window.dsCalc = function (monthlyMan, fxIn, fxOut, guarPct, ratePct) {
+        var m = monthlyMan * 1e4, g = guarPct / 100, r = ratePct / 100, tax = 0.154;
+        var paid = m * 60, paidUsd = paid / fxIn, getUsd = paidUsd * g, getKrw = getUsd * fxOut;
+        // 예금: 5년 적금(단리) 세후 → 5년 정기예금(연복리) 세후
+        var i1 = m * (r / 12) * (60 * 61 / 2), p1 = paid + i1 * (1 - tax);
+        var end = p1 * Math.pow(1 + r * (1 - tax), 5), net = end - paid;
+        return { paid: paid, monthlyUsd: m / fxIn, paidUsd: paidUsd, getUsd: getUsd, getKrw: getKrw, gain: getKrw - paid,
+            gainG: paid * (g - 1), gainF: getUsd * (fxOut - fxIn), be: fxIn / g, dep: end, depTax: net / (1 - tax) * tax, diff: getKrw - end };
+    };
+
+    function render() {
+        var v = ids.map(function (id) { return Number($(id).value); }), fi = v[1], fo = v[2], g = v[3], rt = v[4], x = window.dsCalc.apply(null, v);
+        ids.forEach(function (id) { var e = $(id); e.style.setProperty('--p', ((e.value - e.min) / (e.max - e.min) * 100) + '%'); });
+        set('dsMonthlyV', v[0].toLocaleString() + '만원'); set('dsFxInV', fxw(fi)); set('dsFxOutV', fxw(fo)); set('dsGuarV', g + '%'); set('dsRateV', rt.toFixed(1) + '%');
+        [['dsMonthly', 'dsMonthlyV'], ['dsFxIn', 'dsFxInV'], ['dsFxOut', 'dsFxOutV'], ['dsGuar', 'dsGuarV'], ['dsRate', 'dsRateV']].forEach(function (p) { $(p[0]).setAttribute('aria-valuetext', $(p[1]).textContent); });
+        document.querySelectorAll('#dsChips button').forEach(function (b) { b.setAttribute('aria-pressed', String(Number(b.dataset.v) === v[0])); });
+        set('dsHintFx', fxw(fi)); set('dsMonthlyUsd', '$' + x.monthlyUsd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+
+        set('dsPct', g + '%'); set('dsPaidUsd', usd(x.paidUsd)); set('dsPaidKrw', man(x.paid)); set('dsGetUsd', usd(x.getUsd)); set('dsGetKrw', '약 ' + man(x.getKrw));
+        money('dsGain', x.gain); money('dsGainG', x.gainG); money('dsGainF', x.gainF);
+        set('dsGainGSub', '달러 +' + (g - 100) + '% · 환율 그대로여도');
+        var ch = (fo / fi - 1) * 100;
+        set('dsGainFLab', ch < 0 ? '환차손' : '기대 환차익');
+        set('dsGainFSub', '환율 ' + fi.toLocaleString() + ' → ' + fxw(fo) + ' (' + (ch > 0 ? '+' : ch < 0 ? '−' : '') + Math.abs(ch).toFixed(1) + '%)');
+        // 막대: 받는 금액을 낸 돈 / 보증이익 / 환차익으로 나눔. 환율이 내리면 환차손만큼 이익부터 줄어든다
+        var P = Math.min(x.paid, x.getKrw), G = Math.max(0, Math.min(x.gainG, x.gain)), Fx = Math.max(0, x.gainF), T = P + G + Fx, bar = $('dsBar').children;
+        [P, G, Fx].forEach(function (n, i) { bar[i].style.width = (n / T * 100) + '%'; bar[i].style.display = n > 0 ? '' : 'none'; });
+        set('dsLegP', '낸 돈 ' + man(x.paid));
+        $('dsLegend').children[2].style.display = Fx > 0 ? '' : 'none'; $('dsLegend').children[1].style.display = G > 0 ? '' : 'none';
+
+        var drop = Math.floor((1 - x.be / fi) * 100), loss = x.gain < 0;
+        set('dsBe', '1달러 ' + fxw(x.be));
+        $('dsBeTxt').textContent = '10년차에 찾을 때 환율이 이보다 높으면 낸 원화 이상을 돌려받아요. ' + (drop > 0 ? '가입 때(' + fxw(fi) + ')보다 ' + drop + '% 떨어져도 원금이 지켜져요.' : '')
+            + (loss ? ' 지금 조건에서는 ' + man(x.gain) + ' 손실이에요.' : '');
+        var lo = Math.min(x.be * 0.7, fo * 0.95), hi = Math.max(fo * 1.15, x.be * 1.3), pos = function (n) { return ((n - lo) / (hi - lo) * 100) + '%'; };
+        $('dsTrackLoss').style.width = pos(x.be); $('dsTrackMark').style.left = pos(x.be); $('dsTrackNow').style.left = pos(fo);
+        set('dsTrMin', fxw(lo)); set('dsTrMax', fxw(hi)); set('dsNowFx', fxw(fo));
+
+        set('dsDepLab', '예금 ' + rt.toFixed(1) + '% (세후)'); set('dsDepSub', '이자소득세 ' + man(x.depTax) + ' 차감'); set('dsDep', man(x.dep));
+        set('dsInsLab', '달러보험 ' + g + '% 보증'); set('dsInsSub', usd(x.getUsd) + ' × ' + fxw(fo) + ' · 비과세 요건 충족 시'); set('dsIns', man(x.getKrw));
+        money('dsDiff', x.diff);
+    }
+    window.renderDollarSim = function () {
+        if (!bound) {
+            bound = true;
+            ids.forEach(function (id) { $(id).addEventListener('input', render); });
+            $('dsChips').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { $('dsMonthly').value = b.dataset.v; render(); } });
+        }
+        render();
+    };
+    window.dsReset = function () { ids.forEach(function (id) { $(id).value = $(id).defaultValue; }); render(); };
 })();
 </script>
 </body>

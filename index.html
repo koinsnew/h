@@ -2067,7 +2067,7 @@ window.HERITAGE_API_URL = 'https://script.google.com/macros/s/AKfycbyMe3UYDXKK5g
           <div class="flex justify-between items-center gap-2 mb-3">
               <h2 class="text-xl font-bold text-gray-800 flex items-center min-w-0"><button type="button" onclick="navigateTo('home')" class="ds-back" aria-label="홈으로"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>달러보험</h2>
               <div class="flex gap-2">
-                  <button type="button" id="dsCapBtn" onclick="dsCapture()" class="sh-tool"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>이미지 캡처</span></button>
+                  <button type="button" id="dsCapBtn" onclick="dsCapture()" class="sh-tool"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>캡쳐</span></button>
                   <button type="button" onclick="dsReset()" class="sh-tool"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v5h5"/><path d="M4.6 9A8 8 0 1 1 4 13"/></svg><span>초기화</span></button>
               </div>
           </div>
@@ -17999,7 +17999,7 @@ window.openMoreTools=function(){ toggleMoreTools(true); }; window.closeMoreTools
 </script>
 <script>
 // [새 버전 알림] 화면이 예전 버전으로 남아 있으면(브라우저·홈화면 앱 캐시) 새로고침을 안내한다
-var HP_BUILD = '202612231320';
+var HP_BUILD = '202612231420';
 (function () {
     var asked = false;
     function check() {
@@ -19542,12 +19542,10 @@ var HP_BUILD = '202612231320';
   .ds-lab{align-items:center}
   .ds-modes button:disabled{color:#B0B8C1;cursor:not-allowed}
   /* 고객용 이미지 */
-  .dp{position:absolute;left:-99999px;top:0;width:480px;background:#EEF3FA;color:#191F28;word-break:keep-all}
+  .dp{padding-bottom:1px;position:absolute;left:-99999px;top:0;width:480px;background:#EEF3FA;color:#191F28;word-break:keep-all}
   .dp h1,.dp h2,.dp h3,.dp p{margin:0}
-  .dp-top{padding:26px 28px 92px;background:linear-gradient(135deg,#1E6EE8,#4C9BFF);color:#fff}
-  .dp-brand{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
-  .dp-brand img{width:26px;height:26px;border-radius:7px;background:#fff}.dp-brand em{margin-left:auto;font-style:normal;font-weight:500}
-  .dp-top h1{margin-top:22px;font-size:33px;font-weight:800;letter-spacing:-.03em;line-height:1.3}
+  .dp-top{padding:34px 28px 94px;background:linear-gradient(135deg,#1E6EE8,#4C9BFF);color:#fff}
+  .dp-top h1{font-size:33px;font-weight:800;letter-spacing:-.03em;line-height:1.3}
   .dp-top>p{margin-top:4px;font-size:14px;font-weight:500}
   .dp-hero,.dp-card{margin:0 20px 12px;padding:24px;border-radius:22px;background:#fff}
   .dp-hero{margin-top:-66px;position:relative}
@@ -19566,9 +19564,8 @@ var HP_BUILD = '202612231320';
   .dp-diff{display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid #EEF1F4}
   .dp-diff span{font-size:15px;font-weight:600;color:#333D4B}.dp-diff b{font-size:25px;font-weight:800;letter-spacing:-.02em;color:#0B7A43}.dp-diff.neg b{color:#D22030}
   .dp-safe{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 24px}.dp-safe p{margin-top:3px;font-size:13px;color:#4E5968}.dp-safe>b{font-size:25px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
-  .dp-cond{display:grid;grid-template-columns:repeat(4,1fr);margin:0 20px;padding:16px 6px;border-radius:18px;background:#DFEAFA;text-align:center}
+  .dp-cond{display:grid;grid-template-columns:repeat(4,1fr);margin:0 20px 24px;padding:16px 6px;border-radius:18px;background:#DFEAFA;text-align:center}
   .dp-cond span{display:block;font-size:12px;color:#4E5968}.dp-cond b{display:block;margin-top:2px;font-size:16px;font-weight:700}
-  .dp-foot{display:flex;justify-content:center;align-items:baseline;gap:8px;padding:20px 0 24px;font-size:14px;color:#4E5968}.dp-foot b{font-size:16px;font-weight:700;color:#191F28}
 </style>
 <script>
 // ===== [달러보험] AIA 달러보험 3·5·7년납의 10년차 환급률을 실시간 환율·예금과 비교 =====
@@ -19719,23 +19716,22 @@ var HP_BUILD = '202612231320';
 
     // 고객에게 보내는 한 장 이미지. 화면을 그대로 찍지 않고 결과만 골라 따로 그린다
     function poster() {
-        var L = last, x = L.x, d = new Date(), who = String((typeof loggedInUser !== 'undefined' && loggedInUser) || '').replace(/[<>&"]/g, '');
-        var logo = document.querySelector('.hl-logo-wrap img'), kind = L.isMin ? '보증' : '예상', cls = function (n) { return n < 0 ? ' neg' : ''; };
+        var L = last, x = L.x, d = new Date();
+        var kind = L.isMin ? '보증' : '예상', cls = function (n) { return n < 0 ? ' neg' : ''; };
         var top = Math.max(x.getKrw, x.dep), P = Math.min(x.paid, x.getKrw), w = function (n) { return (Math.max(0, n) / top * 100).toFixed(2) + '%'; };
         var bar = function (lab, amt, a, b, on) { return '<div class="dp-row' + (on ? ' on' : '') + '"><div><span>' + lab + '</span><b>' + man(amt) + '</b></div><p><i style="width:' + w(a) + '"></i><u style="width:' + w(b) + '"></u></p></div>'; };
         var cell = function (a, b) { return '<div><span>' + a + '</span><b>' + b + '</b></div>'; };
         var drop = Math.floor((1 - x.be / L.fi) * 100);
         var e = document.createElement('div'); e.className = 'dp';
-        e.innerHTML = '<div class="dp-top"><div class="dp-brand">' + (logo ? '<img src="' + logo.src + '" alt="">' : '') + '<span>헤리티지 금융지사</span><em>' + d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.</em></div>'
-            + '<h1>달러 저축 시뮬레이션</h1><p>' + L.plan.name + ' · ' + L.term + '년납</p></div>'
+        // 7년납은 연금이 아니라 종신보험이라 상품 종류를 남긴다
+        e.innerHTML = '<div class="dp-top"><h1>' + L.term + '년납 달러 저축 시뮬레이션</h1><p>' + (L.plan.fixed ? L.plan.name + ' · ' : '') + d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.</p></div>'
             + '<div class="dp-hero"><p>월 <b>' + L.m.toLocaleString() + '만원</b>씩 <b>' + L.term + '년</b> 내면, 10년째 ' + kind + ' 금액</p><h2>' + man(x.getKrw) + '</h2>'
             + '<div class="dp-gain' + cls(x.gain) + '">낸 돈 ' + man(x.paid) + '보다 <b>' + sg(x.gain) + '</b></div>'
             + '<div class="dp-usd"><div><span>' + L.term + '년 동안 낸 달러</span><b>' + usd(x.paidUsd) + '</b></div><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8B95A1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg><div><span>10년째 ' + kind + ' 달러</span><b class="k">' + usd(x.getUsd) + '</b></div><div class="r">' + L.gp + '%</div></div></div>'
             + '<div class="dp-card"><h3>같은 돈을 예금에 넣었다면</h3>' + bar('달러보험 ' + L.gp + '% ' + kind, x.getKrw, P, x.getKrw - P, true) + bar('예금 연 ' + String(Math.round(L.rt * 100) / 100) + '% (세후)', x.dep, x.paid, x.dep - x.paid)
             + '<div class="dp-diff' + cls(x.diff) + '"><span>10년 뒤 예금보다</span><b>' + sg(x.diff) + '</b></div></div>'
             + '<div class="dp-card dp-safe"><div><h3>원금 지키는 환율</h3><p>' + (drop > 0 ? '가입 때보다 ' + drop + '% 떨어져도 낸 원화를 지켜요' : '이보다 높으면 낸 원화 이상을 받아요') + '</p></div><b>' + fxw(x.be) + '</b></div>'
-            + '<div class="dp-cond">' + cell('가입 환율', fxi(L.fi)) + cell('찾을 때 환율', fxi(L.fo)) + cell('10년차 환급률', L.gp + '%') + cell('예금 금리', String(Math.round(L.rt * 100) / 100) + '%') + '</div>'
-            + '<div class="dp-foot"><span>헤리티지 금융지사</span>' + (who ? '<b>' + who + '</b>' : '') + '</div>';
+            + '<div class="dp-cond">' + cell('가입 환율', fxi(L.fi)) + cell('찾을 때 환율', fxi(L.fo)) + cell('10년차 환급률', L.gp + '%') + cell('예금 금리', String(Math.round(L.rt * 100) / 100) + '%') + '</div>';
         return e;
     }
     window.dsCapture = function () {

@@ -1630,6 +1630,7 @@ window.HERITAGE_API_URL = 'https://script.google.com/macros/s/AKfycbyMe3UYDXKK5g
             <button type="button" onclick="openFinancialModal()" class="ts-tile"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h6M9 15h3"/></svg><span>재무설계</span></button>
             <button type="button" onclick="openCorpAnalysis()" class="ts-tile"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-5h6v5"/><path d="M9 10h.01M15 10h.01"/></svg><span>법인분석</span></button>
             <button type="button" onclick="navigateTo('dollar-sim')" class="ts-tile"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 9.2A2.8 2.4 0 0 0 12 7.8c-1.7 0-2.9.8-2.9 2.1 0 2.9 5.9 1.4 5.9 4.2 0 1.3-1.3 2.1-3 2.1a3.1 2.6 0 0 1-3.1-1.6M12 6v12"/></svg><span>달러보험</span></button>
+            <button type="button" onclick="navigateTo('ins-compare')" class="ts-tile"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M8 20h8M5 7h14"/><path d="m5 7-2.500 6h5zM19 7l-2.500 6h5z"/><path d="M2.500 13a2.500 2.500 0 0 0 5 0M16.500 13a2.500 2.500 0 0 0 5 0"/></svg>보험비교</button>
             <button type="button" onclick="openMaintModal()" class="ts-tile"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>유지수수료</span></button>
             <button type="button" id="btnMoreTools" onclick="toggleMoreTools()" aria-expanded="false" aria-controls="moreToolsRow" class="ts-tile"><span class="ts-more-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></span><span id="btnMoreToolsLabel">더보기</span></button>
             <div id="moreToolsRow" class="col-span-4 grid grid-cols-4 gap-1 hidden" role="group" aria-label="추가 도구">
@@ -2156,6 +2157,52 @@ window.HERITAGE_API_URL = 'https://script.google.com/macros/s/AKfycbyMe3UYDXKK5g
               </div>
           </div>
       </div>
+      <!-- 보험비교 -->
+      <div id="page-ins-compare" class="page-section hidden p-4 pb-24">
+          <div class="flex justify-between items-center gap-2 mb-3">
+              <h2 class="text-xl font-bold text-gray-800 flex items-center min-w-0"><button type="button" onclick="icBack()" class="ds-back" aria-label="뒤로"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>보험비교</h2>
+              <div class="flex gap-2" id="icTools" hidden>
+                  <button type="button" onclick="icReset()" class="sh-tool"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v5h5"/><path d="M4.6 9A8 8 0 1 1 4 13"/></svg><span>다시 고르기</span></button>
+                  <button type="button" onclick="icPrint()" class="sh-tool"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3"/><path d="M6 14h12v7H6z"/></svg><span>출력</span></button>
+              </div>
+          </div>
+          <div id="icForm" class="ic-wrap">
+              <section class="ts-card ds-card" aria-labelledby="icS1">
+                  <h3 id="icS1"><span class="ic-no">1</span>어떤 보험을 비교할까요?</h3>
+                  <div id="icCats" class="ic-cats" role="group" aria-labelledby="icS1"></div>
+              </section>
+              <div class="ic-side">
+              <section class="ts-card ds-card" id="icTypeCard" aria-labelledby="icS2">
+                  <h3 id="icS2"><span class="ic-no">2</span>보험 타입</h3>
+                  <div id="icTypes" class="ic-types" role="group" aria-labelledby="icS2"></div>
+              </section>
+              <section class="ts-card ds-card" aria-labelledby="icS3">
+                  <h3 id="icS3"><span class="ic-no">3</span>고객 정보</h3>
+                  <div class="ic-row">
+                      <span class="ic-lab" id="icSexL">성별</span>
+                      <div class="ds-chips ic-c2" role="group" aria-labelledby="icSexL" id="icSex"><button type="button" data-v="남">남자</button><button type="button" data-v="여">여자</button></div>
+                  </div>
+                  <div class="ic-row">
+                      <label class="ic-lab" for="icBirth">생년월일 또는 나이</label>
+                      <input id="icBirth" class="ic-inp" type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="19840512 또는 42">
+                      <p id="icAge" class="ic-hint" aria-live="polite"></p>
+                  </div>
+                  <div class="ic-row">
+                      <span class="ic-lab" id="icFocL">더 중요하게 보는 것</span>
+                      <div class="ds-chips ic-c3" role="group" aria-labelledby="icFocL" id="icFocus"><button type="button" data-v="보장">보장 범위</button><button type="button" data-v="균형">균형</button><button type="button" data-v="보험료">보험료</button></div>
+                  </div>
+                  <div class="ic-row">
+                      <label class="ic-lab" for="icName">고객 이름 (출력물에만 표시)</label>
+                      <input id="icName" class="ic-inp" type="text" maxlength="20" autocomplete="off" placeholder="선택 입력">
+                  </div>
+                  <p id="icErr" class="ic-err" role="alert"></p>
+                  <button type="button" id="icGo" class="ic-go" onclick="icRun()">비교하기</button>
+              </section>
+              </div>
+          </div>
+          <div id="icOut" class="ic-out" hidden></div>
+      </div>
+
       <div id="page-share-settle" class="page-section hidden p-4 pb-24">
           <div class="flex justify-between items-center gap-2 mb-3">
               <h2 class="text-xl font-bold text-gray-800 flex items-center"><span class="w-1.5 h-6 bg-indigo-500 rounded-full mr-2"></span>쉐어 정산</h2>
@@ -10002,6 +10049,7 @@ function navigateTo(pageId) {
     if (pageId === 'product-strategy') loadProductStrategyFiles();
     if (pageId === 'rp-videos' && typeof window.loadRpVideos === 'function') window.loadRpVideos(false);
     if (pageId === 'share-settle') openShareSettle();
+    if (pageId === 'ins-compare' && typeof window.renderInsCompare === 'function') window.renderInsCompare();
     if (pageId === 'dollar-sim' && typeof window.renderDollarSim === 'function') window.renderDollarSim();
     if (pageId === 'goal-achievement' && typeof window.renderGoalAchievementPage === 'function') window.renderGoalAchievementPage();
     if (pageId === 'lapse' && typeof window.renderLapsePage === 'function') window.renderLapsePage();
@@ -18000,7 +18048,7 @@ window.openMoreTools=function(){ toggleMoreTools(true); }; window.closeMoreTools
 </script>
 <script>
 // [새 버전 알림] 화면이 예전 버전으로 남아 있으면(브라우저·홈화면 앱 캐시) 새로고침을 안내한다
-var HP_BUILD = '202612231520';
+var HP_BUILD = '202612241130';
 (function () {
     var asked = false;
     function check() {
@@ -19782,6 +19830,218 @@ var HP_BUILD = '202612231520';
         }).catch(function () { Swal.fire({ icon: 'error', title: '이미지를 만들지 못했어요', text: '잠시 후 다시 눌러 주세요.' }); })
           .then(function () { wrap.remove(); fix.remove(); btn.disabled = false; btn.classList.remove('is-busy'); });
     };
+})();
+</script>
+<style>
+  /* ===== 보험비교 ===== */
+  #icTools[hidden]{display:none}
+  .ic-wrap,.ic-out,.ic-side{display:grid;gap:12px;align-items:start;min-width:0}
+  .ic-wrap[hidden],.ic-out[hidden]{display:none}
+  .ic-no{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-right:8px;border-radius:50%;background:#E8F3FF;color:#1B64DA;font-size:13px;font-weight:700;vertical-align:1px}
+  .ic-cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+  .ic-cats button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:92px;border-radius:16px;background:#F9FAFB;color:#333D4B;font-size:14px;font-weight:600;word-break:keep-all;border:2px solid transparent}
+  .ic-cats svg{color:#8B95A1}
+  .ic-cats button:hover{background:#F2F4F6}
+  .ic-cats button[aria-pressed=true]{background:#E8F3FF;border-color:#3182F6;color:#1B64DA}.ic-cats button[aria-pressed=true] svg{color:#1E6EE8}
+  .ic-types{display:grid;gap:8px;margin-top:14px}
+  .ic-types button{min-height:52px;padding:8px 16px;border-radius:14px;background:#F9FAFB;border:2px solid transparent;color:#333D4B;font-size:16px;font-weight:600;text-align:left}
+  .ic-types button[aria-pressed=true]{background:#E8F3FF;border-color:#3182F6;color:#1B64DA}
+  .ic-row{margin-top:18px}.ic-lab{display:block;margin-bottom:6px;font-size:14px;font-weight:500;color:#4E5968}
+  .ic-c2{grid-template-columns:1fr 1fr!important}.ic-c3{grid-template-columns:repeat(3,1fr)!important}
+  .ic-inp{display:block;width:100%;height:48px;padding:0 14px;border-radius:12px;background:#F2F4F6;border:1px solid transparent;font-size:17px;font-weight:600;color:#191F28;outline:0}
+  .ic-inp::placeholder{color:#6B7684;font-weight:400}
+  .ic-inp:focus{background:#fff;border-color:#1E6EE8;box-shadow:0 0 0 3px rgba(49,130,246,.16)}
+  .ic-hint{margin:6px 2px 0;font-size:14px;color:#1B64DA;font-weight:600}.ic-hint:empty,.ic-err:empty{display:none}
+  .ic-err{margin:14px 0 0;font-size:14px;font-weight:600;color:#D22030}
+  .ic-go{display:block;width:100%;height:54px;margin-top:18px;border-radius:14px;background:#1E6EE8;color:#fff;font-size:17px;font-weight:700}
+  .ic-go:hover{background:#1B64DA}.ic-go:disabled{background:#B0B8C1}
+  .ic-cond{font-size:14px;color:#4E5968;font-weight:500}
+  .ic-head h3{margin-top:6px;font-size:21px;line-height:1.4;letter-spacing:-.02em}
+  .ic-head p.ic-sum{margin:10px 0 0;font-size:16px;line-height:1.65;color:#333D4B;word-break:keep-all}
+  .ic-pts{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:16px}
+  .ic-pts b{display:block;font-size:16px;color:#191F28}
+  .ic-pts p{margin:4px 0 0;font-size:15px;line-height:1.6;color:#4E5968;word-break:keep-all}
+  .ic-pts a{display:inline-flex;align-items:center;min-height:32px;font-size:13px;font-weight:600;color:#1B64DA;word-break:break-all}
+  .ic-picks{display:grid;gap:12px}
+  .ic-pick{padding:20px;display:flex;flex-direction:column}
+  .ic-tag{align-self:flex-start;padding:4px 10px;border-radius:8px;background:#F2F4F6;color:#4E5968;font-size:13px;font-weight:700}
+  .ic-pick.is-1 .ic-tag{background:#1E6EE8;color:#fff}
+  .ic-pick h4{margin:12px 0 2px;font-size:19px;font-weight:700;color:#191F28}
+  .ic-pn{font-size:14px;line-height:1.5;color:#4E5968;word-break:keep-all;overflow-wrap:anywhere}
+  .ic-nums{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+  .ic-nums>div{padding:12px 14px;border-radius:14px;background:#F9FAFB;min-width:0}
+  .ic-nums span{display:block;font-size:13px;color:#4E5968;word-break:keep-all}
+  .ic-nums b{display:block;margin-top:2px;font-size:18px;color:#191F28;font-variant-numeric:tabular-nums}
+  .ic-nums small{display:block;margin-top:1px;font-size:13px;color:#4E5968;word-break:keep-all}
+  .ic-nums small.lo{color:#1B64DA;font-weight:600}
+  .ic-why{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:7px}
+  .ic-why li{position:relative;padding-left:24px;font-size:15px;line-height:1.55;color:#333D4B;word-break:keep-all}
+  .ic-why li:before{content:"";position:absolute;left:0;top:4px;width:16px;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231E6EE8' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 5 5 9-10.5'/%3E%3C/svg%3E") center/contain no-repeat}
+  .ic-cau{margin:12px 0 0;padding:12px 14px;border-radius:12px;background:#FFF6E5;font-size:14px;line-height:1.55;color:#5C3D00;word-break:keep-all}
+  .ic-pick details{margin-top:12px;border-top:1px solid #F2F4F6}
+  .ic-pick summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-size:14px;font-weight:600;color:#4E5968;cursor:pointer;list-style:none}
+  .ic-pick summary::-webkit-details-marker{display:none}
+  .ic-pick summary:after{content:"";width:8px;height:8px;border:solid #8B95A1;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}.ic-pick details[open] summary:after{transform:rotate(225deg)}
+  .ic-cv{margin:0;display:grid;gap:6px;font-size:14px}
+  .ic-cv div{display:flex;justify-content:space-between;gap:14px;color:#4E5968}.ic-cv dt{min-width:0;overflow-wrap:anywhere}
+  .ic-cv dd{margin:0;max-width:48%;text-align:right;font-weight:600;color:#191F28;overflow-wrap:anywhere}
+  .ic-bs{margin:10px 0 0;font-size:13px;line-height:1.55;color:#4E5968;overflow-wrap:anywhere}
+  .ic-my{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:14px}
+  .ic-my label{font-size:14px;font-weight:600;color:#333D4B}
+  .ic-my .ds-num input{width:104px}
+  .ic-list{list-style:none;margin:8px 0 0;padding:0}
+  .ic-list li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-content:start;padding:14px 0;border-top:1px solid #F2F4F6}
+  .ic-list li:first-child{border-top:0}
+  .ic-list b{font-size:15px;color:#191F28}.ic-list b em{font-style:normal;margin-left:6px;padding:2px 7px;border-radius:6px;background:#E8F3FF;color:#1B64DA;font-size:12px}
+  .ic-list .r{text-align:right;font-size:15px;font-weight:700;color:#191F28;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ic-list .n{font-size:13px;line-height:1.5;color:#4E5968;overflow-wrap:anywhere}
+  .ic-list .x{text-align:right;font-size:13px;color:#4E5968;white-space:nowrap}.ic-list .x.lo{color:#1B64DA;font-weight:600}
+  .ic-note{margin:0;padding:0 4px;font-size:13px;line-height:1.65;color:#4E5968;word-break:keep-all}
+  .ic-scan{position:relative;width:104px;height:120px;margin:0 auto}
+  .ic-scan i{position:absolute;left:0;right:0;height:32px;border-radius:10px;background:#F2F4F6;animation:icShuf 2.4s cubic-bezier(.6,.05,.3,1) infinite}
+  .ic-scan i:before{content:"";position:absolute;left:10px;top:9px;width:14px;height:14px;border-radius:50%;background:#C9E2FF}
+  .ic-scan i:after{content:"";position:absolute;left:32px;right:16px;top:13px;height:6px;border-radius:3px;background:#D1D6DB}
+  .ic-scan i:nth-child(1){--a:0px;--b:44px;--c:88px}.ic-scan i:nth-child(2){--a:44px;--b:88px;--c:0px}
+  .ic-scan i:nth-child(3){--a:88px;--b:0px;--c:44px;background:#E8F3FF;z-index:2}.ic-scan i:nth-child(3):before{background:#1E6EE8}.ic-scan i:nth-child(3):after{background:#90C2FF}
+  @keyframes icShuf{0%,18%{transform:translateY(var(--a))}33%,51%{transform:translateY(var(--b))}66%,84%{transform:translateY(var(--c))}100%{transform:translateY(var(--a))}}
+  .ic-load li{height:auto!important;min-height:44px}
+  @media (prefers-reduced-motion:reduce){.ic-scan i{animation:none;transform:translateY(var(--a))}}
+  @media (min-width:640px){.ic-cats{grid-template-columns:repeat(4,1fr)}}
+  @media (min-width:1024px){
+    .ic-wrap{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:stretch}.ic-side{grid-template-rows:auto 1fr}.ic-wrap>section{display:flex;flex-direction:column}.ic-wrap .ic-cats{flex:1}
+    .ic-cats{grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr}.ic-cats button{height:auto}
+    .ic-picks{grid-template-columns:repeat(3,minmax(0,1fr))}.ic-picks.n2{grid-template-columns:1fr 1fr}.ic-picks.n1{grid-template-columns:1fr}
+    .ic-two{display:grid;gap:12px}.ic-pts{grid-template-columns:1fr 1fr;gap:20px 40px}.ic-two .ic-why{grid-template-columns:repeat(3,1fr);gap:12px 28px}
+    .ic-list{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}.ic-list li:nth-child(2){border-top:0;padding-top:10px}
+  }
+  .ic-list li:first-child{padding-top:10px}
+  @media (max-width:1023px){.ic-two{display:grid;gap:12px}}
+</style>
+<script>
+/* ===== 보험비교 : 협회 상품비교공시(대면) + AI 추천 ===== */
+(function () {
+  var I = function (d) { return '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+  var CATS = [
+    ['암', ['비갱신형 암보험', '갱신형 암보험'], '<path d="M8.5 21 14.6 9.2C15.9 6.6 14.4 3 12 3S8.100 6.600 9.400 9.200L15.500 21"/>'],
+    ['수술/입원비', ['수술/입원비보험', '부모님 수술/입원비보험'], '<path d="M3 19v-9M3 16h18v3M21 16v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="12.500" r="1.800"/><path d="M16 4v4M14 6h4"/>'],
+    ['종신', ['종신보험'], '<path d="M12 3 5 6v5c0 4.500 2.900 8 7 10 4.100-2 7-5.500 7-10V6z"/><path d="m9 11.500 2.200 2.200 4-4.200"/>'],
+    ['의료실비', ['성인 의료실비보험', '유병력자·부모님 의료실비보험'], '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M12 7.500v5M9.500 10h5"/>'],
+    ['유병자', ['유병자 건강보험', '유병자 암보험', '유병자 종신보험'], '<path d="M20 8.800c0 5.200-8 10.200-8 10.200S4 14 4 8.800A4.300 4.300 0 0 1 12 6.700a4.300 4.300 0 0 1 8 2.100z"/><path d="M4.500 11.500H9l1.500-2.500 2.500 4.500 1.300-2h5.200"/>'],
+    ['운전자/상해', ['자가용 운전자보험', '상해보험'], '<path d="M4 16v-3.500L6 7.200A2 2 0 0 1 7.900 6h8.200A2 2 0 0 1 18 7.200l2 5.300V16zM4.500 12h15"/><path d="M6 16v2.500M18 16v2.500"/>'],
+    ['간병인사용', ['간병인사용보험'], '<circle cx="9" cy="7" r="3"/><path d="M3 20c0-3.900 2.500-6.500 6-6.500 1.400 0 2.600.4 3.600 1.100"/><path d="M17 13v7M13.500 16.500h7"/>'],
+    ['치매', ['치매·간병보험'], '<path d="M12 5a3 3 0 0 0-5.700-1.200A3 3 0 0 0 4.500 9 3.400 3.400 0 0 0 5 15a3.300 3.300 0 0 0 7 1.800zM12 5a3 3 0 0 1 5.700-1.200A3 3 0 0 1 19.500 9a3.400 3.400 0 0 1-.5 6 3.300 3.300 0 0 1-7 1.800z"/>'],
+    ['치아', ['치아보험'], '<path d="M8 3.500c1.600 0 2.500.8 4 .8s2.400-.8 4-.8c2.300 0 4 1.900 4 4.500 0 4-2 5-2.500 8-.4 2.700-.7 4.500-2 4.500-1.700 0-1.400-5-3.500-5s-1.800 5-3.500 5c-1.300 0-1.600-1.800-2-4.500C6 13 4 12 4 8c0-2.600 1.700-4.500 4-4.500z"/>'],
+    ['신생아', ['신생아(태아) 건강종합보험'], '<path d="M4 11h16a8 8 0 0 1-16 0zM12 11V3a8 8 0 0 1 8 8"/><circle cx="8" cy="20" r="1.500"/><circle cx="16" cy="20" r="1.500"/>'],
+    ['어린이', ['어린이 건강종합보험'], '<circle cx="12" cy="12" r="8.500"/><path d="M9 10.500v.01M15 10.500v.01M8.800 14.200c.8 1.200 1.900 1.800 3.200 1.800s2.400-.6 3.200-1.800"/><path d="M12 3.500c-1 1-1 2.200 0 3"/>'],
+    ['정기', ['정기보험'], '<path d="M5 5h14v15H5zM5 9.500h14M9 3v4M15 3v4"/><path d="m9.500 14.500 1.800 1.800 3.400-3.600"/>']
+  ];
+  var G = function (id) { return document.getElementById(id); }, E = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var S = { cat: '', type: '', sex: '남', focus: '균형' }, R = null, MY = {}, busy = false, ready = false, seq = 0;
+  // 보험나이: 생일에서 6개월이 지나면 한 살 많게 본다
+  function ageOf(v) {
+    var d = String(v || '').replace(/\D/g, ''); if (!d) return null;
+    if (d.length <= 2) return { age: Number(d), t: Number(d) + '세' };
+    var now = new Date(), y, m, dd;
+    if (d.length === 6) { y = Number(d.slice(0, 2)); y += y > now.getFullYear() % 100 ? 1900 : 2000; m = Number(d.slice(2, 4)); dd = Number(d.slice(4)); }
+    else if (d.length === 8) { y = Number(d.slice(0, 4)); m = Number(d.slice(4, 6)); dd = Number(d.slice(6)); } else return null;
+    var b = new Date(y, m - 1, dd); if (b.getMonth() !== m - 1 || b.getDate() !== dd || y < 1900) return null;
+    if (b > now) return { age: 0, t: '태아' };
+    var mon = (now.getFullYear() - y) * 12 + now.getMonth() - (m - 1) - (now.getDate() < dd ? 1 : 0);
+    var a = Math.floor((mon + 6) / 12); return a > 99 ? null : { age: a, t: '보험나이 ' + a + '세' };
+  }
+  function press(box, v) { box.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === v)); }); }
+  function types() {
+    var c = CATS.filter(function (x) { return x[0] === S.cat; })[0];
+    G('icTypes').innerHTML = c ? c[1].map(function (t) { return '<button type="button" data-v="' + E(t) + '">' + E(t) + '</button>'; }).join('') : '<p class="ds-desc" style="margin:0">보험 종류를 먼저 골라 주세요.</p>';
+    press(G('icTypes'), S.type);
+  }
+  function init() {
+    if (ready) return; ready = true;
+    G('icCats').innerHTML = CATS.map(function (c) { return '<button type="button" data-v="' + E(c[0]) + '">' + I(c[2]) + '<span>' + E(c[0]) + '</span></button>'; }).join('');
+    G('icCats').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return; S.cat = b.dataset.v; var c = CATS.filter(function (x) { return x[0] === S.cat; })[0]; S.type = c[1][0]; press(this, S.cat); types(); G('icErr').textContent = '';
+      if (S.cat === '신생아' && !G('icBirth').value) { G('icBirth').value = '0'; showAge(); }
+      if (window.innerWidth < 1024) G('icTypeCard').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+    });
+    G('icTypes').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { S.type = b.dataset.v; press(this, S.type); } });
+    G('icSex').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { S.sex = b.dataset.v; press(this, S.sex); } });
+    G('icFocus').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { S.focus = b.dataset.v; press(this, S.focus); } });
+    G('icBirth').addEventListener('input', showAge);
+    G('icBirth').addEventListener('keydown', function (e) { if (e.key === 'Enter') icRun(); });
+    press(G('icSex'), S.sex); press(G('icFocus'), S.focus); types();
+  }
+  function showAge() { var a = ageOf(G('icBirth').value), d = G('icBirth').value.replace(/\D/g, ''); G('icAge').textContent = a && d.length > 2 ? a.t : (d.length === 8 || d.length === 6) && !a ? '날짜를 다시 확인해 주세요' : S.cat === '신생아' && a && a.age === 0 ? '태아·0세' : ''; G('icErr').textContent = ''; }
+  window.renderInsCompare = function () { init(); };
+  window.icBack = function () { if (R) icReset(); else navigateTo('home'); };
+  window.icReset = function () { R = null; MY = {}; G('icOut').hidden = true; G('icTools').hidden = true; G('icForm').hidden = false; window.scrollTo(0, 0); var m = document.getElementById('mainContent'); if (m) m.scrollTop = 0; };
+
+  var won = function (n) { return Number(n || 0).toLocaleString('ko-KR'); };
+  var money = function (p) { return !p.prem ? '미확인' : p.cur === '$' ? won(p.prem) + '달러' : won(p.prem) + '원'; };
+  var ixT = function (p) { if (!p.ix) return ['미확인', '', '']; var d = Math.round((p.ix - 100) * 10) / 10; return [String(p.ix), d < 0 ? '평균보다 ' + Math.abs(d) + '% 저렴' : d > 0 ? '평균보다 ' + d + '% 비쌈' : '업계 평균', d < 0 ? 'lo' : '']; };
+  // 공시 보험료의 기준 나이 (만기 나이와 헷갈리지 않게)
+  var basis = function (p) { var m = String(p.bs || '').match(/(?:^|[^\d~])([1-9]\d)\s*세(?!\s*(?:만기|형|\/|까지|~))/); return p.src === '생보' ? '주계약만의 예시' : p.small ? '진단비 100만원 기준 예시' : m ? m[1] + '세 기준 예시' : '공시 예시'; };
+  var rn = function (p) { return p.rn === 'Y' ? '갱신형' : p.rn === 'N' ? '비갱신형' : ''; };
+  var host = function (u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return '출처'; } };
+  var nm = function (n) { return String(n).replace(/\((무|무배당)\)|무배당/g, '').replace(/‰/g, '%').replace(/_/g, ' ').replace(/\s+/g, ' ').trim(); };
+  var cond = function () { return [R.type, R.sex + '자', R.who, R.focus === '균형' ? '보장·보험료 균형' : R.focus === '보장' ? '보장 범위 우선' : '보험료 우선'].join(' · '); };
+  var info = function (p) { return p.info ? '부지급률 ' + p.info[0].toFixed(2) + '% · 지급여력비율 ' + p.info[1] + '%' : '부지급률·지급여력비율 미확인'; };
+
+  function load(on) {
+    var o = document.getElementById('icLoad'); if (o) o.remove(); if (!on) return;
+    o = document.createElement('div'); o.id = 'icLoad'; o.className = 'ds-load ic-load'; o.setAttribute('role', 'status');
+    o.innerHTML = '<div class="ds-load-box"><div class="ic-scan" aria-hidden="true"><i></i><i></i><i></i></div><p class="ds-load-t">상품을 비교하고 있어요</p><ul><li><i></i><span>협회 공시 상품 추리기</span></li><li><i></i><span>보장과 가격지수 비교</span></li><li><i></i><span>통계·제도 확인하고 추천 정리</span></li></ul></div>';
+    document.body.appendChild(o); var L = o.querySelectorAll('li');
+    [4000, 12000].forEach(function (t, i) { setTimeout(function () { if (o.isConnected) L[i].className = 'is-ok'; }, t); });
+  }
+  window.icRun = function () {
+    if (busy) return; var a = ageOf(G('icBirth').value), er = !S.cat ? '비교할 보험을 골라 주세요.' : !a ? '생년월일 8자리나 나이를 입력해 주세요.' : ''; G('icErr').textContent = er; if (er) return;
+    busy = true; G('icGo').disabled = true; load(true); var my = ++seq;
+    var end = function () { busy = false; G('icGo').disabled = false; load(false); };
+    var fail = function (m) { if (my !== seq) return; end(); G('icErr').textContent = m || '비교 결과를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.'; };
+    var who = S.cat === '신생아' && a.age === 0 ? '태아·0세' : a.age + '세';
+    google.script.run.withSuccessHandler(function (r) { if (my !== seq) return; if (!r || !r.ok) return fail(r && r.msg); end(); R = r; R.who = who; R.name = G('icName').value.trim(); MY = {}; draw(); }).withFailureHandler(function () { fail(); }).insCompare(S.cat, S.type, S.sex, a.age, S.focus);
+  };
+  function draw() {
+    var h = '<section class="ts-card ds-card ic-head"><span class="ic-cond">' + E(cond()) + '</span><h3>' + E(R.headline || '가격지수가 좋은 순서로 정리했어요') + '</h3>' + (R.summary ? '<p class="ic-sum">' + E(R.summary) + '</p>' : '') + '</section>';
+    h += '<div class="ic-picks n' + R.picks.length + '">' + R.picks.map(function (p, i) {
+      var x = ixT(p);
+      return '<article class="ts-card ic-pick' + (i === 0 ? ' is-1' : '') + '"><span class="ic-tag">' + E(p.tag) + '</span><h4>' + E(p.co) + '</h4><p class="ic-pn">' + E(nm(p.n)) + '</p>'
+        + '<div class="ic-nums"><div><span>월 보험료</span><b>' + money(p) + '</b><small>' + basis(p) + '</small></div><div><span>가격지수</span><b>' + x[0] + '</b><small class="' + x[2] + '">' + x[1] + '</small></div></div>'
+        + '<ul class="ic-why">' + p.why.map(function (w) { return '<li>' + E(w) + '</li>'; }).join('') + '</ul>' + (p.caution ? '<p class="ic-cau">' + E(p.caution) + '</p>' : '')
+        + '<details><summary>공시된 담보와 회사 정보</summary><dl class="ic-cv">' + (p.cv || []).map(function (c) { return '<div><dt>' + E(c[0]) + '</dt><dd>' + E(c[1]) + '</dd></div>'; }).join('') + '</dl><p class="ic-bs">' + E([rn(p), p.t].filter(Boolean).join(' · ')) + (rn(p) || p.t ? '<br>' : '') + E(info(p)) + (p.bs ? '<br>기준: ' + E(p.bs) : '') + '</p></details>'
+        + '<div class="ic-my"><label for="icMy' + i + '">실제 설계 보험료</label><span class="ds-num"><input id="icMy' + i + '" data-id="' + p.id + '" type="text" inputmode="numeric" maxlength="11" placeholder="입력"><i>원</i></span></div></article>';
+    }).join('') + '</div>';
+    h += '<div class="ic-two">' + (R.points && R.points.length ? '<section class="ts-card ds-card"><h3>고를 때 핵심 기준</h3><ul class="ic-pts">' + R.points.map(function (q) { return '<li><b>' + E(q.title) + '</b><p>' + E(q.text) + '</p>' + (q.url ? '<a href="' + E(q.url) + '" target="_blank" rel="noopener">' + E(host(q.url)) + ' 보기</a>' : '') + '</li>'; }).join('') + '</ul></section>' : '')
+      + (R.checks && R.checks.length ? '<section class="ts-card ds-card"><h3>가입 전 확인할 것</h3><ul class="ic-why">' + R.checks.map(function (c) { return '<li>' + E(c) + '</li>'; }).join('') + '</ul></section>' : '') + '</div>';
+    var ids = R.picks.map(function (p) { return p.id; });
+    h += '<section class="ts-card ds-card"><h3>함께 비교한 상품</h3><ul class="ic-list">' + R.table.map(function (p) { var x = ixT(p); return '<li><b>' + E(p.co) + (ids.indexOf(p.id) >= 0 ? '<em>추천</em>' : '') + '</b><span class="r">' + money(p) + '</span><span class="n">' + E(nm(p.n)) + '<br>' + basis(p) + '</span><span class="x ' + x[2] + '">지수 ' + x[0] + '</span></li>'; }).join('') + '</ul></section>';
+    h += '<p class="ic-note">손해보험협회·생명보험협회 상품비교공시(' + E(R.asOf) + ' 조회)의 대면 상품 ' + R.total + '개를 비교했어요. 인터넷·다이렉트 상품은 제외했어요. 가격지수는 100이 업계 평균이고 낮을수록 저렴해요. 보험료는 공시 예시라 회사마다 담보와 기준이 달라요. 부지급률은 2026년 상반기 장기손해보험 전체, 지급여력비율은 2026년 9월 말 기준이에요. 추천은 AI가 정리한 상담 참고용이니 약관과 설계서로 꼭 확인해 주세요.</p>';
+    G('icOut').innerHTML = h; G('icForm').hidden = true; G('icOut').hidden = false; G('icTools').hidden = false; window.scrollTo(0, 0); var m = document.getElementById('mainContent'); if (m) m.scrollTop = 0;
+    G('icOut').querySelectorAll('.ic-my input').forEach(function (n) { n.addEventListener('input', function () { var v = Number(n.value.replace(/\D/g, '')) || 0; n.value = v ? won(v) : ''; MY[n.dataset.id] = v; }); });
+  }
+  function report() {
+    var pr = function (p) { return MY[p.id] ? '<b>' + won(MY[p.id]) + '원</b><small>실제 설계 보험료</small>' : '<b>' + money(p) + '</b><small>' + basis(p) + '</small>'; }, ids = R.picks.map(function (p) { return p.id; });
+    return '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + E((R.name ? R.name + '_' : '') + '보험비교_' + R.type.replace(/\//g, '')) + '</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"><style>'
+      + '@page{size:A4;margin:12mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;padding:0 1pt;font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#191F28;font-size:10.5pt;line-height:1.5;word-break:keep-all}'
+      + 'h1{margin:0;font-size:20pt;letter-spacing:-.02em}.c{margin:2pt 0 10pt;color:#4E5968}.hd{padding:12pt 14pt;border-radius:10pt;background:#E8F3FF}.hd b{font-size:14pt;color:#1B64DA}.hd p{margin:4pt 0 0}h2{margin:14pt 0 6pt;font-size:12.5pt}'
+      + '.g{display:grid;grid-template-columns:repeat(' + R.picks.length + ',minmax(0,1fr));gap:8pt}.k{padding:11pt;border:1pt solid #D1D6DB;border-radius:10pt;break-inside:avoid}.k.f{border:1.6pt solid #1E6EE8}.tg{display:inline-block;padding:1pt 7pt;border-radius:5pt;background:#F2F4F6;font-size:9pt;font-weight:700}.f .tg{background:#1E6EE8;color:#fff}.k h3{margin:6pt 0 0;font-size:13pt}.pn{margin:1pt 0 7pt;font-size:9pt;line-height:1.4;color:#4E5968;overflow-wrap:anywhere}'
+      + '.m{display:grid;grid-template-columns:1fr 1fr;gap:5pt;padding:7pt 0;border-top:.7pt solid #E5E8EB;border-bottom:.7pt solid #E5E8EB}.m span,.m small{display:block;font-size:8.5pt;color:#4E5968}.m b{font-size:12pt}ul{margin:7pt 0 0;padding-left:12pt}li{margin:2pt 0}.w{margin:7pt 0 0;padding:6pt 8pt;border-radius:6pt;background:#FFF6E5;font-size:9.5pt;color:#5C3D00}.i{margin:6pt 0 0;font-size:8.5pt;color:#4E5968}'
+      + '.p{display:grid;grid-template-columns:1fr 1fr;gap:7pt 16pt}.p div{break-inside:avoid}.p b{display:block}.p span{color:#333D4B}.p a{display:block;font-size:8pt;color:#4E5968;text-decoration:none;overflow-wrap:anywhere}'
+      + 'table{width:100%;border-collapse:collapse;font-size:9pt}th{padding:5pt 6pt;background:#F2F4F6;text-align:left;white-space:nowrap}td{padding:5pt 6pt;border-bottom:.6pt solid #E5E8EB;vertical-align:top;overflow-wrap:anywhere}tr{break-inside:avoid}.n{text-align:right;white-space:nowrap}td small{display:block;color:#4E5968}tr.y td{background:#F5FAFF}.ft{margin-top:12pt;padding-top:7pt;border-top:.7pt solid #D1D6DB;font-size:8.5pt;line-height:1.55;color:#4E5968;break-inside:avoid}h2{break-after:avoid}td b{white-space:nowrap}'
+      + '@media screen{body{max-width:820px;margin:0 auto;padding:28px 32px 48px;background:#fff}}@media screen and (max-width:640px){body{padding:20px 16px 48px;font-size:15px}.g,.p{grid-template-columns:1fr}td{padding:8px 4px}th{padding:8px 4px}}'
+      + '</style></head><body><h1>' + E((R.name ? R.name + '님 ' : '') + R.type) + ' 비교</h1><p class="c">' + E(cond()) + ' · ' + E(R.asOf) + ' 공시 기준</p>'
+      + '<div class="hd"><b>' + E(R.headline || '가격지수가 좋은 순서로 정리했습니다') + '</b>' + (R.summary ? '<p>' + E(R.summary) + '</p>' : '') + '</div><h2>추천 상품</h2><div class="g">'
+      + R.picks.map(function (p, i) { var x = ixT(p); return '<div class="k' + (i ? '' : ' f') + '"><span class="tg">' + E(p.tag) + '</span><h3>' + E(p.co) + '</h3><p class="pn">' + E(nm(p.n)) + '</p><div class="m"><div><span>월 보험료</span>' + pr(p) + '</div><div><span>가격지수</span><b>' + x[0] + '</b><small>' + x[1] + '</small></div></div><ul>' + p.why.map(function (w) { return '<li>' + E(w) + '</li>'; }).join('') + '</ul>' + (p.caution ? '<p class="w">' + E(p.caution) + '</p>' : '') + '<p class="i">' + E(info(p)) + '</p></div>'; }).join('') + '</div>'
+      + (R.points && R.points.length ? '<h2>고를 때 핵심 기준</h2><div class="p">' + R.points.map(function (q) { return '<div><b>' + E(q.title) + '</b><span>' + E(q.text) + '</span>' + (q.url ? '<a>출처 ' + E(host(q.url)) + '</a>' : '') + '</div>'; }).join('') + '</div>' : '')
+      + (R.checks && R.checks.length ? '<section style="break-inside:avoid"><h2>가입 전 확인할 것</h2><ul style="margin-top:0">' + R.checks.map(function (c) { return '<li>' + E(c) + '</li>'; }).join('') + '</ul></section>' : '')
+      + '<h2>함께 비교한 상품</h2><table><thead><tr><th>회사</th><th>상품</th><th class="n">월 보험료(예시)</th><th class="n">가격지수</th></tr></thead><tbody>'
+      + R.table.map(function (p) { return '<tr' + (ids.indexOf(p.id) >= 0 ? ' class="y"' : '') + '><td><b>' + E(p.co) + '</b></td><td>' + E(nm(p.n)) + '</td><td class="n">' + money(p) + '<small>' + basis(p) + '</small></td><td class="n">' + (p.ix || '미확인') + '</td></tr>'; }).join('') + '</tbody></table>'
+      + '<p class="ft">자료: 손해보험협회·생명보험협회 상품비교공시(' + E(R.asOf) + ' 조회), 대면 상품 ' + R.total + '개 비교, 인터넷·다이렉트 상품 제외. 가격지수는 100이 업계 평균이며 낮을수록 저렴합니다. 월 보험료는 공시 예시로 고객의 실제 보험료가 아니며, 회사마다 담보 구성과 산출 기준이 다릅니다. 부지급률은 2026년 상반기 장기손해보험 전체, 지급여력비율은 2026년 9월 말 기준입니다. 추천은 AI가 정리한 내부 상담 참고자료이며, 고객에게 전달하기 전 본사 준법 확인이 필요합니다. 최종 내용은 약관과 가입설계서를 따릅니다.</p></body></html>';
+  }
+  window.icReportHtml = function () { return R ? report() : ''; };
+  window.icPrint = function () {
+    if (R) openTrendReportView((R.name ? R.name + '님 ' : '') + R.type + ' 비교', report());
+  };
 })();
 </script>
 </body>

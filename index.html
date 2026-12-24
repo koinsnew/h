@@ -18048,7 +18048,7 @@ window.openMoreTools=function(){ toggleMoreTools(true); }; window.closeMoreTools
 </script>
 <script>
 // [새 버전 알림] 화면이 예전 버전으로 남아 있으면(브라우저·홈화면 앱 캐시) 새로고침을 안내한다
-var HP_BUILD = '202612241130';
+var HP_BUILD = '202612241210';
 (function () {
     var asked = false;
     function check() {
@@ -20042,6 +20042,122 @@ var HP_BUILD = '202612241130';
   window.icPrint = function () {
     if (R) openTrendReportView((R.name ? R.name + '님 ' : '') + R.type + ' 비교', report());
   };
+})();
+</script>
+<style>
+  /* ===== 크리스마스 스킨 (12월 24일 하루만, html.xmas) ===== */
+  .xm{pointer-events:none}
+  html.xmas #actionBtnRow .ts-tile:nth-child(odd) svg{color:#C4283A}html.xmas #actionBtnRow .ts-tile:nth-child(even) svg{color:#1A7A4A}
+  .xm-logo{position:relative}
+  .xm-moon{display:none}@media (min-width:640px){.xm-moon{display:inline}}
+  .xm-hat{position:absolute;left:-7px;top:-8px;width:22px;height:19px;transform:rotate(-14deg);transform-origin:60% 90%;animation:xmHat 5s ease-in-out infinite}
+  .text-2xl .xm-hat,.text-2xl.xm-logo .xm-hat{left:-11px;top:-13px;width:30px;height:26px}
+  .xm-logo#navBrand .xm-hat{left:-6px;top:-2px}#sidebarHead .xm-hat{left:-7px;top:-10px;width:26px;height:22px}
+  .xm-lights{height:30px;margin:-10px -8px 4px;overflow:hidden}
+  @media (min-width:640px){.xm-lights{margin:-22px 0 8px}}
+  .xm-lights svg{display:block;width:100%;height:30px}
+  .xm-b1{animation:xmBlink 2.4s ease-in-out infinite}.xm-b2{animation:xmBlink 2.4s ease-in-out -1.2s infinite}.xm-b3{animation:xmBlink 3.1s ease-in-out -.6s infinite}
+  .xm-snow{position:fixed;inset:0;z-index:45;overflow:hidden}
+  .xm-snow i{position:absolute;top:-14px;border-radius:50%;background:#BFD9F2;animation:xmFall linear infinite;will-change:transform}
+  #loginOverlay .xm-snow{position:absolute;z-index:0}.xm-night .xm-snow i,#loginOverlay .xm-snow i{background:#fff}
+  html.xm-still .xm-snow{display:none}
+  html.xmas #loginOverlay{background:linear-gradient(#0A1A36,#1D3E68 62%,#35608F)!important}
+  html.xmas #loginOverlay>.xm-card{position:relative;z-index:2;overflow:visible!important}
+  .xm-hills{position:absolute;left:0;right:0;bottom:0;height:34%;width:100%;z-index:0}
+  .xm-cap{position:absolute;left:14px;right:14px;top:-13px;height:26px;width:calc(100% - 28px)}
+  .xm-ban{position:relative;height:196px;margin-bottom:12px;border-radius:20px;overflow:hidden;background:linear-gradient(#0A1A36,#31598A);color:#fff;isolation:isolate}
+  .xm-ban>svg.xm-scene{position:absolute;right:0;bottom:0;height:100%;width:auto;max-width:none;aspect-ratio:720/216;z-index:-1}
+  .xm-ban .xm-night{position:absolute;inset:0;z-index:0}.xm-ban .xm-night .xm-snow{position:absolute;z-index:0}
+  .xm-txt{position:relative;z-index:2;display:flex;flex-direction:column;align-items:flex-start;height:100%;padding:20px;max-width:68%;pointer-events:none}
+  .xm-txt h3{margin:0;font-size:24px;line-height:1.25;font-weight:800;letter-spacing:-.02em;color:#fff;word-break:keep-all}
+  .xm-txt p{margin:6px 0 0;font-size:15px;line-height:1.5;color:#E3EEFA;word-break:keep-all}
+  .xm-btns{display:flex;gap:8px;margin-top:auto;pointer-events:auto}
+  .xm-btns button{height:44px;padding:0 16px;border-radius:12px;font-size:15px;font-weight:700;white-space:nowrap}
+  .xm-open{background:#C4283A;color:#fff}.xm-open:hover{background:#A91F30}
+  .xm-stop{background:rgba(8,22,46,.72);color:#fff}.xm-stop:hover{background:#08162E}
+  .xm-ban.is-open h3{font-size:20px;animation:xmPop .45s cubic-bezier(.2,1.2,.4,1) both}
+  .xm-sleigh{animation:xmFly 17s linear infinite}
+  .xm-conf{position:absolute;z-index:3;left:34%;top:62%;width:8px;height:12px;border-radius:2px;animation:xmConf 1.5s cubic-bezier(.15,.7,.4,1) forwards}
+  @media (min-width:640px){.xm-ban{height:216px}.xm-txt{padding:28px;max-width:56%}.xm-txt h3{font-size:30px}.xm-txt p{font-size:16px}.xm-ban.is-open h3{font-size:24px}}
+  @keyframes xmFall{from{transform:translate3d(0,0,0)}50%{transform:translate3d(var(--w),calc(var(--h)*.5),0)}to{transform:translate3d(0,var(--h),0)}}
+  @keyframes xmBlink{0%,100%{opacity:1}50%{opacity:.28}}
+  @keyframes xmHat{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(-7deg)}}
+  @keyframes xmFly{0%{transform:translate(-260px,34px)}70%,100%{transform:translate(900px,-22px)}}
+  @keyframes xmPop{from{transform:scale(.86);opacity:0}}
+  @keyframes xmConf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+  @media (prefers-reduced-motion:reduce){.xm-snow,.xm-conf{display:none}.xm-hat,.xm-b1,.xm-b2,.xm-b3{animation:none}.xm-sleigh{animation:none;transform:translate(330px,8px)}}
+  @media print{.xm,.xm-ban{display:none!important}}
+</style>
+<script>
+/* 크리스마스 스킨: 한국 시간 12월 24일에만 켜지고 자정이 지나면 저절로 사라진다. 미리보기 ?xmas=1 / 끄기 ?xmas=0 */
+(function () {
+  var Q = (/[?&]xmas=([01])/.exec(location.search) || [])[1], on = false, still = false, obs = null, last = -1;
+  try { still = localStorage.getItem('xmStill') === '1'; } catch (e) { }
+  var day = function () { if (Q) return Q === '1'; var d = new Date(Date.now() + 9 * 3600000); return d.getUTCMonth() === 11 && d.getUTCDate() === 24; };
+  var el = function (h) { var t = document.createElement('div'); t.innerHTML = h.trim(); return t.firstChild; };
+  var HAT = '<svg class="xm xm-hat" viewBox="0 0 44 38" aria-hidden="true"><path d="M6 28C8 12 18 3 29 5c5 1 9 6 9 12-4-3-7-3-9-1 3 4 4 8 4 12z" fill="#D22F3F"/><path d="M29 5c5 1 9 6 9 12-4-3-7-3-9-1" fill="#A91F30"/><rect x="2" y="26" width="35" height="10" rx="5" fill="#fff" stroke="#D5DEE8"/><circle cx="38" cy="19" r="5" fill="#fff" stroke="#D5DEE8"/></svg>';
+  function snow(n, h) {
+    var s = '<div class="xm xm-snow" aria-hidden="true" style="--h:' + h + '">';
+    for (var i = 0; i < n; i++) { var z = 3 + Math.random() * 5, d = 9 + Math.random() * 11; s += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;width:' + z.toFixed(1) + 'px;height:' + z.toFixed(1) + 'px;opacity:' + (.45 + Math.random() * .5).toFixed(2) + ';--w:' + Math.round(Math.random() * 60 - 30) + 'px;animation-duration:' + d.toFixed(1) + 's;animation-delay:-' + (Math.random() * d).toFixed(1) + 's"></i>'; }
+    return s + '</div>';
+  }
+  function lights() {
+    var W = Math.max(360, document.documentElement.clientWidth), step = 92, C = ['#E0303F', '#F2B632', '#1F9D5C', '#3182F6'], p = 'M0 4', b = '';
+    for (var x = 0, k = 0; x < W; x += step) {
+      p += 'Q' + (x + step / 2) + ' 22 ' + (x + step) + ' 4';
+      [.18, .5, .82].forEach(function (t) { var y = 4 * (1 - t) * (1 - t) + 44 * t * (1 - t) + 4 * t * t, c = C[k % 4], bx = x + step * t; b += '<g class="xm-b' + (k % 3 + 1) + '"><circle cx="' + bx.toFixed(1) + '" cy="' + (y + 8).toFixed(1) + '" r="7.500" fill="' + c + '" opacity=".18"/><rect x="' + (bx - 1.6).toFixed(1) + '" y="' + (y - .5).toFixed(1) + '" width="3.200" height="4" rx="1" fill="#2E5A44"/><ellipse cx="' + bx.toFixed(1) + '" cy="' + (y + 8).toFixed(1) + '" rx="3.600" ry="5" fill="' + c + '"/></g>'; k++; });
+    }
+    return '<div class="xm xm-lights" aria-hidden="true"><svg viewBox="0 0 ' + W + ' 30" preserveAspectRatio="xMidYMin slice"><path d="' + p + '" fill="none" stroke="#2E5A44" stroke-width="1.600"/>' + b + '</svg></div>';
+  }
+  var pine = function (x, y, s, c) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path d="M0-62-17-34h8l-15 20h10L-28 4h56L14-14h10L9-34h8z" fill="' + c + '"/><path d="M0-62-9-47q5 4 9 0 5 5 9 0zM-20-8q7 6 13 0 7 6 14 0 7 6 13 0l-5-6h9l-6-8h-36l-6 8h9z" fill="#fff" opacity=".85" transform="translate(0 0)"/></g>'; };
+  var house = function (x, y, w, c, r) { return '<g transform="translate(' + x + ' ' + y + ')"><rect x="' + (w * .62) + '" y="-40" width="8" height="18" fill="' + c + '"/><rect width="' + w + '" height="30" y="-26" fill="' + c + '"/><path d="M-6-24 ' + w / 2 + '-46 ' + (w + 6) + '-24z" fill="' + r + '"/><path d="M-6-24 ' + w / 2 + '-46 ' + (w + 6) + '-24q-6 5-11 0-6 5-12 0L' + w / 2 + '-36 17-24q-6 5-11 0-6 4-12 0z" fill="#fff"/><g fill="#FFD977"><rect x="' + (w * .17) + '" y="-17" width="' + (w * .2) + '" height="10" rx="1" class="xm-b3"/><rect x="' + (w * .62) + '" y="-17" width="' + (w * .2) + '" height="10" rx="1"/></g></g>'; };
+  // 큰 트리 (장식·별·선물상자)
+  function tree() {
+    var B = [[-14, -92, 1], [10, -84, 2], [-26, -58, 3], [2, -62, 1], [25, -54, 2], [-38, -24, 2], [-13, -30, 3], [14, -28, 1], [38, -20, 3], [-2, -108, 2]], C = ['#FF5B67', '#FFD24A', '#7CC4FF'];
+    return '<g><rect x="-6" y="-6" width="12" height="16" fill="#6B4327"/><path d="M0-132-24-94h11l-24 34h13L-54-6H54L24-60h13L13-94h11z" fill="#1A7A4A"/><path d="M0-132 24-94H13l24 34H24L54-6H6z" fill="#12633A"/><path d="M-19-88Q2-78 17-92M-32-54Q4-38 30-60M-46-16Q4 4 45-22" fill="none" stroke="#F4C95D" stroke-width="2.200" stroke-linecap="round"/>'
+      + B.map(function (b) { return '<circle class="xm-b' + b[2] + '" cx="' + b[0] + '" cy="' + b[1] + '" r="4.200" fill="' + C[b[2] - 1] + '"/>'; }).join('')
+      + '<circle cx="0" cy="-136" r="17" fill="#FFE08A" opacity=".22" class="xm-b1"/><path d="m0-150 4.200 9 9.800 1.200-7.200 6.700 1.900 9.700L0-128.200l-8.700 4.800 1.900-9.700-7.200-6.700 9.800-1.200z" fill="#FFD24A"/>'
+      + '<g><rect x="-62" y="-10" width="28" height="20" rx="2" fill="#D22F3F"/><path d="M-50-10h4v20h-4zM-62-3h28v4h-28z" fill="#FFE9B0"/><path d="M-48-10q-10-10-12-3 1 4 12 3 11 1 12-3-2-7-12 3z" fill="#FFE9B0"/><rect x="26" y="-16" width="24" height="26" rx="2" fill="#3182F6"/><path d="M36-16h4v26h-4z" fill="#fff"/><path d="M38-16q-9-9-11-2 1 3 11 2 10 1 11-2-2-7-11 2z" fill="#fff"/></g></g>';
+  }
+  var deer = function (x) { return '<g transform="translate(' + x + ' 0)"><path d="M0 14c1-6 5-7 12-7 5 0 7-1 9-6l2-3 6 2 1 3-5 1c-1 6-3 9-6 11l3 8h-2l-5-8H7l-5 8H0l3-9z"/><path d="M23-2 21-9m0 0-4-1m4 1 1-4M25-2l3-7m0 0 4-1m-4 1-1-4" fill="none" stroke="#071428" stroke-width="1.300" stroke-linecap="round"/></g>'; };
+  var SLEIGH = '<g class="xm-sleigh"><g fill="#071428"><path d="M0 2c0 12 4 16 12 16h22c7 0 9-5 9-12-4 3-9 4-14 2C22 5 14 9 8 6 5 5 4 2 5-3z"/><path d="M-2 24h44c4 0 6-2 6-5" fill="none" stroke="#071428" stroke-width="2" stroke-linecap="round"/><path d="M10 18v6M32 18v6" stroke="#071428" stroke-width="2"/><circle cx="24" cy="-6" r="5.500"/><path d="M17-1h13c4 3 5 7 4 10H14c-1-4 0-8 3-10z"/><path d="M18-8c1-7 7-10 12-6l4 5c-3-1-5-1-6 1z"/><path d="M3-2c-3-9 4-14 10-9 4 4 2 10-1 13z"/><path d="M34 2C60 8 80 0 128 4" fill="none" stroke="#071428" stroke-width="1"/></g><g fill="#071428">' + deer(62) + deer(100) + '</g><circle cx="131" cy="2" r="2" fill="#FF5B67"/></g>';
+  function stars(n, w, h) { var s = ''; for (var i = 0; i < n; i++) s += '<circle class="xm-b' + (i % 3 + 1) + '" cx="' + ((i * 137.5) % w).toFixed(0) + '" cy="' + (8 + (i * 53) % h) + '" r="' + (i % 4 ? 1 : 1.7) + '" fill="#fff"/>'; return s; }
+  function scene() {
+    return '<svg class="xm xm-scene" viewBox="0 0 720 216" preserveAspectRatio="xMaxYMax meet" style="overflow:visible" aria-hidden="true">' + '<g transform="translate(-720 0)">' + stars(90, 1440, 110) + '</g>'
+      + '<g class="xm-moon"><circle cx="440" cy="52" r="19" fill="#FFF3CF"/><circle cx="440" cy="52" r="32" fill="#FFF3CF" opacity=".12"/></g><g transform="translate(0 46)">' + SLEIGH + '</g>'
+      + '<path d="M-1600 160Q-700 172 0 172 120 172 260 160T520 146 720 158V216H-1600z" fill="#7FA3C8"/>' + pine(418, 170, .62, '#24563F') + pine(700, 168, .8, '#24563F') + pine(452, 174, .8, '#1D4B36') + house(478, 178, 44, '#8C4A3A', '#6E382C') + house(534, 172, 36, '#5B6B85', '#46546B')
+      + '<path d="M-1600 178Q-700 190 0 190 150 190 320 184T600 174 720 180V216H-1600z" fill="#DCE9F6"/><path d="M-1600 200Q-700 206 0 206 200 206 400 202T720 194V216H-1600z" fill="#fff"/><g transform="translate(628 196) scale(1.080)">' + tree() + '</g></svg>';
+  }
+  var HILL = '<svg class="xm xm-hills" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 120Q200 20 480 96T900 70 1200 110V300H0z" fill="#7FA3C8"/>' + [[150, 118, 1.1], [215, 116, .8], [980, 112, 1], [1060, 118, 1.4], [420, 128, .8], [760, 112, .9]].map(function (t) { return pine(t[0], t[1], t[2], '#1D4B36'); }).join('') + house(490, 134, 58, '#8C4A3A', '#6E382C') + house(640, 122, 48, '#5B6B85', '#46546B') + '<path d="M0 176Q260 90 560 160T1200 150V300H0z" fill="#DCE9F6"/><path d="M0 232Q320 160 640 220T1200 200V300H0z" fill="#fff"/></svg>';
+  var CAP = '<svg class="xm xm-cap" viewBox="0 0 340 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0 16C8 4 28 8 44 6 70 1 92 8 120 5c30-5 60 1 92-1 34-3 60 3 88 1 20-1 34 2 40 11-6 9-16 5-24 3-12-2-14 6-26 5-10-1-12-7-24-6-14 0-16 6-30 5-16 0-18-6-34-5-14 0-18 8-32 7-14 0-14-8-30-7-14 0-18 5-30 4-16-1-18-5-32-3-14 1-18 7-30 6C12 24 2 24 0 16z" fill="#fff"/></svg>';
+  var GIFT = ['오늘 만나는 고객마다 좋은 소식이 따라올 거예요', '올해 지켜 드린 고객들이 가장 큰 선물이에요', '내년 1월, 첫 계약이 기분 좋게 시작될 거예요', '오늘은 조금 일찍 마치고 가족과 따뜻한 저녁 드세요', '미뤄 둔 안부 전화 한 통이 반가운 인연이 될 거예요', '꾸준히 걸어온 한 해, 충분히 잘하셨어요', '고객이 먼저 소개해 주는 새해가 될 거예요', '함께 일하는 동료에게 따뜻한 말 한마디 건네 보세요', '올해의 수고가 새해의 여유로 돌아올 거예요', '오늘 하루는 숫자보다 웃음이 많은 날이 되길 바라요'];
+  function who() { var m = /안녕하세요,\s*(.{1,24}?님)/.exec((document.getElementById('homeHero') || {}).textContent || ''); return m ? m[1].replace(/\s+/g, ' ') : ''; }
+  function hello() { var p = document.getElementById('xmSub'); if (p && !p.dataset.open) { var w = who(), t = (w ? w + ', ' : '') + '올 한 해도 고생 많으셨어요.'; if (p.textContent !== t) p.textContent = t; } }
+  function stopT() { document.documentElement.classList.toggle('xm-still', still); var b = document.getElementById('xmStop'); if (b) b.textContent = still ? '눈 내리기' : '눈 멈추기'; }
+  function banner() {
+    var b = el('<section id="xmBan" class="xm-ban no-print" aria-label="크리스마스 인사">' + scene() + '<div class="xm xm-night">' + snow(16, '240px') + '</div><div class="xm-txt"><h3 id="xmTit" aria-live="polite">메리 크리스마스!</h3><p id="xmSub"></p><div class="xm-btns"><button type="button" class="xm-open">선물 열기</button><button type="button" class="xm-stop" id="xmStop"></button></div></div></section>');
+    b.querySelector('.xm-open').onclick = function () {
+      var k; do { k = Math.floor(Math.random() * GIFT.length); } while (k === last); last = k; var t = document.getElementById('xmTit'), s = document.getElementById('xmSub');
+      b.classList.remove('is-open'); void b.offsetWidth; b.classList.add('is-open'); t.textContent = GIFT[k]; s.dataset.open = '1'; s.textContent = ''; this.textContent = '하나 더 열기';
+      for (var i = 0; i < 34; i++) { var c = document.createElement('i'), a = Math.random() * Math.PI * 2, r = 70 + Math.random() * 170; c.className = 'xm xm-conf'; c.style.cssText = 'background:' + ['#E0303F', '#FFD24A', '#2FB673', '#fff', '#7CC4FF'][i % 5] + ';--x:' + Math.round(Math.cos(a) * r) + 'px;--y:' + Math.round(Math.sin(a) * r * .8 - 30) + 'px;--r:' + Math.round(Math.random() * 900) + 'deg'; b.appendChild(c); setTimeout(function (x) { x.remove(); }, 1600, c); }
+    };
+    b.querySelector('.xm-stop').onclick = function () { still = !still; try { localStorage.setItem('xmStill', still ? '1' : '0'); } catch (e) { } stopT(); };
+    return b;
+  }
+  function apply() {
+    on = true; document.documentElement.classList.add('xmas');
+    document.querySelectorAll('#loginOverlay h2, #sidebarHead > button, nav button, nav a, nav span, nav h1, nav div').forEach(function (n) { if (n.children.length === 1 && n.children[0].tagName === 'SPAN' && /^\s*Heritage\s*Pro\s*$/.test(n.textContent) && !n.querySelector('.xm-hat')) { n.classList.add('xm-logo'); if (getComputedStyle(n).display === 'block') n.style.width = 'fit-content', n.style.marginLeft = n.closest('#loginOverlay') ? 'auto' : n.style.marginLeft, n.style.marginRight = n.closest('#loginOverlay') ? 'auto' : n.style.marginRight; n.appendChild(el(HAT)); } });
+    var lo = document.getElementById('loginOverlay'), card = lo && lo.querySelector(':scope > div');
+    if (lo) { if (card) { card.classList.add('xm-card'); card.appendChild(el(CAP)); } lo.insertBefore(el(snow(46, '105vh')), lo.firstChild); lo.insertBefore(el(HILL), lo.firstChild); }
+    document.body.appendChild(el(snow(window.innerWidth < 640 ? 18 : 34, '105vh')));
+    var m = document.getElementById('mainContent'); if (m) m.insertBefore(el(lights()), m.firstChild);
+    var h = document.getElementById('homeHero'); if (h) { h.parentNode.insertBefore(banner(), h); hello(); obs = new MutationObserver(hello); obs.observe(h, { childList: true, subtree: true, characterData: true }); }
+    stopT();
+  }
+  function clear() { on = false; if (obs) obs.disconnect(); document.documentElement.classList.remove('xmas', 'xm-still'); document.querySelectorAll('.xm,.xm-ban').forEach(function (n) { n.remove(); }); document.querySelectorAll('.xm-logo,.xm-card').forEach(function (n) { n.classList.remove('xm-logo', 'xm-card'); }); }
+  function check() { var d = day(); if (d && !on) apply(); else if (!d && on) clear(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', check); else check();
+  setInterval(check, 60000); document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
 })();
 </script>
 </body>

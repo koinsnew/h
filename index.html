@@ -18048,7 +18048,7 @@ window.openMoreTools=function(){ toggleMoreTools(true); }; window.closeMoreTools
 </script>
 <script>
 // [새 버전 알림] 화면이 예전 버전으로 남아 있으면(브라우저·홈화면 앱 캐시) 새로고침을 안내한다
-var HP_BUILD = '202612241215';
+var HP_BUILD = '202612241300';
 (function () {
     var asked = false;
     function check() {
@@ -19981,6 +19981,7 @@ var HP_BUILD = '202612241215';
   // 공시 보험료의 기준 나이 (만기 나이와 헷갈리지 않게)
   var basis = function (p) { var m = String(p.bs || '').match(/(?:^|[^\d~])([1-9]\d)\s*세(?!\s*(?:만기|형|\/|까지|~))/); return p.src === '생보' ? '주계약만의 예시' : p.small ? '진단비 100만원 기준 예시' : m ? m[1] + '세 기준 예시' : '공시 예시'; };
   var rn = function (p) { return p.rn === 'Y' ? '갱신형' : p.rn === 'N' ? '비갱신형' : ''; };
+  var dot = function (d) { return String(d || '').replace(/-/g, '.'); };
   var host = function (u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return '출처'; } };
   var nm = function (n) { return String(n).replace(/\((무|무배당)\)|무배당/g, '').replace(/‰/g, '%').replace(/_/g, ' ').replace(/\s+/g, ' ').trim(); };
   var cond = function () { return [R.type, R.sex + '자', R.who, R.focus === '균형' ? '보장·보험료 균형' : R.focus === '보장' ? '보장 범위 우선' : '보험료 우선'].join(' · '); };
@@ -20014,40 +20015,76 @@ var HP_BUILD = '202612241215';
     h += '<div class="ic-two">' + (R.points && R.points.length ? '<section class="ts-card ds-card"><h3>고를 때 핵심 기준</h3><ul class="ic-pts">' + R.points.map(function (q) { return '<li><b>' + E(q.title) + '</b><p>' + E(q.text) + '</p>' + (q.url ? '<a href="' + E(q.url) + '" target="_blank" rel="noopener">' + E(host(q.url)) + ' 보기</a>' : '') + '</li>'; }).join('') + '</ul></section>' : '')
       + (R.checks && R.checks.length ? '<section class="ts-card ds-card"><h3>가입 전 확인할 것</h3><ul class="ic-why">' + R.checks.map(function (c) { return '<li>' + E(c) + '</li>'; }).join('') + '</ul></section>' : '') + '</div>';
     var ids = R.picks.map(function (p) { return p.id; });
-    h += '<section class="ts-card ds-card"><h3>함께 비교한 상품</h3><ul class="ic-list">' + R.table.map(function (p) { var x = ixT(p); return '<li><b>' + E(p.co) + (ids.indexOf(p.id) >= 0 ? '<em>추천</em>' : '') + '</b><span class="r">' + money(p) + '</span><span class="n">' + E(nm(p.n)) + '<br>' + basis(p) + '</span><span class="x ' + x[2] + '">지수 ' + x[0] + '</span></li>'; }).join('') + '</ul></section>';
-    h += '<p class="ic-note">손해보험협회·생명보험협회 상품비교공시(' + E(R.asOf) + ' 조회)의 대면 상품 ' + R.total + '개를 비교했어요. 인터넷·다이렉트 상품은 제외했어요. 가격지수는 100이 업계 평균이고 낮을수록 저렴해요. 보험료는 공시 예시라 회사마다 담보와 기준이 달라요. 부지급률은 2026년 상반기 장기손해보험 전체, 지급여력비율은 2026년 9월 말 기준이에요. 추천은 AI가 정리한 상담 참고용이니 약관과 설계서로 꼭 확인해 주세요.</p>';
+    h += '<section class="ts-card ds-card"><h3>함께 비교한 상품</h3><p class="ds-desc">' + E(dot(R.asOf)) + ' 협회 공시 기준 · 가격지수 100 = 업계 평균</p><ul class="ic-list">' + R.table.map(function (p) { var x = ixT(p); return '<li><b>' + E(p.co) + (ids.indexOf(p.id) >= 0 ? '<em>추천</em>' : '') + '</b><span class="r">' + money(p) + '</span><span class="n">' + E(nm(p.n)) + '<br>' + basis(p) + '</span><span class="x ' + x[2] + '">지수 ' + x[0] + '</span></li>'; }).join('') + '</ul></section>';
     G('icOut').innerHTML = h; G('icForm').hidden = true; G('icOut').hidden = false; G('icTools').hidden = false; window.scrollTo(0, 0); var m = document.getElementById('mainContent'); if (m) m.scrollTop = 0;
     G('icOut').querySelectorAll('.ic-my input').forEach(function (n) { n.addEventListener('input', function () { var v = Number(n.value.replace(/\D/g, '')) || 0; n.value = v ? won(v) : ''; MY[n.dataset.id] = v; }); });
   }
+  // 담보 이름과 금액을 한눈에 읽히게 줄인다
+  function covers(p) {
+    var val = {}, ord = [], bad = {};
+    if (R && R.cat === '의료실비') return [];   // 실손은 한도 구조가 복잡해 금액 한 줄로 줄이면 오해가 생긴다
+    (p.cv || []).forEach(function (c) {
+      var n = String(c[0]).replace(/【.*?】|\[.*?\]/g, ''), noise = /간편|맞춤|심사|할인|가입|고지|갱신|최초|매회|납입|해약|환급|일\s?이상|연간|감액|플러스|회한|기본계약|유해약|무해|계약자|^[A-Z]$/;
+      for (var k = 0; k < 3; k++) n = n.replace(/\(([^()]*)\)/g, function (m, t) { return noise.test(t) ? '' : '〔' + t + '〕'; });
+      n = n.replace(/\([^)]*$/, '').replace(/〔/g, '(').replace(/〕/g, ')').replace(/^기본계약\((.*)\)$/, '$1').replace(/？/g, '·').replace(/\(\s*\)|\((?:무|무배당)\)|_[A-Z]\b/g, '').replace(/무배당|갱신형|[ⅠⅡⅢⅣⅤ]|보장$/g, '').replace(/\s+/g, ' ').trim();
+      var t = String(c[1]).trim(), day = /1일당/.test(t), a = t.replace(/^(?:\((?:수술\s?1회당|1일당|수술1회당)\)|일반암\s*:|암\s*:|암\([^)]*제외\)\s*:)\s*/, '').replace(/^보험가입금액\((.*?)\)/, '$1');
+      var m = a.match(/^((?:\d[\d,.]*\s*(?:억|천만|백만|십만|만|천|백)?\s*)+)(원|달러|(?=\s*(?:\(|$)))/); if (!n || !m || (!m[2] && !/[만억]/.test(m[1])) || /\/\s*2\./.test(n) || /%|보험료|면제/.test(a.slice(m[0].length, m[0].length + 6).replace(/\(.*/, '')) || /납입면제|납입지원|보험료환급|실손/.test(n)) return;
+      var v = m[1].replace(/\s/g, '').replace(/^(\d)천만$/, '$1,000만').replace(/^(\d)백만$/, '$100만').replace(/^(\d)000만$/, '$1,000만').replace(/^10,?000만$/, '1억').replace(/억(\d)000만$/, '억 $1,000만').replace(/^(\d)\.(\d)억$/, '$1억 $2,000만') + (m[2] || '원'); if (day) v = '하루 ' + v;
+      if (val[n] === undefined) { val[n] = v; ord.push(n); } else if (val[n] !== v) bad[n] = 1;   // 같은 이름에 금액이 다르면 싣지 않는다
+    });
+    return ord.filter(function (n) { return !bad[n] && n.length <= 34; }).map(function (n) { return [n, val[n]]; }).slice(0, 6);
+  }
   function report() {
-    var pr = function (p) { return MY[p.id] ? '<b>' + won(MY[p.id]) + '원</b><small>실제 설계 보험료</small>' : '<b>' + money(p) + '</b><small>' + basis(p) + '</small>'; }, ids = R.picks.map(function (p) { return p.id; });
-    return '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + E((R.name ? R.name + '_' : '') + '보험비교_' + R.type.replace(/\//g, '')) + '</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"><style>'
-      + '@page{size:A4;margin:12mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;padding:0 1pt;font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#191F28;font-size:10.5pt;line-height:1.5;word-break:keep-all}'
-      + 'h1{margin:0;font-size:20pt;letter-spacing:-.02em}.c{margin:2pt 0 10pt;color:#4E5968}.hd{padding:12pt 14pt;border-radius:10pt;background:#E8F3FF}.hd b{font-size:14pt;color:#1B64DA}.hd p{margin:4pt 0 0}h2{margin:14pt 0 6pt;font-size:12.5pt}'
-      + '.g{display:grid;grid-template-columns:repeat(' + R.picks.length + ',minmax(0,1fr));gap:8pt}.k{padding:11pt;border:1pt solid #D1D6DB;border-radius:10pt;break-inside:avoid}.k.f{border:1.6pt solid #1E6EE8}.tg{display:inline-block;padding:1pt 7pt;border-radius:5pt;background:#F2F4F6;font-size:9pt;font-weight:700}.f .tg{background:#1E6EE8;color:#fff}.k h3{margin:6pt 0 0;font-size:13pt}.pn{margin:1pt 0 7pt;font-size:9pt;line-height:1.4;color:#4E5968;overflow-wrap:anywhere}'
-      + '.m{display:grid;grid-template-columns:1fr 1fr;gap:5pt;padding:7pt 0;border-top:.7pt solid #E5E8EB;border-bottom:.7pt solid #E5E8EB}.m span,.m small{display:block;font-size:8.5pt;color:#4E5968}.m b{font-size:12pt}ul{margin:7pt 0 0;padding-left:12pt}li{margin:2pt 0}.w{margin:7pt 0 0;padding:6pt 8pt;border-radius:6pt;background:#FFF6E5;font-size:9.5pt;color:#5C3D00}.i{margin:6pt 0 0;font-size:8.5pt;color:#4E5968}'
-      + '.p{display:grid;grid-template-columns:1fr 1fr;gap:7pt 16pt}.p div{break-inside:avoid}.p b{display:block}.p span{color:#333D4B}.p a{display:block;font-size:8pt;color:#4E5968;text-decoration:none;overflow-wrap:anywhere}'
-      + 'table{width:100%;border-collapse:collapse;font-size:9pt}th{padding:5pt 6pt;background:#F2F4F6;text-align:left;white-space:nowrap}td{padding:5pt 6pt;border-bottom:.6pt solid #E5E8EB;vertical-align:top;overflow-wrap:anywhere}tr{break-inside:avoid}.n{text-align:right;white-space:nowrap}td small{display:block;color:#4E5968}tr.y td{background:#F5FAFF}.ft{margin-top:12pt;padding-top:7pt;border-top:.7pt solid #D1D6DB;font-size:8.5pt;line-height:1.55;color:#4E5968;break-inside:avoid}h2{break-after:avoid}td b{white-space:nowrap}'
-      + '@media screen{body{max-width:820px;margin:0 auto;padding:28px 32px 48px;background:#fff}}@media screen and (max-width:640px){body{padding:20px 16px 48px;font-size:15px}.g,.p{grid-template-columns:1fr}td{padding:8px 4px}th{padding:8px 4px}}'
-      + '</style></head><body><h1>' + E((R.name ? R.name + '님 ' : '') + R.type) + ' 비교</h1><p class="c">' + E(cond()) + ' · ' + E(R.asOf) + ' 공시 기준</p>'
-      + '<div class="hd"><b>' + E(R.headline || '가격지수가 좋은 순서로 정리했습니다') + '</b>' + (R.summary ? '<p>' + E(R.summary) + '</p>' : '') + '</div><h2>추천 상품</h2><div class="g">'
-      + R.picks.map(function (p, i) { var x = ixT(p); return '<div class="k' + (i ? '' : ' f') + '"><span class="tg">' + E(p.tag) + '</span><h3>' + E(p.co) + '</h3><p class="pn">' + E(nm(p.n)) + '</p><div class="m"><div><span>월 보험료</span>' + pr(p) + '</div><div><span>가격지수</span><b>' + x[0] + '</b><small>' + x[1] + '</small></div></div><ul>' + p.why.map(function (w) { return '<li>' + E(w) + '</li>'; }).join('') + '</ul>' + (p.caution ? '<p class="w">' + E(p.caution) + '</p>' : '') + '<p class="i">' + E(info(p)) + '</p></div>'; }).join('') + '</div>'
-      + (R.points && R.points.length ? '<h2>고를 때 핵심 기준</h2><div class="p">' + R.points.map(function (q) { return '<div><b>' + E(q.title) + '</b><span>' + E(q.text) + '</span>' + (q.url ? '<a>출처 ' + E(host(q.url)) + '</a>' : '') + '</div>'; }).join('') + '</div>' : '')
-      + (R.checks && R.checks.length ? '<section style="break-inside:avoid"><h2>가입 전 확인할 것</h2><ul style="margin-top:0">' + R.checks.map(function (c) { return '<li>' + E(c) + '</li>'; }).join('') + '</ul></section>' : '')
-      + '<h2>함께 비교한 상품</h2><table><thead><tr><th>회사</th><th>상품</th><th class="n">월 보험료(예시)</th><th class="n">가격지수</th></tr></thead><tbody>'
-      + R.table.map(function (p) { return '<tr' + (ids.indexOf(p.id) >= 0 ? ' class="y"' : '') + '><td><b>' + E(p.co) + '</b></td><td>' + E(nm(p.n)) + '</td><td class="n">' + money(p) + '<small>' + basis(p) + '</small></td><td class="n">' + (p.ix || '미확인') + '</td></tr>'; }).join('') + '</tbody></table>'
-      + '<p class="ft">자료: 손해보험협회·생명보험협회 상품비교공시(' + E(R.asOf) + ' 조회), 대면 상품 ' + R.total + '개 비교, 인터넷·다이렉트 상품 제외. 가격지수는 100이 업계 평균이며 낮을수록 저렴합니다. 월 보험료는 공시 예시로 고객의 실제 보험료가 아니며, 회사마다 담보 구성과 산출 기준이 다릅니다. 부지급률은 2026년 상반기 장기손해보험 전체, 지급여력비율은 2026년 9월 말 기준입니다. 추천은 AI가 정리한 내부 상담 참고자료이며, 고객에게 전달하기 전 본사 준법 확인이 필요합니다. 최종 내용은 약관과 가입설계서를 따릅니다.</p></body></html>';
+    var P = R.picks, ids = P.map(function (p) { return p.id; }), row = function (l, f, c) { return '<tr class="' + (c || '') + '"><th>' + l + '</th>' + P.map(function (p, i) { return '<td' + (i ? '' : ' class="f"') + '>' + f(p, i) + '</td>'; }).join('') + '</tr>'; };
+    var any = function (f) { return P.some(f); }, ck = '<svg viewBox="0 0 24 24" fill="none" stroke="#1E6EE8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 5 5 9-10.5"/></svg>', li = function (a) { return '<ul>' + a.map(function (w) { return '<li>' + ck + '<span>' + E(w) + '</span></li>'; }).join('') + '</ul>'; };
+    var css = '@page{size:A4;margin:0}*{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}html{background:#E5E8EB}body{font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#191F28;line-height:1.5;word-break:keep-all;font-variant-numeric:tabular-nums}'
+      + '.pg{position:relative;width:794px;height:1122px;margin:0 auto 16px;background:#fff;overflow:hidden;font-size:14px;break-after:page}.pg:last-of-type{break-after:auto;margin-bottom:0}@media print{html{background:#fff}.pg{margin:0!important}.wrap{zoom:1!important}}'
+      + '.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:34px 44px 28px;background:#102A52;color:#fff}.hd h1{font-size:30px;line-height:1.25;letter-spacing:-.03em}.hd .to{margin-bottom:6px;font-size:15px;color:#C9DBF5}.hd dl{flex:none;display:grid;grid-template-columns:auto auto;gap:3px 14px;font-size:13px}.hd dt{color:#C9DBF5}.hd dd{font-weight:600;text-align:right}'
+      + '.in{padding:24px 44px 0}.con{padding:18px 22px;border-radius:14px;background:#EDF4FF}.con b{display:block;font-size:1.42em;line-height:1.4;letter-spacing:-.02em;color:#1B4FA8}.con p{margin-top:6px;font-size:1.04em;color:#333D4B}h2{margin:24px 0 10px;font-size:1.25em;letter-spacing:-.02em}h2 small{margin-left:8px;font-size:.72em;font-weight:500;letter-spacing:0;color:#4E5968}'
+      + '.mx{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}.mx th{width:84px;padding:11px 8px 11px 0;text-align:left;vertical-align:top;font-size:.92em;font-weight:600;color:#4E5968;border-top:1px solid #E5E8EB}.mx td{padding:11px 13px;vertical-align:top;border-top:1px solid #E5E8EB;overflow-wrap:anywhere}.mx .f{background:#F5F9FF;border-left:2px solid #1E6EE8;border-right:2px solid #1E6EE8}'
+      + '.mx .top th{border-top:0}.mx .top td{border-top:0;padding-top:15px;padding-bottom:13px}.mx .top .f{border-top:2px solid #1E6EE8;border-radius:14px 14px 0 0}.mx tr:last-child .f{border-bottom:2px solid #1E6EE8;border-radius:0 0 14px 14px}.tg{display:inline-block;padding:2px 9px;border-radius:6px;background:#E9EDF2;font-size:.86em;font-weight:700;color:#4E5968}.f .tg{background:#1E6EE8;color:#fff}.co{display:block;margin-top:8px;font-size:1.42em;font-weight:800;letter-spacing:-.02em}.pn{display:block;margin-top:2px;font-size:.88em;line-height:1.42;color:#4E5968}'
+      + '.big{font-size:1.42em;font-weight:800;letter-spacing:-.02em}.sm{display:block;font-size:.88em;color:#4E5968}.sm.lo{color:#1B64DA;font-weight:600}.bar{position:relative;display:block;height:7px;margin:7px 0 5px;border-radius:4px;background:#E5E8EB}.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#8FB8F0}.f .bar i{background:#1E6EE8}.bar u{position:absolute;left:66.666%;top:-3px;bottom:-3px;width:2px;background:#4E5968}'
+      + 'ul{list-style:none;display:grid;gap:5px}li{display:flex;gap:7px;line-height:1.45}li svg{flex:none;width:1em;height:1em;margin-top:.24em}.cv{display:grid;gap:4px;font-size:.94em}.cv div{display:flex;justify-content:space-between;gap:8px;line-height:1.4}.cv span{color:#4E5968}.cv b{flex:none;white-space:nowrap}.wn{color:#6B4A00;font-size:.96em}'
+      + '.pt{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pt.n3{grid-template-columns:repeat(3,1fr)}.pt.n1{grid-template-columns:1fr}.pt div{padding:15px 17px;border:1px solid #DDE3EA;border-radius:14px}.pt b{display:block;font-size:1.1em;letter-spacing:-.01em}.pt p{margin-top:4px;color:#333D4B}.pt small{display:block;margin-top:5px;font-size:.84em;color:#4E5968}.ck{padding:15px 18px;border-radius:14px;background:#F5F7FA}'
+      + '.ls{width:100%;border-collapse:collapse}.ls th{padding:8px 10px;background:#102A52;color:#fff;font-size:.9em;font-weight:600;text-align:left}.ls th:first-child{border-radius:8px 0 0 8px}.ls th:last-child{border-radius:0 8px 8px 0}.ls td{padding:7px 10px;border-bottom:1px solid #E5E8EB;font-size:.94em;line-height:1.4;vertical-align:middle;overflow-wrap:anywhere}.ls td:first-child{white-space:nowrap;font-weight:700}.ls .n{text-align:right;white-space:nowrap}.ls small{display:block;font-size:.85em;color:#4E5968}.ls .y td{background:#F5F9FF}.ls em{margin-left:6px;padding:1px 6px;border-radius:5px;background:#1E6EE8;color:#fff;font-style:normal;font-size:.8em}.ft{position:absolute;right:44px;bottom:22px;font-size:12px;color:#4E5968}';
+    var inf = any(function (p) { return p.info; }), cov = P.map(covers), foc = R.focus === '균형' ? '보장·보험료 균형' : R.focus === '보장' ? '보장 범위' : '보험료';
+    var one = '<section class="pg"><header class="hd"><div><p class="to">' + (R.name ? E(R.name) + ' 고객님을 위한' : '고객님을 위한') + '</p><h1>' + E(R.type) + ' 비교 제안</h1></div><dl><dt>고객</dt><dd>' + E(R.who) + ' ' + E(R.sex) + '자</dd><dt>중요하게 보는 것</dt><dd>' + foc + '</dd><dt>자료</dt><dd>협회 공시 ' + E(dot(R.asOf)) + '</dd></dl></header><div class="in">'
+      + '<div class="con"><b>' + E(R.headline || '가격지수가 좋은 순서로 정리했습니다') + '</b>' + (R.summary ? '<p>' + E(R.summary) + '</p>' : '') + '</div><h2>추천 상품 비교</h2><table class="mx">'
+      + row('', function (p) { return '<span class="tg">' + E(p.tag) + '</span><span class="co">' + E(p.co) + '</span><span class="pn">' + E(nm(p.n)) + '</span>'; }, 'top')
+      + row('월 보험료', function (p) { return MY[p.id] ? '<span class="big">' + won(MY[p.id]) + '원</span><span class="sm">고객님 설계 보험료</span>' : '<span class="big">' + money(p) + '</span><span class="sm">' + basis(p) + '</span>'; })
+      + row('가격지수', function (p) { var x = ixT(p); return '<span class="big">' + x[0] + '</span>' + (p.ix ? '<span class="bar"><i style="width:' + Math.min(100, p.ix / 1.5).toFixed(1) + '%"></i><u></u></span>' : '') + '<span class="sm ' + x[2] + '">' + x[1] + '</span>'; })
+      + (any(function (p) { return rn(p); }) ? row('갱신 여부', function (p) { return rn(p) || '약관 확인'; }) : '')
+      + (cov.some(function (c) { return c.length; }) ? row('주요 보장', function (p, i) { return cov[i].length ? '<div class="cv">' + cov[i].map(function (c) { return '<div><span>' + E(c[0]) + '</span><b>' + E(c[1]) + '</b></div>'; }).join('') + '</div>' : '설계서 확인'; }) : '')
+      + row('추천 이유', function (p) { return li(p.why); })
+      + row('확인할 점', function (p) { return '<span class="wn">' + E(p.caution || '약관과 설계서를 확인해 주세요.') + '</span>'; })
+      + (inf ? row('회사 정보', function (p) { return p.info ? '<div class="cv"><div><span>부지급률</span><b>' + p.info[0].toFixed(2) + '%</b></div><div><span>지급여력비율</span><b>' + p.info[1] + '%</b></div></div>' : '미확인'; }) : '')
+      + '</table></div><p class="ft">1 / 2</p></section>';
+    var two = '<section class="pg"><div class="in" style="padding-top:40px">' + (R.points && R.points.length ? '<h2 style="margin-top:0">고를 때 핵심 기준</h2><div class="pt n' + R.points.length + '">' + R.points.map(function (q) { return '<div><b>' + E(q.title) + '</b><p>' + E(q.text) + '</p>' + (q.url ? '<small>출처 ' + E(host(q.url)) + '</small>' : '') + '</div>'; }).join('') + '</div>' : '')
+      + (R.checks && R.checks.length ? '<h2>가입 전 확인할 것</h2><div class="ck">' + li(R.checks) + '</div>' : '')
+      + '<h2>함께 비교한 상품<small>가격지수 100 = 업계 평균, 낮을수록 저렴</small></h2><table class="ls"><thead><tr><th>회사</th><th>상품</th><th class="n">월 보험료</th><th class="n">가격지수</th></tr></thead><tbody>'
+      + R.table.map(function (p) { var k = ids.indexOf(p.id) >= 0; return '<tr' + (k ? ' class="y"' : '') + '><td>' + E(p.co) + (k ? '<em>추천</em>' : '') + '</td><td>' + E(nm(p.n)) + '</td><td class="n"><b>' + (MY[p.id] ? won(MY[p.id]) + '원' : money(p)) + '</b><small>' + (MY[p.id] ? '고객님 설계 보험료' : basis(p)) + '</small></td><td class="n">' + (p.ix || '미확인') + '</td></tr>'; }).join('') + '</tbody></table></div><p class="ft">2 / 2</p></section>';
+    // 내용이 길면 글자를 조금씩 줄여 한 장에 맞추고, 좁은 화면에서는 종이 전체를 축소해 보여준다
+    var js = '(function(){var w=document.querySelector(".wrap");function fit(){w.style.zoom=1;document.querySelectorAll(".pg").forEach(function(p){var s=14,i=p.querySelector(".in");p.style.fontSize=s+"px";while(s>10.5&&i.offsetTop+i.offsetHeight>1074){s-=.25;p.style.fontSize=s+"px"}});var z=Math.min(1,window.innerWidth/794);w.style.zoom=z}fit();window.addEventListener("resize",fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit)})()';
+    return '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + E((R.name ? R.name + ' ' : '') + R.type.replace(/\//g, '·') + ' 비교 제안') + '</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"><style>' + css + '</style></head><body><div class="wrap">' + one + two + '</div><scr' + 'ipt>' + js + '</scr' + 'ipt></body></html>';
   }
   window.icReportHtml = function () { return R ? report() : ''; };
   window.icPrint = function () {
-    if (R) openTrendReportView((R.name ? R.name + '님 ' : '') + R.type + ' 비교', report());
+    if (R) openTrendReportView((R.name ? R.name + '님 ' : '') + R.type + ' 비교 제안', report());
   };
 })();
 </script>
 <style>
-  /* ===== 크리스마스 스킨 (12월 24일 하루만, html.xmas) ===== */
+  /* ===== 기념일 스킨: 크리스마스(12월 24일, html.xmas) / 새해(1월 1~7일, html.ny) ===== */
   .xm{pointer-events:none}
   html.xmas #actionBtnRow .ts-tile:nth-child(odd) svg{color:#C4283A}html.xmas #actionBtnRow .ts-tile:nth-child(even) svg{color:#1A7A4A}
+  html.ny #actionBtnRow .ts-tile:nth-child(odd) svg{color:#C4283A}html.ny #actionBtnRow .ts-tile:nth-child(even) svg{color:#1B4FA8}
+  html.ny .xm-snow i{background:#E3A92F;border-radius:1px;rotate:45deg}html.ny #loginOverlay .xm-snow i,html.ny .xm-night .xm-snow i{background:#FFD978}
+  html.ny #loginOverlay{background:linear-gradient(#2A3570,#8C4B80 34%,#E8736A 58%,#FFBE73 82%)!important}html.ny .xm-ban{background:linear-gradient(90deg,rgba(24,22,66,.78),rgba(24,22,66,.35) 45%,transparent 72%),linear-gradient(#33407E,#A3517F 38%,#F07C66 66%,#FFC27A 92%)}
+  html.ny .xm-txt p{color:#FFF3E8}@media (max-width:639px){html.ny .xm-ban{height:224px}html.ny .xm-txt{max-width:74%}}html.ny .xm-stop{background:rgba(24,20,56,.78)}
+  html.ny #loginOverlay>.xm-card{position:relative;z-index:2}
+  .xm-sun{animation:xmSun 4.5s cubic-bezier(.2,.7,.3,1) both}.xm-crane{animation:xmCrane 26s linear infinite}.xm-wing{animation:xmWing 1.8s ease-in-out infinite;transform-origin:0 0}
+  @keyframes xmSun{from{transform:translateY(90px)}}@keyframes xmWing{0%,100%{transform:scaleY(1)}50%{transform:scaleY(-.35)}}
+  @keyframes xmCrane{0%{transform:translate(300px,16px);opacity:0}8%{opacity:1}80%,100%{transform:translate(860px,-24px)}}
   .xm-logo{position:relative}
   .xm-moon{display:none}@media (min-width:640px){.xm-moon{display:inline}}
   .xm-hat{position:absolute;left:-7px;top:-8px;width:22px;height:19px;transform:rotate(-14deg);transform-origin:60% 90%;animation:xmHat 5s ease-in-out infinite}
@@ -20085,17 +20122,32 @@ var HP_BUILD = '202612241215';
   @keyframes xmFly{0%{transform:translate(-260px,34px)}70%,100%{transform:translate(900px,-22px)}}
   @keyframes xmPop{from{transform:scale(.86);opacity:0}}
   @keyframes xmConf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
-  @media (prefers-reduced-motion:reduce){.xm-snow,.xm-conf{display:none}.xm-hat,.xm-b1,.xm-b2,.xm-b3{animation:none}.xm-sleigh{animation:none;transform:translate(330px,8px)}}
+  @media (prefers-reduced-motion:reduce){.xm-snow,.xm-conf{display:none}.xm-hat,.xm-b1,.xm-b2,.xm-b3,.xm-sun,.xm-wing{animation:none}.xm-crane{animation:none;transform:translate(370px,0)}.xm-sleigh{animation:none;transform:translate(330px,8px)}}
   @media print{.xm,.xm-ban{display:none!important}}
 </style>
 <script>
-/* 크리스마스 스킨: 한국 시간 12월 24일에만 켜지고 자정이 지나면 저절로 사라진다. 미리보기 ?xmas=1 / 끄기 ?xmas=0 */
+/* 기념일 스킨: 한국 시간 12월 24일은 크리스마스, 1월 1~7일은 새해. 기간이 지나면 저절로 사라진다. 미리보기 ?skin=xmas, ?skin=ny / 끄기 ?skin=off */
 (function () {
-  var Q = (/[?&]xmas=([01])/.exec(location.search) || [])[1], on = false, still = false, obs = null, last = -1;
-  try { still = localStorage.getItem('xmStill') === '1'; } catch (e) { }
-  var day = function () { if (Q) return Q === '1'; var d = new Date(Date.now() + 9 * 3600000); return d.getUTCMonth() === 11 && d.getUTCDate() === 24; };
+  var Q = (/[?&]skin=(xmas|ny|off)/.exec(location.search) || [])[1], on = '', still = false, obs = null, last = -1;
+  var day = function () { if (Q) return Q === 'off' ? '' : Q; var d = new Date(Date.now() + 9 * 3600000), m = d.getUTCMonth(), n = d.getUTCDate(); return m === 11 && n === 24 ? 'xmas' : m === 0 && n <= 7 ? 'ny' : ''; };
   var el = function (h) { var t = document.createElement('div'); t.innerHTML = h.trim(); return t.firstChild; };
   var HAT = '<svg class="xm xm-hat" viewBox="0 0 44 38" aria-hidden="true"><path d="M6 28C8 12 18 3 29 5c5 1 9 6 9 12-4-3-7-3-9-1 3 4 4 8 4 12z" fill="#D22F3F"/><path d="M29 5c5 1 9 6 9 12-4-3-7-3-9-1" fill="#A91F30"/><rect x="2" y="26" width="35" height="10" rx="5" fill="#fff" stroke="#D5DEE8"/><circle cx="38" cy="19" r="5" fill="#fff" stroke="#D5DEE8"/></svg>';
+  var pouch = function (x, y, s) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path d="M-13-26C-32-14-36 14-22 26-12 33 12 33 22 26 36 14 32-14 13-26z" fill="#D22F3F"/><path d="M6-26C20-10 24 12 14 30c4-1 6-2 8-4C36 14 32-14 13-26z" fill="#A91F30"/><path d="M-19-39q5 4 9 0 5 5 10 0 5 5 10 0 4 4 9 0L13-24h-26z" fill="#D22F3F"/><rect x="-16" y="-28" width="32" height="6" rx="3" fill="#FFD24A"/><path d="M14-24q12 4 9 16M16-24q18 0 18 13" fill="none" stroke="#FFD24A" stroke-width="2.200" stroke-linecap="round"/><circle cx="23" cy="-6" r="3" fill="#FFD24A"/><circle cx="34" cy="-9" r="3" fill="#FFD24A"/><circle cy="5" r="13" fill="#FFD24A"/><text y="11" text-anchor="middle" font-size="17" font-weight="800" fill="#A91F30" font-family="Pretendard,sans-serif">복</text></g>'; };
+  var CHARM = '<svg class="xm xm-hat" viewBox="-38 -42 76 76" aria-hidden="true">' + pouch(0, 0, 1) + '</svg>';
+  // 청사초롱 줄
+  function lanterns() {
+    var W = Math.max(360, document.documentElement.clientWidth), step = 92, p = 'M0 3', b = '';
+    for (var x = 0, k = 0; x < W; x += step) { p += 'Q' + (x + 46) + ' 13 ' + (x + step) + ' 3'; b += '<g transform="translate(' + (x + 46) + ' 8)"><g class="' + (k % 2 ? 'xm-b2' : 'xm-b1') + '"><ellipse cy="10" rx="13" ry="12" fill="#FFB84A" opacity=".22"/></g><rect x="-4" width="8" height="2.500" rx="1" fill="#3A2A20"/><path d="M-6 2.500h12q3 3.500 2 7H-8q-1-3.500 2-7z" fill="#D22F3F"/><path d="M-8 9.500H8q1 4-2 7.500H-6q-3-3.500-2-7.500z" fill="#1F56B0"/><rect x="-4" y="17" width="8" height="2" fill="#FFD24A"/><path d="M0 19v3" stroke="#D22F3F" stroke-width="1.600"/></g>'; k++; }
+    return '<div class="xm xm-lights" aria-hidden="true"><svg viewBox="0 0 ' + W + ' 30" preserveAspectRatio="xMidYMin slice"><path d="' + p + '" fill="none" stroke="#5B4636" stroke-width="1.400"/>' + b + '</svg></div>';
+  }
+  var crane = function (x, y, s, d) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path d="M-30 5-14 1Q-4-4 8 0L26-5l9 1-9 2L10 5Q-2 9-14 5z" fill="#fff"/><path d="M-30 5l-13 4 12 0 4-2z" fill="#2B2745"/><circle cx="27" cy="-5" r="1.900" fill="#D22F3F"/><path class="xm-wing" style="animation-delay:-' + d + 's" d="M-7 1Q-9-19-25-29-1-25 7 0z" fill="#fff"/><path class="xm-wing" style="animation-delay:-' + d + 's" d="M-14-20l-11-9q12 1 19 8z" fill="#2B2745"/></g>'; };
+  function sunrise() {
+    return '<svg class="xm xm-scene" viewBox="0 0 720 216" preserveAspectRatio="xMaxYMax meet" style="overflow:visible" aria-hidden="true"><g class="xm-sun"><circle cx="598" cy="112" r="78" fill="#FFE0A0" opacity=".28"/><circle cx="598" cy="112" r="54" fill="#FFD08A" opacity=".5"/><circle cx="598" cy="112" r="36" fill="#F2492E"/></g>'
+      + '<g class="xm-crane">' + crane(0, 40, .8, 0) + crane(-62, 60, .6, .5) + crane(-50, 22, .5, 1) + '</g>'
+      + '<path d="M-1600 150Q-700 130 0 158 90 160 170 138T300 150 420 120 520 142 640 128 720 146V216H-1600z" fill="#B0587F"/><path d="M-1600 176Q-700 168 0 180 100 182 210 164T400 172 540 152 660 168 720 160V216H-1600z" fill="#6E3A70"/><path d="M-1600 200Q-700 194 0 200 160 202 320 190T560 196 720 186V216H-1600z" fill="#3A2657"/>'
+      + pouch(664, 178, .94) + '<g fill="#FFD24A" stroke="#C98A12" stroke-width="1.200"><ellipse cx="616" cy="205" rx="13" ry="5"/><ellipse cx="614" cy="200" rx="13" ry="5"/><ellipse cx="700" cy="207" rx="12" ry="4.500"/></g></svg>';
+  }
+  var RIDGE = '<svg class="xm" style="position:absolute;left:50%;top:3%;width:210px;height:150px;margin-left:-105px;z-index:0;overflow:visible" viewBox="0 0 210 150" aria-hidden="true"><g class="xm-sun"><circle cx="105" cy="84" r="82" fill="#FFE0A0" opacity=".2"/><circle cx="105" cy="84" r="58" fill="#FFD08A" opacity=".42"/><circle cx="105" cy="84" r="39" fill="#F2492E"/></g>' + crane(48, 44, .8, 0) + crane(166, 34, .55, .6) + '</svg><svg class="xm xm-hills" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 110Q120 20 250 84T520 40 760 92 980 30 1200 100V300H0z" fill="#B0587F"/><path d="M0 170Q160 90 330 148T640 110 900 152 1200 128V300H0z" fill="#6E3A70"/><path d="M0 236Q220 170 460 214T880 190 1200 222V300H0z" fill="#3A2657"/></svg>';
   function snow(n, h) {
     var s = '<div class="xm xm-snow" aria-hidden="true" style="--h:' + h + '">';
     for (var i = 0; i < n; i++) { var z = 3 + Math.random() * 5, d = 9 + Math.random() * 11; s += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;width:' + z.toFixed(1) + 'px;height:' + z.toFixed(1) + 'px;opacity:' + (.45 + Math.random() * .5).toFixed(2) + ';--w:' + Math.round(Math.random() * 60 - 30) + 'px;animation-duration:' + d.toFixed(1) + 's;animation-delay:-' + (Math.random() * d).toFixed(1) + 's"></i>'; }
@@ -20131,31 +20183,32 @@ var HP_BUILD = '202612241215';
   var HILL = '<svg class="xm xm-hills" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 120Q200 20 480 96T900 70 1200 110V300H0z" fill="#7FA3C8"/>' + [[150, 118, 1.1], [215, 116, .8], [980, 112, 1], [1060, 118, 1.4], [420, 128, .8], [760, 112, .9]].map(function (t) { return pine(t[0], t[1], t[2], '#1D4B36'); }).join('') + house(490, 134, 58, '#8C4A3A', '#6E382C') + house(640, 122, 48, '#5B6B85', '#46546B') + '<path d="M0 176Q260 90 560 160T1200 150V300H0z" fill="#DCE9F6"/><path d="M0 232Q320 160 640 220T1200 200V300H0z" fill="#fff"/></svg>';
   var CAP = '<svg class="xm xm-cap" viewBox="0 0 340 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0 16C8 4 28 8 44 6 70 1 92 8 120 5c30-5 60 1 92-1 34-3 60 3 88 1 20-1 34 2 40 11-6 9-16 5-24 3-12-2-14 6-26 5-10-1-12-7-24-6-14 0-16 6-30 5-16 0-18-6-34-5-14 0-18 8-32 7-14 0-14-8-30-7-14 0-18 5-30 4-16-1-18-5-32-3-14 1-18 7-30 6C12 24 2 24 0 16z" fill="#fff"/></svg>';
   var GIFT = ['지사장실로 오시면 좋은 일이 있을 거예요', '욕심쟁이 우후훗~~~!'];
+  var LUCK = ['새해에는 만나는 고객마다 좋은 인연이 될 거예요', '올해는 소개가 소개를 부르는 해가 될 거예요', '건강이 가장 큰 복이에요. 올해도 튼튼하게!', '올해 세운 목표, 하나씩 꼭 이루실 거예요', '가족 모두 웃을 일이 가득한 한 해 되세요', '첫 주의 부지런함이 일 년의 복이 될 거예요', '올해의 나는 작년의 나보다 더 멋질 거예요', '함께라서 든든한 헤리티지, 올해도 잘 부탁드려요'];
   function who() { var m = /안녕하세요,\s*(.{1,24}?님)/.exec((document.getElementById('homeHero') || {}).textContent || ''); return m ? m[1].replace(/\s+/g, ' ') : ''; }
-  function hello() { var p = document.getElementById('xmSub'); if (p && !p.dataset.open) { var w = who(), t = (w ? w + ', ' : '') + '올 한 해도 고생 많으셨어요.'; if (p.textContent !== t) p.textContent = t; } }
-  function stopT() { document.documentElement.classList.toggle('xm-still', still); var b = document.getElementById('xmStop'); if (b) b.textContent = still ? '눈 내리기' : '눈 멈추기'; }
+  function hello() { var p = document.getElementById('xmSub'); if (p && !p.dataset.open) { var w = who(), t = (w ? w + ', ' : '') + (on === 'ny' ? '올해도 건강하고 행복하세요.' : '올 한 해도 고생 많으셨어요.'); if (p.textContent !== t) p.textContent = t; } }
+  function stopT() { document.documentElement.classList.toggle('xm-still', still); var b = document.getElementById('xmStop'); if (b) b.textContent = on === 'ny' ? (still ? '금가루 날리기' : '금가루 멈추기') : still ? '눈 내리기' : '눈 멈추기'; }
   function banner() {
-    var b = el('<section id="xmBan" class="xm-ban no-print" aria-label="크리스마스 인사">' + scene() + '<div class="xm xm-night">' + snow(16, '240px') + '</div><div class="xm-txt"><h3 id="xmTit" aria-live="polite">메리 크리스마스!</h3><p id="xmSub"></p><div class="xm-btns"><button type="button" class="xm-open">선물 열기</button><button type="button" class="xm-stop" id="xmStop"></button></div></div></section>');
+    var b = el('<section id="xmBan" class="xm-ban no-print" aria-label="' + (on === 'ny' ? '새해' : '크리스마스') + ' 인사">' + (on === 'ny' ? sunrise() : scene()) + '<div class="xm xm-night">' + snow(16, '240px') + '</div><div class="xm-txt"><h3 id="xmTit" aria-live="polite">' + (on === 'ny' ? new Date(Date.now() + 9 * 3600000 + 20 * 86400000).getUTCFullYear() + '년 새해 복<br>많이 받으세요!' : '메리 크리스마스!') + '</h3><p id="xmSub"></p><div class="xm-btns"><button type="button" class="xm-open">' + (on === 'ny' ? '복주머니 열기' : '선물 열기') + '</button><button type="button" class="xm-stop" id="xmStop"></button></div></div></section>');
     b.querySelector('.xm-open').onclick = function () {
-      var k = last = Math.min(last + 1, GIFT.length - 1); var t = document.getElementById('xmTit'), s = document.getElementById('xmSub');
-      b.classList.remove('is-open'); void b.offsetWidth; b.classList.add('is-open'); t.textContent = GIFT[k]; s.dataset.open = '1'; s.textContent = ''; this.textContent = '하나 더 열기';
+      var k, L = on === 'ny' ? LUCK : GIFT; if (on === 'ny') { do { k = Math.floor(Math.random() * L.length); } while (k === last); last = k; } else k = last = Math.min(last + 1, L.length - 1); var t = document.getElementById('xmTit'), s = document.getElementById('xmSub');
+      b.classList.remove('is-open'); void b.offsetWidth; b.classList.add('is-open'); t.textContent = L[k]; s.dataset.open = '1'; s.textContent = ''; this.textContent = '하나 더 열기';
       for (var i = 0; i < 34; i++) { var c = document.createElement('i'), a = Math.random() * Math.PI * 2, r = 70 + Math.random() * 170; c.className = 'xm xm-conf'; c.style.cssText = 'background:' + ['#E0303F', '#FFD24A', '#2FB673', '#fff', '#7CC4FF'][i % 5] + ';--x:' + Math.round(Math.cos(a) * r) + 'px;--y:' + Math.round(Math.sin(a) * r * .8 - 30) + 'px;--r:' + Math.round(Math.random() * 900) + 'deg'; b.appendChild(c); setTimeout(function (x) { x.remove(); }, 1600, c); }
     };
-    b.querySelector('.xm-stop').onclick = function () { still = !still; try { localStorage.setItem('xmStill', still ? '1' : '0'); } catch (e) { } stopT(); };
+    b.querySelector('.xm-stop').onclick = function () { still = !still; try { localStorage.setItem('xmStill_' + on, still ? '1' : '0'); } catch (e) { } stopT(); };
     return b;
   }
-  function apply() {
-    on = true; document.documentElement.classList.add('xmas');
-    document.querySelectorAll('#loginOverlay h2, #sidebarHead > button, nav button, nav a, nav span, nav h1, nav div').forEach(function (n) { if (n.children.length === 1 && n.children[0].tagName === 'SPAN' && /^\s*Heritage\s*Pro\s*$/.test(n.textContent) && !n.querySelector('.xm-hat')) { n.classList.add('xm-logo'); if (getComputedStyle(n).display === 'block') n.style.width = 'fit-content', n.style.marginLeft = n.closest('#loginOverlay') ? 'auto' : n.style.marginLeft, n.style.marginRight = n.closest('#loginOverlay') ? 'auto' : n.style.marginRight; n.appendChild(el(HAT)); } });
+  function apply(th) {
+    var ny = th === 'ny'; on = th; last = -1; still = false; try { still = localStorage.getItem('xmStill_' + th) === '1'; } catch (e) { } document.documentElement.classList.add(th);
+    document.querySelectorAll('#loginOverlay h2, #sidebarHead > button, nav button, nav a, nav span, nav h1, nav div').forEach(function (n) { if (n.children.length === 1 && n.children[0].tagName === 'SPAN' && /^\s*Heritage\s*Pro\s*$/.test(n.textContent) && !n.querySelector('.xm-hat')) { n.classList.add('xm-logo'); if (getComputedStyle(n).display === 'block') n.style.width = 'fit-content', n.style.marginLeft = n.closest('#loginOverlay') ? 'auto' : n.style.marginLeft, n.style.marginRight = n.closest('#loginOverlay') ? 'auto' : n.style.marginRight; n.appendChild(el(ny ? CHARM : HAT)); } });
     var lo = document.getElementById('loginOverlay'), card = lo && lo.querySelector(':scope > div');
-    if (lo) { if (card) { card.classList.add('xm-card'); card.appendChild(el(CAP)); } lo.insertBefore(el(snow(46, '105vh')), lo.firstChild); lo.insertBefore(el(HILL), lo.firstChild); }
-    document.body.appendChild(el(snow(window.innerWidth < 640 ? 18 : 34, '105vh')));
-    var m = document.getElementById('mainContent'); if (m) m.insertBefore(el(lights()), m.firstChild);
+    if (lo) { if (card) { card.classList.add('xm-card'); if (!ny) card.appendChild(el(CAP)); } lo.insertAdjacentHTML('afterbegin', (ny ? RIDGE : HILL) + snow(ny ? 26 : 46, '105vh')); }
+    document.body.appendChild(el(snow(Math.round((window.innerWidth < 640 ? 18 : 34) * (ny ? .7 : 1)), '105vh')));
+    var m = document.getElementById('mainContent'); if (m) m.insertBefore(el(ny ? lanterns() : lights()), m.firstChild);
     var h = document.getElementById('homeHero'); if (h) { h.parentNode.insertBefore(banner(), h); hello(); obs = new MutationObserver(hello); obs.observe(h, { childList: true, subtree: true, characterData: true }); }
     stopT();
   }
-  function clear() { on = false; if (obs) obs.disconnect(); document.documentElement.classList.remove('xmas', 'xm-still'); document.querySelectorAll('.xm,.xm-ban').forEach(function (n) { n.remove(); }); document.querySelectorAll('.xm-logo,.xm-card').forEach(function (n) { n.classList.remove('xm-logo', 'xm-card'); }); }
-  function check() { var d = day(); if (d && !on) apply(); else if (!d && on) clear(); }
+  function clear() { on = ''; if (obs) obs.disconnect(); document.documentElement.classList.remove('xmas', 'ny', 'xm-still'); document.querySelectorAll('.xm,.xm-ban').forEach(function (n) { n.remove(); }); document.querySelectorAll('.xm-logo,.xm-card').forEach(function (n) { n.classList.remove('xm-logo', 'xm-card'); }); }
+  function check() { var d = day(); if (d === on) return; if (on) clear(); if (d) apply(d); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', check); else check();
   setInterval(check, 60000); document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
 })();

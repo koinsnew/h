@@ -18053,7 +18053,7 @@ window.openMoreTools=function(){ toggleMoreTools(true); }; window.closeMoreTools
 </script>
 <script>
 // [새 버전 알림] 화면이 예전 버전으로 남아 있으면(브라우저·홈화면 앱 캐시) 새로고침을 안내한다
-var HP_BUILD = '202612241730';
+var HP_BUILD = '202612241745';
 (function () {
     var asked = false;
     function check() {
@@ -19905,6 +19905,7 @@ var HP_BUILD = '202612241730';
   .ic-sel{grid-column:1/-1;justify-self:start;min-height:40px;margin-top:6px;padding:0 14px;border:0;border-radius:10px;background:#F2F4F6;font-size:13px;font-weight:600;color:#333D4B;cursor:pointer}
   .ic-sel[aria-pressed=true]{background:#1E6EE8;color:#fff}.ic-pick .ic-sel[aria-pressed=true]{background:#F2F4F6;color:#333D4B}.ic-sel:focus-visible,#icFcWhy:focus-visible{outline:2px solid #1E6EE8;outline-offset:2px}
   .ic-fcl{display:block;margin:14px 0 6px;font-size:14px;font-weight:600;color:#333D4B}#icFcWhy{display:block;width:100%;padding:12px 14px;border:1px solid #D1D6DB;border-radius:12px;background:#fff;font:inherit;font-size:16px;line-height:1.5;color:#191F28;resize:vertical}
+  @media (max-width:420px){.ic-nums b{font-size:17px;letter-spacing:-.03em}}
   .ic-pay{margin:12px 0 0;font-size:14px;line-height:1.6;color:#333D4B;word-break:keep-all}
   .ic-lim a{display:inline-block;padding:8px 0;color:#1B64DA}
   .ic-list{list-style:none;margin:8px 0 0;padding:0}
@@ -20065,7 +20066,7 @@ var HP_BUILD = '202612241730';
     var end = function () { busy = false; G('icGo').disabled = false; load(false); };
     var fail = function (m) { if (my !== seq) return; end(); G('icErr').textContent = m || '비교 결과를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.'; };
     var who = S.cat === '신생아' && a.age === 0 ? '태아·0세' : a.age + '세';
-    google.script.run.withSuccessHandler(function (r) { if (my !== seq) return; if (!r || !r.ok) return fail(r && r.msg); end(); R = r; R.type = LB(R.type); R.who = who; R.md = S.mode; R.name = G('icName').value.trim(); MY = {}; FC = null; draw(); }).withFailureHandler(function () { fail(); }).insCompare(S.cat, S.type, S.sex, a.age, S.focus, S.cat === '의료실비' ? '' : S.mode);
+    google.script.run.withSuccessHandler(function (r) { if (my !== seq) return; if (!r || !r.ok) return fail(r && r.msg); end(); R = r; R.type = LB(R.type); R.picks.forEach(function (p) { var m = String(p.tag).match(/(?:비갱신 |갱신형 )?(?:가격지수|가격|균형|보장) ?\d순위/); if (m) p.tag = m[0]; }); R.who = who; R.md = S.mode; R.name = G('icName').value.trim(); MY = {}; FC = null; draw(); }).withFailureHandler(function () { fail(); }).insCompare(S.cat, S.type, S.sex, a.age, S.focus, S.cat === '의료실비' ? '' : S.mode);
   };
   function draw(keep) {
     var P = PK();

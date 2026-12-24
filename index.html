@@ -2175,6 +2175,11 @@ window.HERITAGE_API_URL = 'https://script.google.com/macros/s/AKfycbyMe3UYDXKK5g
               <section class="ts-card ds-card" id="icTypeCard" aria-labelledby="icS2">
                   <h3 id="icS2"><span class="ic-no">2</span>보험 타입</h3>
                   <div id="icTypes" class="ic-types" role="group" aria-labelledby="icS2"></div>
+                  <div id="icModeBox" hidden>
+                      <span class="ic-lab ic-mode-l" id="icModeL">가입 심사</span>
+                      <div id="icMode" class="ic-mode" role="group" aria-labelledby="icModeL"><button type="button" data-v="일반"><b>일반</b><small>건강한 고객</small></button><button type="button" data-v="간편"><b>간편</b><small>병력·약 복용 고객</small></button></div>
+                      <p id="icModeT" class="ic-hint2"></p>
+                  </div>
               </section>
               <section class="ts-card ds-card" aria-labelledby="icS3">
                   <h3 id="icS3"><span class="ic-no">3</span>고객 정보</h3>
@@ -18048,7 +18053,7 @@ window.openMoreTools=function(){ toggleMoreTools(true); }; window.closeMoreTools
 </script>
 <script>
 // [새 버전 알림] 화면이 예전 버전으로 남아 있으면(브라우저·홈화면 앱 캐시) 새로고침을 안내한다
-var HP_BUILD = '202612241330';
+var HP_BUILD = '202612241400';
 (function () {
     var asked = false;
     function check() {
@@ -19846,6 +19851,13 @@ var HP_BUILD = '202612241330';
   .ic-types{display:grid;gap:8px;margin-top:14px}
   .ic-types button{min-height:52px;padding:8px 16px;border-radius:14px;background:#F9FAFB;border:2px solid transparent;color:#333D4B;font-size:16px;font-weight:600;text-align:left}
   .ic-types button[aria-pressed=true]{background:#E8F3FF;border-color:#3182F6;color:#1B64DA}
+  #icModeBox[hidden]{display:none}.ic-mode-l{margin-top:18px}
+  .ic-mode{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .ic-mode button{min-height:64px;padding:8px 10px;border-radius:14px;background:#F9FAFB;border:2px solid transparent;color:#333D4B;text-align:center}
+  .ic-mode b{display:block;font-size:17px;font-weight:700}.ic-mode small{display:block;margin-top:1px;font-size:13px;color:#4E5968}
+  .ic-mode button[aria-pressed=true]{background:#E8F3FF;border-color:#3182F6;color:#1B64DA}.ic-mode button[aria-pressed=true] small{color:#1B64DA}
+  .ic-mode button:disabled{opacity:.45;cursor:not-allowed}
+  .ic-hint2{margin:8px 2px 0;font-size:13px;line-height:1.5;color:#4E5968;word-break:keep-all}.ic-hint2:empty{display:none}
   .ic-row{margin-top:18px}.ic-lab{display:block;margin-bottom:6px;font-size:14px;font-weight:500;color:#4E5968}
   .ic-c2{grid-template-columns:1fr 1fr!important}.ic-c3{grid-template-columns:repeat(3,1fr)!important}
   .ic-inp{display:block;width:100%;height:48px;padding:0 14px;border-radius:12px;background:#F2F4F6;border:1px solid transparent;font-size:17px;font-weight:600;color:#191F28;outline:0}
@@ -19936,7 +19948,7 @@ var HP_BUILD = '202612241330';
     ['정기', ['정기보험'], '<path d="M5 5h14v15H5zM5 9.500h14M9 3v4M15 3v4"/><path d="m9.500 14.500 1.800 1.800 3.400-3.600"/>']
   ];
   var G = function (id) { return document.getElementById(id); }, E = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var S = { cat: '', type: '', sex: '남', focus: '균형' }, R = null, MY = {}, busy = false, ready = false, seq = 0;
+  var S = { cat: '', type: '', sex: '남', focus: '균형', mode: '일반' }, R = null, MY = {}, busy = false, ready = false, seq = 0;
   // 보험나이: 생일에서 6개월이 지나면 한 살 많게 본다
   function ageOf(v) {
     var d = String(v || '').replace(/\D/g, ''); if (!d) return null;
@@ -19950,20 +19962,28 @@ var HP_BUILD = '202612241330';
     var a = Math.floor((mon + 6) / 12); return a > 99 ? null : { age: a, t: '보험나이 ' + a + '세' };
   }
   function press(box, v) { box.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === v)); }); }
+  // 심사가 정해진 타입: 실손은 버튼이 타입을 바꾸고, 유병자 보험은 간편만 / 간편 상품이 공시에 없는 종류는 일반만
+  var FIX = { '성인 의료실비보험': '일반', '유병력자·부모님 의료실비보험': '간편', '유병자 건강보험': '간편', '유병자 암보험': '간편', '유병자 종신보험': '간편', '자가용 운전자보험': '일반', '어린이 건강종합보험': '일반', '신생아(태아) 건강종합보험': '일반' };
+  function modes() {
+    var f = FIX[S.type], real = S.cat === '의료실비'; G('icModeBox').hidden = !S.type; if (f) S.mode = f; press(G('icMode'), S.mode);
+    G('icMode').querySelectorAll('button').forEach(function (b) { b.disabled = !!f && !real && b.dataset.v !== f; });
+    G('icModeT').textContent = f && !real ? (f === '간편' ? '유병자 보험은 간편심사 상품이에요.' : '협회 공시에 간편심사 상품이 없는 종류예요.') : S.mode === '간편' ? '고지 항목이 적은 대신 보험료가 더 비싼 편이에요.' : '고지 항목이 많은 대신 보험료가 더 저렴한 편이에요.';
+  }
   function types() {
     var c = CATS.filter(function (x) { return x[0] === S.cat; })[0];
     G('icTypes').innerHTML = c ? c[1].map(function (t) { return '<button type="button" data-v="' + E(t) + '">' + E(t) + '</button>'; }).join('') : '<p class="ds-desc" style="margin:0">보험 종류를 먼저 골라 주세요.</p>';
-    press(G('icTypes'), S.type);
+    press(G('icTypes'), S.type); modes();
   }
   function init() {
     if (ready) return; ready = true;
     G('icCats').innerHTML = CATS.map(function (c) { return '<button type="button" data-v="' + E(c[0]) + '">' + I(c[2]) + '<span>' + E(c[0]) + '</span></button>'; }).join('');
     G('icCats').addEventListener('click', function (e) {
-      var b = e.target.closest('button'); if (!b) return; S.cat = b.dataset.v; var c = CATS.filter(function (x) { return x[0] === S.cat; })[0]; S.type = c[1][0]; press(this, S.cat); types(); G('icErr').textContent = '';
+      var b = e.target.closest('button'); if (!b) return; S.cat = b.dataset.v; var c = CATS.filter(function (x) { return x[0] === S.cat; })[0]; S.type = c[1][0]; S.mode = '일반'; press(this, S.cat); types(); G('icErr').textContent = '';
       if (S.cat === '신생아' && !G('icBirth').value) { G('icBirth').value = '0'; showAge(); }
       if (window.innerWidth < 1024) G('icTypeCard').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' });
     });
-    G('icTypes').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { S.type = b.dataset.v; press(this, S.type); } });
+    G('icTypes').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { S.type = b.dataset.v; if (/부모님 수술/.test(S.type)) S.mode = '간편'; press(this, S.type); modes(); } });
+    G('icMode').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b || b.disabled) return; S.mode = b.dataset.v; if (S.cat === '의료실비') { S.type = S.mode === '간편' ? '유병력자·부모님 의료실비보험' : '성인 의료실비보험'; press(G('icTypes'), S.type); } modes(); G('icErr').textContent = ''; });
     G('icSex').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { S.sex = b.dataset.v; press(this, S.sex); } });
     G('icFocus').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { S.focus = b.dataset.v; press(this, S.focus); } });
     G('icBirth').addEventListener('input', showAge);
@@ -19984,7 +20004,7 @@ var HP_BUILD = '202612241330';
   var dot = function (d) { return String(d || '').replace(/-/g, '.'); };
   var host = function (u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return '출처'; } };
   var nm = function (n) { return String(n).replace(/\((무|무배당)\)|무배당/g, '').replace(/‰/g, '%').replace(/_/g, ' ').replace(/\s+/g, ' ').trim(); };
-  var cond = function () { return [R.type, R.sex + '자', R.who, R.focus === '균형' ? '보장·보험료 균형' : R.focus === '보장' ? '보장 범위 우선' : '보험료 우선'].join(' · '); };
+  var cond = function () { return [R.type, R.md + '심사', R.sex + '자', R.who, R.focus === '균형' ? '보장·보험료 균형' : R.focus === '보장' ? '보장 범위 우선' : '보험료 우선'].join(' · '); };
   var info = function (p) { return p.info ? '부지급률 ' + p.info[0].toFixed(2) + '% · 지급여력비율 ' + p.info[1] + '%' : '부지급률·지급여력비율 미확인'; };
 
   function load(on) {
@@ -20000,7 +20020,7 @@ var HP_BUILD = '202612241330';
     var end = function () { busy = false; G('icGo').disabled = false; load(false); };
     var fail = function (m) { if (my !== seq) return; end(); G('icErr').textContent = m || '비교 결과를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.'; };
     var who = S.cat === '신생아' && a.age === 0 ? '태아·0세' : a.age + '세';
-    google.script.run.withSuccessHandler(function (r) { if (my !== seq) return; if (!r || !r.ok) return fail(r && r.msg); end(); R = r; R.who = who; R.name = G('icName').value.trim(); MY = {}; draw(); }).withFailureHandler(function () { fail(); }).insCompare(S.cat, S.type, S.sex, a.age, S.focus);
+    google.script.run.withSuccessHandler(function (r) { if (my !== seq) return; if (!r || !r.ok) return fail(r && r.msg); end(); R = r; R.who = who; R.md = S.mode; R.name = G('icName').value.trim(); MY = {}; draw(); }).withFailureHandler(function () { fail(); }).insCompare(S.cat, S.type, S.sex, a.age, S.focus, S.cat === '의료실비' ? '' : S.mode);
   };
   function draw() {
     var h = '<section class="ts-card ds-card ic-head"><span class="ic-cond">' + E(cond()) + '</span><h3>' + E(R.headline || '가격지수가 좋은 순서로 정리했어요') + '</h3>' + (R.summary ? '<p class="ic-sum">' + E(R.summary) + '</p>' : '') + '</section>';
@@ -20048,7 +20068,7 @@ var HP_BUILD = '202612241330';
       + '.pt{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pt.n3{grid-template-columns:repeat(3,1fr)}.pt.n1{grid-template-columns:1fr}.pt div{padding:15px 17px;border:1px solid #DDE3EA;border-radius:14px}.pt b{display:block;font-size:1.1em;letter-spacing:-.01em}.pt p{margin-top:4px;color:#333D4B}.pt small{display:block;margin-top:5px;font-size:.84em;color:#4E5968}.ck{padding:15px 18px;border-radius:14px;background:#F5F7FA}'
       + '.ls{width:100%;border-collapse:collapse}.ls th{padding:8px 10px;background:#102A52;color:#fff;font-size:.9em;font-weight:600;text-align:left}.ls th:first-child{border-radius:8px 0 0 8px}.ls th:last-child{border-radius:0 8px 8px 0}.ls td{padding:7px 10px;border-bottom:1px solid #E5E8EB;font-size:.94em;line-height:1.4;vertical-align:middle;overflow-wrap:anywhere}.ls td:first-child{white-space:nowrap;font-weight:700}.ls .n{text-align:right;white-space:nowrap}.ls small{display:block;font-size:.85em;color:#4E5968}.ls .y td{background:#F5F9FF}.ls em{margin-left:6px;padding:1px 6px;border-radius:5px;background:#1E6EE8;color:#fff;font-style:normal;font-size:.8em}.ft{position:absolute;right:44px;bottom:22px;font-size:12px;color:#4E5968}';
     var inf = any(function (p) { return p.info; }), cov = P.map(covers), foc = R.focus === '균형' ? '보장·보험료 균형' : R.focus === '보장' ? '보장 범위' : '보험료';
-    var one = '<section class="pg"><header class="hd"><div><p class="to">' + (R.name ? E(R.name) + ' 고객님을 위한' : '고객님을 위한') + '</p><h1>' + E(R.type) + ' 비교 제안</h1></div><dl><dt>고객</dt><dd>' + E(R.who) + ' ' + E(R.sex) + '자</dd><dt>중요하게 보는 것</dt><dd>' + foc + '</dd><dt>자료</dt><dd>협회 공시 ' + E(dot(R.asOf)) + '</dd></dl></header><div class="in">'
+    var one = '<section class="pg"><header class="hd"><div><p class="to">' + (R.name ? E(R.name) + ' 고객님을 위한' : '고객님을 위한') + '</p><h1>' + E(R.type) + (R.md === '간편' && !/유병/.test(R.type) ? ' (간편)' : '') + ' 비교 제안</h1></div><dl><dt>고객</dt><dd>' + E(R.who) + ' ' + E(R.sex) + '자</dd><dt>가입 심사</dt><dd>' + E(R.md) + '심사</dd><dt>중요하게 보는 것</dt><dd>' + foc + '</dd><dt>자료</dt><dd>협회 공시 ' + E(dot(R.asOf)) + '</dd></dl></header><div class="in">'
       + '<div class="con"><b>' + E(R.headline || '가격지수가 좋은 순서로 정리했습니다') + '</b>' + (R.summary ? '<p>' + E(R.summary) + '</p>' : '') + '</div><h2>추천 상품 비교</h2><table class="mx">'
       + row('', function (p) { return '<span class="tg">' + E(p.tag) + '</span><span class="co">' + E(p.co) + '</span><span class="pn">' + E(nm(p.n)) + '</span>'; }, 'top')
       + row('월 보험료', function (p) { return MY[p.id] ? '<span class="big">' + won(MY[p.id]) + '원</span><span class="sm">고객님 설계 보험료</span>' : '<span class="big">' + money(p) + '</span><span class="sm">' + basis(p) + '</span>'; })
@@ -20069,7 +20089,7 @@ var HP_BUILD = '202612241330';
   }
   window.icReportHtml = function () { return R ? report() : ''; };
   window.icPrint = function () {
-    if (R) openTrendReportView((R.name ? R.name + '님 ' : '') + R.type + ' 비교 제안', report());
+    if (R) openTrendReportView((R.name ? R.name + '님 ' : '') + R.type + (R.md === '간편' ? ' 간편' : '') + ' 비교 제안', report());
   };
 })();
 </script>

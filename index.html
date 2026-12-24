@@ -18053,7 +18053,7 @@ window.openMoreTools=function(){ toggleMoreTools(true); }; window.closeMoreTools
 </script>
 <script>
 // [새 버전 알림] 화면이 예전 버전으로 남아 있으면(브라우저·홈화면 앱 캐시) 새로고침을 안내한다
-var HP_BUILD = '202612241745';
+var HP_BUILD = '202612241801';
 (function () {
     var asked = false;
     function check() {
@@ -19907,7 +19907,7 @@ var HP_BUILD = '202612241745';
   .ic-fcl{display:block;margin:14px 0 6px;font-size:14px;font-weight:600;color:#333D4B}#icFcWhy{display:block;width:100%;padding:12px 14px;border:1px solid #D1D6DB;border-radius:12px;background:#fff;font:inherit;font-size:16px;line-height:1.5;color:#191F28;resize:vertical}
   @media (max-width:420px){.ic-nums b{font-size:17px;letter-spacing:-.03em}}
   .ic-pay{margin:12px 0 0;font-size:14px;line-height:1.6;color:#333D4B;word-break:keep-all}
-  .ic-lim a{display:inline-block;padding:8px 0;color:#1B64DA}
+  .ic-lim a,.ic-list .x a{display:inline-block;padding:8px 0;color:#1B64DA}.ds-desc a{color:#1B64DA}
   .ic-list{list-style:none;margin:8px 0 0;padding:0}
   .ic-list li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-content:start;padding:14px 0;border-top:1px solid #F2F4F6}
   .ic-list li:first-child{border-top:0}
@@ -19942,7 +19942,7 @@ var HP_BUILD = '202612241745';
 (function () {
   var I = function (d) { return '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
   var CATS = [
-    ['암', ['비갱신형 암보험', '갱신형 암보험'], '<path d="M8.5 21 14.6 9.2C15.9 6.6 14.4 3 12 3S8.100 6.600 9.400 9.200L15.500 21"/>'],
+    ['암', ['암진단비', '급여 주요치료비', '비급여 주요치료비'], '<path d="M8.5 21 14.6 9.2C15.9 6.6 14.4 3 12 3S8.100 6.600 9.400 9.200L15.500 21"/>'],
     ['뇌/심', ['뇌혈관질환 진단비', '허혈성심장질환 진단비', '뇌·심 주요치료비', '순환계 주요치료비'], '<path d="M20 8.800c0 5.200-8 10.200-8 10.200S4 14 4 8.800A4.300 4.300 0 0 1 12 6.700a4.300 4.300 0 0 1 8 2.100z"/><path d="M4.500 11.500H9l1.500-2.500 2.500 4.500 1.300-2h5.200"/>'],
     ['수술/입원비', ['1~5종 수술비', 'N대 수술비', '질병수술비', '상해수술비'], '<path d="M3 19v-9M3 16h18v3M21 16v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="12.500" r="1.800"/><path d="M16 4v4M14 6h4"/>'],
     ['간병인사용', ['간병인사용일당 15만원 이상'], '<circle cx="9" cy="7" r="3"/><path d="M3 20c0-3.900 2.500-6.500 6-6.500 1.400 0 2.600.4 3.600 1.100"/><path d="M17 13v7M13.500 16.500h7"/>'],
@@ -20027,6 +20027,7 @@ var HP_BUILD = '202612241745';
   };
   var twoP = function (p) {
     if (!p.rd) { var x = ixT(p); return ['가격지수', x[0], x[1], x[2]]; }
+    if (p.rd === 3 && !p.lim) return ['보장금액', p.at, p.wh ? p.wh + ' 확인' : '', ''];
     if (p.rd === 3) { var k = (R.care || []).filter(function (c) { return c.co === p.co; })[0]; return ['가입한도', '하루 ' + p.lim + '만원', k ? k.when + ' 확인' : '', '']; }
     return [p.lim && p.rd === 2 ? '공시 예시 금액' : '보장금액', p.rd === 1 && p.u ? R.lab : cut(p.at) || '설계서 확인', p.lim ? '가입한도 하루 ' + p.lim + '만원' : rn(p), p.lim ? 'lo' : ''];
   };
@@ -20044,12 +20045,14 @@ var HP_BUILD = '202612241745';
   }
   var sel = function (p) { var on = FC && FC.id === p.id; return '<button type="button" class="ic-sel" data-fc="' + p.id + '" aria-pressed="' + !!on + '">' + (on ? 'FC추천 선택됨' : 'FC추천으로 선택') + '</button>'; };
   var RID = function () { return R.table.filter(function (p) { return p.rd === 1; }).sort(function (a, b) { return a.id - b.id; }); }, SON = function () { return R.table.filter(function (p) { return p.rd === 2; }).sort(function (a, b) { return a.id - b.id; }); };
+  var EXT = function () { return R.table.filter(function (p) { return p.rd === 3 && !p.lim; }).sort(function (a, b) { return a.id - b.id; }); };
+  var man = function (n) { return won(n) + '만원'; };
   var rank = function (p) { return p.no ? (p.rn === 'Y' ? '갱신 ' : '비갱신 ') + p.no + '위' : ''; };
   var priced = function () { return R.table.some(function (p) { return p.u; }); };
   var rn = function (p) { return p.rn === 'Y' ? '갱신형' : p.rn === 'N' ? '비갱신형' : ''; };
   var dot = function (d) { return String(d || '').replace(/-/g, '.'); };
   var host = function (u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return '출처'; } };
-  var nm = function (n) { return String(n).replace(/\((무|무배당)\)|무배당/g, '').replace(/\(\s*,\s*/g, '(').replace(/,\s*\)/g, ')').replace(/\s\/(?=\S)/g, ' ').replace(/\(\s*\)/g, '').replace(/‰/g, '%').replace(/_/g, ' ').replace(/\s+/g, ' ').trim(); };
+  var nm = function (n) { return String(n).replace('강산선암', '갑상선암').replace(/\((무|무배당)\)|무배당/g, '').replace(/\(\s*,\s*/g, '(').replace(/,\s*\)/g, ')').replace(/\s\/(?=\S)/g, ' ').replace(/\(\s*\)/g, '').replace(/‰/g, '%').replace(/_/g, ' ').replace(/\s+/g, ' ').trim(); };
   var cond = function () { return [R.type, R.md + '심사', R.sex + '자', R.who, R.focus === '균형' ? '보장·보험료 균형' : R.focus === '보장' ? '보장 범위 우선' : '보험료 우선'].join(' · '); };
   var info = function (p) { return p.info ? '부지급률 ' + p.info[0].toFixed(2) + '% · 지급여력비율 ' + p.info[1] + '%' : '부지급률·지급여력비율 미확인'; };
 
@@ -20088,6 +20091,9 @@ var HP_BUILD = '202612241745';
       var A = RID(), B = SON();
       if (R.care) h += '<section class="ts-card ds-card"><h3>하루 15만원 이상 가입할 수 있는 회사</h3><p class="ds-desc">요양병원 제외 간병인사용일당 가입한도예요. 회사가 자주 바꾸니 청약 전에 다시 확인해 주세요.</p><ul class="ic-list ic-lim">' + R.care.map(function (c) { return '<li><b>' + E(c.co) + '</b><span class="r">' + c.lim + '만원</span><span class="n">' + E(c.when) + ' 확인' + (c.note ? ' · ' + E(c.note) : '') + '</span><span class="x"><a href="' + E(c.url) + '" target="_blank" rel="noopener">근거</a></span>' + R.table.filter(function (p) { return p.rd === 3 && p.co === c.co; }).map(sel).join('') + '</li>'; }).join('') + '</ul></section>';
       if (A.length) h += '<section class="ts-card ds-card"><h3>생보사 특약 보험료</h3><p class="ds-desc">' + E(dot(R.asOf)) + ' 생명보험협회 공시, 40세 ' + E(R.sex) + '자 기준' + (R.lab ? ' · ' + E(R.lab) + '으로 맞춰 갱신형과 비갱신형을 따로 순위 매겨요' : ' · 특약마다 보장이 달라 순위는 매기지 않아요') + '</p><ul class="ic-list">' + A.map(function (p) { return '<li><b>' + E(p.co) + em(p) + '</b><span class="r">' + won(p.u || p.prem) + '원</span><span class="n">' + E(nm(p.r)) + '<br>' + E([p.bs, p.u ? '' : p.at, p.pay].filter(Boolean).join(' · ')) + '</span><span class="x ' + (p.no === 1 ? 'lo' : '') + '">' + (rank(p) || (R.lab ? '조건 다름' : rn(p))) + '</span>' + sel(p) + '</li>'; }).join('') + '</ul></section>';
+      var X = EXT();
+      if (X.length) h += '<section class="ts-card ds-card"><h3>담보 보험료가 공시되지 않는 회사</h3><p class="ds-desc">보장 내용만 확인했어요. 보험료는 설계 시스템에서 확인해 주세요.</p><ul class="ic-list">' + X.map(function (p) { return '<li><b>' + E(p.co) + em(p) + '</b><span class="r">' + E(p.at) + '</span><span class="n">' + E(p.r) + '<br>' + E(p.pay) + '</span><span class="x">' + (p.url ? '<a href="' + E(p.url) + '" target="_blank" rel="noopener">' + E(p.wh) + ' 근거</a>' : '상품요약서') + '</span>' + sel(p) + '</li>'; }).join('') + '</ul></section>';
+      if (R.lims) h += '<section class="ts-card ds-card"><h3>생보사 가입한도 (일반암)</h3><p class="ds-desc">' + E(R.lims.when) + ' 언론 보도 기준이에요. 회사가 바꿀 수 있으니 청약 전에 다시 확인해 주세요. <a href="' + E(R.lims.url) + '" target="_blank" rel="noopener">근거 보기</a></p><ul class="ic-list ic-lim">' + R.lims.rows.map(function (x) { return '<li><b>' + E(x[0]) + '</b><span class="r">' + man(x[1]) + '</span></li>'; }).join('') + '</ul></section>';
       if (B.length) h += '<section class="ts-card ds-card"><h3>' + (B.every(function (p) { return p.src === '손보'; }) ? '손보사' : '이 담보가 있는') + ' 상품</h3><p class="ds-desc">담보별 보험료는 공시되지 않아요. 아래 보험료는 상품 전체 예시라 담보 보험료는 설계 시스템에서 확인해 주세요.</p><ul class="ic-list">' + B.map(function (p) { return '<li><b>' + E(p.co) + em(p) + '</b><span class="r">' + E(cut(p.at) || '확인 필요') + '</span><span class="n">' + E(nm(p.r)) + '<br>' + E(nm(p.n)) + '</span><span class="x">' + (p.lim ? '한도 ' + p.lim + '만원' : '전체 ' + money(p)) + '</span>' + sel(p) + '</li>'; }).join('') + '</ul></section>';
     } else h += '<section class="ts-card ds-card"><h3>함께 비교한 상품</h3><p class="ds-desc">' + E(dot(R.asOf)) + ' 협회 공시 기준 · ' + (priced() ? (R.table.some(function (p) { return p.amt; }) ? '같은 보장금액(사망보험금 1억원)으로 맞춘 월 보험료로 가격 순위를 매겨요' : '월 보험료가 낮은 순서로 가격 순위를 매겨요') : '상품마다 보장금액이 달라 가격은 가격지수(100 = 업계 평균)로 비교해요') + '</p><ul class="ic-list">' + R.table.map(function (p) { var x = ixT(p); return '<li><b>' + E(p.co) + (ids.indexOf(p.id) >= 0 ? FC && FC.id === p.id ? '<em>FC추천</em>' : '<em>추천</em>' : '') + '</b><span class="r">' + money(p) + '</span><span class="n">' + E(nm(p.n)) + '<br>' + basis(p) + (per(p) ? ' · ' + per(p) : '') + '</span><span class="x ' + x[2] + '">지수 ' + x[0] + '</span>' + sel(p) + '</li>'; }).join('') + '</ul></section>';
     G('icOut').innerHTML = h; G('icForm').hidden = true; G('icOut').hidden = false; G('icTools').hidden = false; if (keep) { var t = G('icOut').querySelector('.ic-picks'); if (t) t.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); } else { window.scrollTo(0, 0); var m = document.getElementById('mainContent'); if (m) m.scrollTop = 0; }
@@ -20115,6 +20121,9 @@ var HP_BUILD = '202612241745';
     A = A.filter(function (p) { return my(p) || (p.no ? p.rn === 'Y' ? ++kY <= 4 : ++kN <= 8 : ++kE <= (R.lab ? 3 : 8)); }); var kb = 0; B = B.filter(function (p) { return my(p) || ++kb <= (R.care ? 6 : 7); });
     if (R.care) h += '<h2>하루 15만원 이상 가입할 수 있는 회사<small>요양병원 제외 간병인사용일당 가입한도</small></h2><div class="lm">' + R.care.map(function (x) { return '<div><b>' + E(x.co) + ' ' + x.lim + '만원</b><span>' + E(x.when) + ' 확인</span></div>'; }).join('') + '</div>';
     if (A.length) h += '<h2>생보사 특약 보험료<small>' + E(dot(R.asOf)) + ' 공시 · 40세 ' + E(R.sex) + '자' + (R.lab ? ' · ' + E(R.lab) + ' 기준' : '') + '</small></h2><table class="ls"><thead><tr><th>회사</th><th>특약</th><th class="n">월 보험료</th><th class="n">' + (R.lab ? '가격 순위' : '갱신 여부') + '</th></tr></thead><tbody>' + A.map(function (p) { return '<tr' + c(p) + '><td>' + E(p.co) + em(p) + '</td><td>' + E(nm(p.r)) + '<small>' + E([p.bs, p.u ? '' : p.at].filter(Boolean).join(' · ')) + '</small></td><td class="n"><b>' + (MY[p.id] ? won(MY[p.id]) : won(p.u || p.prem)) + '원</b>' + (MY[p.id] ? '<small>고객님 설계 보험료</small>' : '') + '</td><td class="n">' + (rank(p) || (R.lab ? '조건 다름' : rn(p))) + '</td></tr>'; }).join('') + '</tbody></table>';
+    var X = EXT();
+    if (X.length) h += '<h2>담보 보험료가 공시되지 않는 회사<small>보험료는 설계서로 확인</small></h2><table class="ls"><thead><tr><th>회사</th><th>담보와 특징</th><th class="n">보장금액</th></tr></thead><tbody>' + X.map(function (p) { return '<tr' + c(p) + '><td>' + E(p.co) + em(p) + '</td><td>' + E(p.r) + '<small>' + E(p.pay) + '</small></td><td class="n"><b>' + E(p.at) + '</b></td></tr>'; }).join('') + '</tbody></table>';
+    if (R.lims) h += '<h2>생보사 가입한도<small>일반암 · ' + E(R.lims.when) + ' 보도 기준</small></h2><div class="lm">' + R.lims.rows.map(function (x) { return '<div><b>' + E(x[0]) + '</b><span>' + man(x[1]) + '</span></div>'; }).join('') + '</div>';
     if (B.length) h += '<h2>' + (B.every(function (p) { return p.src === '손보'; }) ? '손보사' : '이 담보가 있는') + ' 상품<small>담보별 보험료는 공시되지 않아 설계서로 확인</small></h2><table class="ls"><thead><tr><th>회사</th><th>담보와 상품</th><th class="n">예시 보장금액</th></tr></thead><tbody>' + B.map(function (p) { return '<tr' + c(p) + '><td>' + E(p.co) + em(p) + '</td><td>' + E(nm(p.r)) + '<small>' + E(nm(p.n)) + '</small></td><td class="n"><b>' + E(cut(p.at) || '확인 필요') + '</b></td></tr>'; }).join('') + '</tbody></table>';
     return h;
   }

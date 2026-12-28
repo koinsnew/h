@@ -8,7 +8,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
   <title>보험 설계정보 입력</title>
   <meta property="og:title" content="보험 설계정보 입력">
-  <meta property="og:description" content="담당 컨설턴트가 가입설계를 준비할 수 있도록 정보를 입력해 주세요. 설계에만 쓰고 자동으로 삭제돼요.">
+  <meta property="og:description" content="담당 컨설턴트가 가입설계를 준비할 수 있도록 정보를 입력해 주세요. 설계에만 쓰고, 설계 후 삭제 처리돼요.">
   <link rel="icon" href="favicon-32.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <style>
@@ -43,27 +43,51 @@
     .ck.all{padding:2px 0 14px;margin-bottom:6px;border-bottom:1px solid #E5E8EB;font-size:16px;font-weight:700;color:var(--ink)}
     details{margin:-4px 0 6px 34px;font-size:14px;color:var(--ink3)}summary{padding:6px 0;cursor:pointer;color:var(--ink4)}details p{margin:0 0 6px;padding:12px;border-radius:12px;background:#F9FAFB;line-height:1.65}
     .btn{display:block;width:100%;height:56px;margin-top:16px;border-radius:16px;background:var(--pri);color:#fff;font-size:17px;font-weight:700}.btn:disabled{background:#C9D2DC;color:#4E5968;cursor:default}
-    .btn.k{background:#FEE500;color:#191600}
     .full{text-align:center;padding:84px 8px 0}.full h1{margin:0 0 10px;font-size:23px;font-weight:800;letter-spacing:-.03em}.full p{margin:0;font-size:15px;color:var(--ink3)}
     .ok{display:flex;align-items:center;justify-content:center;width:64px;height:64px;margin:0 auto 18px;border-radius:50%;background:var(--soft);color:var(--pri)}
     .foot{padding:18px 4px 0;font-size:13px;color:var(--ink4);text-align:center}
+  .di-ld{display:flex;flex-direction:column;align-items:center;padding:64px 16px 72px;text-align:center;animation:diIn .35s ease-out both}
+  .di-ld strong{margin-top:26px;font-size:19px;font-weight:700;letter-spacing:-.03em;color:#191F28}.di-ld p{margin:6px 0 0;font-size:15px;color:#4E5968}
+  .di-art{position:relative;width:168px;height:168px;perspective:600px}
+  .di-art .hl{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#D6E8FF 0,#E8F3FF 45%,rgba(232,243,255,0) 70%);animation:diPulse 2.4s ease-in-out infinite}
+  .di-art .sh{position:absolute;left:40px;top:24px;width:88px;height:112px;border-radius:16px;background:#fff;box-shadow:0 10px 28px rgba(30,110,232,.18);overflow:hidden}
+  .di-art .s2{background:#BBD8FF;box-shadow:none;animation:diBack 2.4s ease-in-out infinite}.di-art .s1{animation:diFloat 2.4s ease-in-out infinite}
+  .di-art .s1 i{display:block;height:8px;margin:12px 14px 0;border-radius:4px;background:#C9DFFF;transform-origin:left;animation:diLine 2.4s cubic-bezier(.2,.8,.2,1) infinite}
+  .di-art .s1 i:first-child{width:30px;height:10px;margin-top:18px;background:#3182F6}.di-art .s1 i:nth-child(2){animation-delay:.12s}.di-art .s1 i:nth-child(3){margin-right:26px;animation-delay:.24s}.di-art .s1 i:nth-child(4){margin-right:38px;animation-delay:.36s}
+  .di-art .s1 b{position:absolute;inset:0;background:linear-gradient(180deg,rgba(49,130,246,0),rgba(49,130,246,.20) 92%,#3182F6 98%,rgba(49,130,246,0));transform:translateY(-100%);animation:diScan 2.4s ease-in-out infinite}
+  .di-art .lk{position:absolute;right:20px;bottom:18px;display:flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:18px;background:#1E6EE8;color:#fff;box-shadow:0 8px 20px rgba(30,110,232,.36);animation:diLock 2.4s cubic-bezier(.3,1.5,.5,1) infinite}
+  .di-art .sk{transform-origin:16px 11px;animation:diShackle 2.4s cubic-bezier(.3,1.4,.5,1) infinite}
+  .di-art u{position:absolute;width:9px;height:9px;border-radius:50%;background:#3182F6;animation:diSpark 2.4s ease-out infinite}
+  .di-art u:nth-of-type(1){left:20px;top:46px}.di-art u:nth-of-type(2){right:20px;top:34px;background:#7DB4FF;animation-delay:.3s}.di-art u:nth-of-type(3){left:28px;bottom:28px;width:6px;height:6px;background:#7DB4FF;animation-delay:.6s}
+  .di-dots{display:flex;gap:6px;margin-top:18px}.di-dots i{width:8px;height:8px;border-radius:50%;background:#3182F6;animation:diDot 1.2s ease-in-out infinite}.di-dots i:nth-child(2){animation-delay:.15s}.di-dots i:nth-child(3){animation-delay:.3s}
+  @keyframes diIn{from{opacity:0;transform:translateY(8px)}}
+  @keyframes diPulse{50%{transform:scale(1.1);opacity:.7}}
+  @keyframes diFloat{50%{transform:translateY(-6px)}}
+  @keyframes diBack{0%,100%{transform:rotate(-7deg) translate(-7px,4px)}50%{transform:rotate(-11deg) translate(-11px,2px)}}
+  @keyframes diLine{0%{transform:scaleX(0)}30%,88%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+  @keyframes diScan{0%,22%{transform:translateY(-100%)}68%,100%{transform:translateY(100%)}}
+  @keyframes diLock{0%,62%,100%{transform:scale(1)}74%{transform:scale(1.14) rotate(-5deg)}84%{transform:scale(1)}}
+  @keyframes diShackle{0%,62%{transform:rotate(0)}76%,94%{transform:translateY(-2px) rotate(22deg)}100%{transform:rotate(0)}}
+  @keyframes diSpark{0%,58%{transform:scale(0);opacity:0}72%{transform:scale(1);opacity:1}100%{transform:scale(.4) translateY(-16px);opacity:0}}
+  @keyframes diDot{0%,60%,100%{transform:translateY(0);opacity:.35}30%{transform:translateY(-6px);opacity:1}}
+  @media (prefers-reduced-motion:reduce){.di-ld,.di-ld *{animation:none!important}.di-art .s1 b,.di-art u{display:none}}
   </style>
 </head>
 <body>
   <main class="wrap" id="form" hidden>
     <div class="brand">Heritage <em>Finance</em></div>
     <div class="hero"><h1>보험 설계에 필요한<br>정보를 입력해 주세요</h1><p><b id="fc"></b> 컨설턴트가 가입설계를 준비해요. 가족도 함께 입력할 수 있어요.</p></div>
-    <div class="safe"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg><div><b>입력하신 내용은 보험 설계에만 사용돼요</b>설계가 끝나면 개인정보는 자동으로 삭제 처리됩니다. 설계가 늦어져도 접수 후 <span class="days">14</span>일이 지나면 삭제돼요.</div></div>
+    <div class="safe"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg><div><b>입력하신 내용은 보험 설계에만 사용돼요</b>설계가 끝나면 담당 컨설턴트가 개인정보를 삭제 처리합니다.</div></div>
     <div id="people"></div>
     <button type="button" class="add" id="add">+ 한 명 더 입력하기</button>
     <section class="card" aria-label="개인정보 동의">
       <label class="ck all"><input type="checkbox" id="all"><span>모두 확인하고 동의해요</span></label>
       <label class="ck"><input type="checkbox" class="ag"><span>[필수] 개인정보 수집·이용 동의</span></label>
-      <details><summary>자세히 보기</summary><p>수집 항목: 이름, 연락처, 집주소, 하시는 일, 운전 여부<br>이용 목적: 보험 가입설계(담당 컨설턴트 확인, 보험회사 설계 시스템 입력)<br>보관 기간: 설계 완료 시 바로 삭제, 늦어도 접수 후 <span class="days">14</span>일<br>동의하지 않을 수 있지만, 이 화면으로 설계를 요청할 수 없어요. 보험회사가 설계 과정에서 별도 동의를 요청할 수 있어요.</p></details>
+      <details><summary>자세히 보기</summary><p>수집 항목: 이름, 연락처, 집주소, 하시는 일, 운전 여부<br>이용 목적: 보험 가입설계(담당 컨설턴트 확인, 보험회사 설계 시스템 입력)<br>보관 기간: 보험 설계가 끝날 때까지 (담당 컨설턴트가 삭제, 요청하시면 바로 삭제)<br>동의하지 않을 수 있지만, 이 화면으로 설계를 요청할 수 없어요. 보험회사가 설계 과정에서 별도 동의를 요청할 수 있어요.</p></details>
       <label class="ck"><input type="checkbox" class="ag"><span>[필수] 주민등록번호(고유식별정보) 처리 동의</span></label>
-      <details><summary>자세히 보기</summary><p>처리 항목: 주민등록번호<br>처리 목적: 보험 가입설계 시 본인 식별과 보험나이·보험료 계산<br>보관 기간: 설계 완료 시 바로 삭제, 늦어도 접수 후 <span class="days">14</span>일<br>휴대폰이나 PC에서 암호화한 뒤 전송하고 저장해요.</p></details>
+      <details><summary>자세히 보기</summary><p>처리 항목: 주민등록번호<br>처리 목적: 보험 가입설계 시 본인 식별과 보험나이·보험료 계산<br>보관 기간: 보험 설계가 끝날 때까지 (담당 컨설턴트가 삭제, 요청하시면 바로 삭제)<br>휴대폰이나 PC에서 암호화한 뒤 전송하고 저장해요.</p></details>
       <label class="ck"><input type="checkbox" class="ag"><span>[필수] 키·몸무게(건강 관련 정보) 처리 동의</span></label>
-      <details><summary>자세히 보기</summary><p>처리 항목: 키, 몸무게<br>처리 목적: 보험 가입 가능 여부와 보험료 확인<br>보관 기간: 설계 완료 시 바로 삭제, 늦어도 접수 후 <span class="days">14</span>일</p></details>
+      <details><summary>자세히 보기</summary><p>처리 항목: 키, 몸무게<br>처리 목적: 보험 가입 가능 여부와 보험료 확인<br>보관 기간: 보험 설계가 끝날 때까지 (담당 컨설턴트가 삭제, 요청하시면 바로 삭제)</p></details>
       <label class="ck" id="famBox" hidden><input type="checkbox" class="ag" id="fam"><span>[필수] 함께 입력한 분의 동의를 받았어요. 만 14세 미만은 법정대리인으로서 동의해요.</span></label>
       <p class="em" id="agErr" role="alert"></p>
       <p class="em" id="err" role="alert"></p>
@@ -71,12 +95,10 @@
     </section>
     <p class="foot">헤리티지 금융지사 · 한국보험금융</p>
   </main>
-  <main class="wrap full" id="load"><p role="status">불러오는 중이에요…</p></main>
+  <main class="wrap full" id="load"><div class="di-ld" role="status"><div class="di-art" aria-hidden="true"><i class="hl"></i><span class="sh s2"></span><span class="sh s1"><i></i><i></i><i></i><i></i><b></b></span><span class="lk"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path class="sk" d="M8 11V8a4 4 0 0 1 8 0v3"/><rect x="5" y="11" width="14" height="9" rx="2.5"/></svg></span><u></u><u></u><u></u></div><strong>입력 화면을 준비하고 있어요</strong><p>잠시만 기다려 주세요</p><div class="di-dots" aria-hidden="true"><i></i><i></i><i></i></div></div></main>
   <main class="wrap full" id="done" hidden>
     <div class="ok"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-    <h1 tabindex="-1" id="dh">입력이 완료됐어요</h1><p><span id="dn"></span> 컨설턴트에게 알림을 보냈어요.<br>설계가 끝나면 입력하신 개인정보는 자동으로 삭제돼요.</p>
-    <button type="button" class="btn k" id="kakao">담당자에게 카톡으로도 알리기</button>
-    <p class="em" id="kmsg" role="status" style="color:var(--ink3)"></p>
+    <h1 tabindex="-1" id="dh">입력이 완료됐어요</h1><p><span id="dn"></span> 컨설턴트에게 알림을 보냈어요.<br>설계가 끝나면 입력하신 개인정보는 삭제 처리돼요.</p>
   </main>
   <main class="wrap full" id="bad" hidden><h1 id="bh">링크를 확인해 주세요</h1><p id="bp">주소가 올바르지 않아요. 담당 컨설턴트에게 링크를 다시 받아 주세요.</p></main>
 <script>
@@ -161,14 +183,9 @@
   $('all').onchange = function () { var on = this.checked; boxes().forEach(function (c) { c.checked = on; }); $('agErr').textContent = ''; };
   document.querySelectorAll('.ag').forEach(function (c) { c.onchange = function () { sync(); $('agErr').textContent = ''; }; });
   $('send').onclick = send;
-  $('kakao').onclick = function () {
-    var t = '보험 설계정보 입력을 완료했어요. 확인 부탁드려요.';
-    if (navigator.share) return navigator.share({ text: t }).catch(function () { });
-    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { $('kmsg').textContent = '문구를 복사했어요. 카톡 대화방에 붙여 넣어 주세요.'; }, function () { $('kmsg').textContent = '카톡 대화방에 “입력 완료”라고 보내 주세요.'; });
-  };
   if (!K) bad('링크를 확인해 주세요', '주소가 올바르지 않아요. 담당 컨설턴트에게 링크를 다시 받아 주세요.');
   else if (!window.crypto || !crypto.subtle) bad('다른 브라우저로 열어 주세요', '이 브라우저는 안전한 전송을 지원하지 않아요. 크롬이나 사파리로 열어 주세요.');
-  else api('diLink', [K]).then(function (r) { if (!r.ok) return bad('링크를 확인해 주세요', '주소가 올바르지 않아요. 담당 컨설턴트에게 링크를 다시 받아 주세요.'); INFO = r; $('fc').textContent = r.fcName; document.querySelectorAll('.days').forEach(function (d) { d.textContent = r.days; }); person(); view('form'); }).catch(function () { bad('연결하지 못했어요', '인터넷 연결을 확인하고 다시 열어 주세요.'); });
+  else api('diLink', [K]).then(function (r) { if (!r.ok) return bad('링크를 확인해 주세요', '주소가 올바르지 않아요. 담당 컨설턴트에게 링크를 다시 받아 주세요.'); INFO = r; $('fc').textContent = r.fcName; person(); view('form'); }).catch(function () { bad('연결하지 못했어요', '인터넷 연결을 확인하고 다시 열어 주세요.'); });
 })();
 </script>
 </body>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+  <title>보험 설계정보 입력</title>
+  <meta property="og:title" content="보험 설계정보 입력">
+  <meta property="og:description" content="담당 컨설턴트가 가입설계를 준비할 수 있도록 정보를 입력해 주세요. 설계에만 쓰고 자동으로 삭제돼요.">
+  <link rel="icon" href="favicon-32.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <style>
+    :root{--pri:#1E6EE8;--pri-ink:#1B64DA;--soft:#E8F3FF;--ink:#191F28;--ink2:#333D4B;--ink3:#4E5968;--ink4:#6B7684;--fill:#F2F4F6;--red:#D22030}
+    *{box-sizing:border-box;font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;-webkit-tap-highlight-color:transparent}
+    body{margin:0;background:var(--fill);color:var(--ink);font-size:16px;line-height:1.55;letter-spacing:-.01em;word-break:keep-all}
+    [hidden]{display:none!important}
+    button{font:inherit;border:0;cursor:pointer}
+    :focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+    .wrap{max-width:560px;margin:0 auto;padding:0 16px 40px}
+    .brand{padding:22px 4px 0;font-size:14px;font-weight:800}.brand em{font-style:normal;color:var(--pri-ink)}
+    .hero{padding:16px 4px 18px}.hero h1{margin:0;font-size:25px;line-height:1.35;font-weight:800;letter-spacing:-.035em}
+    .hero p{margin:10px 0 0;font-size:15px;color:var(--ink3)}
+    .safe{display:flex;gap:10px;margin:0 0 12px;padding:16px;border-radius:16px;background:var(--soft);color:#17478F;font-size:15px;line-height:1.55}
+    .safe svg{flex:0 0 22px;margin-top:1px;color:var(--pri)}.safe b{display:block;color:#123A75}
+    .card{margin:0 0 12px;padding:20px 18px;border:0;border-radius:20px;background:#fff}
+    .top{display:flex;justify-content:space-between;align-items:center;min-height:32px;margin-bottom:12px}.top h2{margin:0;font-size:18px;font-weight:700}
+    .txt{min-height:44px;padding:0 10px;margin:-6px -10px -6px 0;background:none;color:var(--ink3);font-size:14px;font-weight:600}.txt.b{color:var(--pri-ink)}
+    .f{margin-top:16px}.lab{display:block;margin-bottom:6px;font-size:14px;font-weight:600;color:var(--ink3)}.lab small{font-size:13px;font-weight:500;color:var(--ink4)}
+    .labr{display:flex;justify-content:space-between;align-items:center}
+    input[type=text],input[type=tel]{width:100%;height:50px;padding:0 14px;border:1px solid transparent;border-radius:12px;background:var(--fill);color:var(--ink);font-size:16px;-webkit-appearance:none;appearance:none}
+    input::placeholder{color:var(--ink4)}input[type=text]:focus,input[type=tel]:focus{outline:0;background:#fff;border-color:var(--pri);box-shadow:0 0 0 3px rgba(30,110,232,.14)}
+    input.err{border-color:var(--red)!important;background:#FFF5F6!important}
+    .em{margin:6px 2px 0;font-size:14px;font-weight:600;color:var(--red)}.em:empty{display:none}
+    .rrn{display:grid;grid-template-columns:1fr 14px 1fr;gap:6px;align-items:center;text-align:center;color:var(--ink4)}.rrn input{letter-spacing:.06em}
+    .hide{-webkit-text-security:disc;text-security:disc}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.u{position:relative}.u input{padding-right:42px}.u span{position:absolute;right:14px;top:13px;color:var(--ink4);pointer-events:none}
+    .chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chips button{min-height:48px;padding:6px 8px;border-radius:12px;background:var(--fill);border:2px solid transparent;color:var(--ink2);font-size:15px;font-weight:600}
+    .chips button[aria-pressed=true]{background:var(--soft);border-color:#3182F6;color:var(--pri-ink)}.chips.err button{border-color:#F3B6BC}
+    .add{display:block;width:100%;height:54px;margin:0 0 12px;border-radius:16px;background:#fff;color:var(--pri-ink);font-size:16px;font-weight:700}
+    .ck{display:flex;gap:10px;align-items:flex-start;padding:10px 0;font-size:15px;color:var(--ink2);cursor:pointer}.ck input{flex:0 0 24px;width:24px;height:24px;margin:0;accent-color:var(--pri)}
+    .ck.all{padding:2px 0 14px;margin-bottom:6px;border-bottom:1px solid #E5E8EB;font-size:16px;font-weight:700;color:var(--ink)}
+    details{margin:-4px 0 6px 34px;font-size:14px;color:var(--ink3)}summary{padding:6px 0;cursor:pointer;color:var(--ink4)}details p{margin:0 0 6px;padding:12px;border-radius:12px;background:#F9FAFB;line-height:1.65}
+    .btn{display:block;width:100%;height:56px;margin-top:16px;border-radius:16px;background:var(--pri);color:#fff;font-size:17px;font-weight:700}.btn:disabled{background:#C9D2DC;color:#4E5968;cursor:default}
+    .btn.k{background:#FEE500;color:#191600}
+    .full{text-align:center;padding:84px 8px 0}.full h1{margin:0 0 10px;font-size:23px;font-weight:800;letter-spacing:-.03em}.full p{margin:0;font-size:15px;color:var(--ink3)}
+    .ok{display:flex;align-items:center;justify-content:center;width:64px;height:64px;margin:0 auto 18px;border-radius:50%;background:var(--soft);color:var(--pri)}
+    .foot{padding:18px 4px 0;font-size:13px;color:var(--ink4);text-align:center}
+  </style>
+</head>
+<body>
+  <main class="wrap" id="form" hidden>
+    <div class="brand">Heritage <em>Finance</em></div>
+    <div class="hero"><h1>보험 설계에 필요한<br>정보를 입력해 주세요</h1><p><b id="fc"></b> 컨설턴트가 가입설계를 준비해요. 가족도 함께 입력할 수 있어요.</p></div>
+    <div class="safe"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg><div><b>입력하신 내용은 보험 설계에만 사용돼요</b>설계가 끝나면 개인정보는 자동으로 삭제 처리됩니다. 설계가 늦어져도 접수 후 <span class="days">14</span>일이 지나면 삭제돼요.</div></div>
+    <div id="people"></div>
+    <button type="button" class="add" id="add">+ 한 명 더 입력하기</button>
+    <section class="card" aria-label="개인정보 동의">
+      <label class="ck all"><input type="checkbox" id="all"><span>모두 확인하고 동의해요</span></label>
+      <label class="ck"><input type="checkbox" class="ag"><span>[필수] 개인정보 수집·이용 동의</span></label>
+      <details><summary>자세히 보기</summary><p>수집 항목: 이름, 연락처, 집주소, 하시는 일, 운전 여부<br>이용 목적: 보험 가입설계(담당 컨설턴트 확인, 보험회사 설계 시스템 입력)<br>보관 기간: 설계 완료 시 바로 삭제, 늦어도 접수 후 <span class="days">14</span>일<br>동의하지 않을 수 있지만, 이 화면으로 설계를 요청할 수 없어요. 보험회사가 설계 과정에서 별도 동의를 요청할 수 있어요.</p></details>
+      <label class="ck"><input type="checkbox" class="ag"><span>[필수] 주민등록번호(고유식별정보) 처리 동의</span></label>
+      <details><summary>자세히 보기</summary><p>처리 항목: 주민등록번호<br>처리 목적: 보험 가입설계 시 본인 식별과 보험나이·보험료 계산<br>보관 기간: 설계 완료 시 바로 삭제, 늦어도 접수 후 <span class="days">14</span>일<br>휴대폰이나 PC에서 암호화한 뒤 전송하고 저장해요.</p></details>
+      <label class="ck"><input type="checkbox" class="ag"><span>[필수] 키·몸무게(건강 관련 정보) 처리 동의</span></label>
+      <details><summary>자세히 보기</summary><p>처리 항목: 키, 몸무게<br>처리 목적: 보험 가입 가능 여부와 보험료 확인<br>보관 기간: 설계 완료 시 바로 삭제, 늦어도 접수 후 <span class="days">14</span>일</p></details>
+      <label class="ck" id="famBox" hidden><input type="checkbox" class="ag" id="fam"><span>[필수] 함께 입력한 분의 동의를 받았어요. 만 14세 미만은 법정대리인으로서 동의해요.</span></label>
+      <p class="em" id="agErr" role="alert"></p>
+      <p class="em" id="err" role="alert"></p>
+      <button type="button" class="btn" id="send">입력 완료</button>
+    </section>
+    <p class="foot">헤리티지 금융지사 · 한국보험금융</p>
+  </main>
+  <main class="wrap full" id="load"><p role="status">불러오는 중이에요…</p></main>
+  <main class="wrap full" id="done" hidden>
+    <div class="ok"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h1 tabindex="-1" id="dh">입력이 완료됐어요</h1><p><span id="dn"></span> 컨설턴트에게 알림을 보냈어요.<br>설계가 끝나면 입력하신 개인정보는 자동으로 삭제돼요.</p>
+    <button type="button" class="btn k" id="kakao">담당자에게 카톡으로도 알리기</button>
+    <p class="em" id="kmsg" role="status" style="color:var(--ink3)"></p>
+  </main>
+  <main class="wrap full" id="bad" hidden><h1 id="bh">링크를 확인해 주세요</h1><p id="bp">주소가 올바르지 않아요. 담당 컨설턴트에게 링크를 다시 받아 주세요.</p></main>
+<script>
+(function () {
+  'use strict';
+  var API = 'https://script.google.com/macros/s/AKfycbyMe3UYDXKK5gzSjmnX5gKGQDvFU7KtK6O2K-h_m4ecs3J41ZilZBWAB4bdqfZT9uDU/exec';
+  var K = (new URLSearchParams(location.search).get('k') || '').replace(/[^a-z0-9]/g, ''), INFO = null, seq = 0, sending = false;
+  var $ = function (i) { return document.getElementById(i); }, dg = function (v) { return String(v).replace(/\D/g, ''); };
+  function api(fn, args) { return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }) }).then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw new Error(j.error || '서버 오류'); return j.result; }); }
+  function view(id) { ['form', 'load', 'done', 'bad'].forEach(function (x) { $(x).hidden = x !== id; }); window.scrollTo(0, 0); }
+  function bad(h, p) { $('bh').textContent = h; $('bp').textContent = p; view('bad'); }
+  function phone(v) { v = dg(v).slice(0, 11); if (/^02/.test(v)) return v.replace(/^(02)(\d{3,4})(\d{4})$/, '$1-$2-$3'); return v.length > 7 ? v.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3') : v; }
+  function person() {
+    var n = ++seq, i = function (x) { return 'p' + n + x; }, s = document.createElement('fieldset'); s.className = 'card p';
+    s.innerHTML = '<div class="top"><h2></h2><button type="button" class="txt rm">삭제</button></div>'
+      + '<div class="f"><label class="lab" for="' + i('n') + '">이름</label><input type="text" id="' + i('n') + '" data-f="name" maxlength="30" autocomplete="off" placeholder="홍길동"><p class="em"></p></div>'
+      + '<div class="f"><div class="labr"><label class="lab" for="' + i('a') + '">주민번호</label><button type="button" class="txt b eye" aria-pressed="false">번호 보기</button></div><div class="rrn"><input type="text" id="' + i('a') + '" data-f="r1" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="앞 6자리"><span aria-hidden="true">-</span><input type="text" class="hide" data-f="r2" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="뒤 7자리" aria-label="주민번호 뒤 7자리"></div><p class="em"></p></div>'
+      + '<div class="f"><label class="lab" for="' + i('p') + '">연락처 <small class="opt"></small></label><input type="tel" id="' + i('p') + '" data-f="phone" maxlength="13" autocomplete="off" placeholder="010-0000-0000"><p class="em"></p></div>'
+      + '<div class="f"><div class="labr"><label class="lab" for="' + i('d') + '">집주소</label><button type="button" class="txt b same">첫 번째 분과 같아요</button></div><input type="text" id="' + i('d') + '" data-f="addr" maxlength="120" autocomplete="off" placeholder="동·호수까지 입력해 주세요"><p class="em"></p></div>'
+      + '<div class="f"><label class="lab" for="' + i('j') + '">하시는 일</label><input type="text" id="' + i('j') + '" data-f="job" maxlength="60" autocomplete="off" placeholder="예) 회사 사무직, 식당 운영, 학생"><p class="em"></p></div>'
+      + '<div class="f"><span class="lab" id="' + i('v') + '">운전 <small>해당하는 것을 모두 골라 주세요</small></span><div class="chips" role="group" aria-labelledby="' + i('v') + '">' + ['안 해요', '자가용', '영업용·화물', '오토바이·킥보드'].map(function (t) { return '<button type="button" aria-pressed="false">' + t + '</button>'; }).join('') + '</div><p class="em"></p></div>'
+      + '<div class="f"><span class="lab">키와 몸무게</span><div class="two"><div class="u"><input type="text" data-f="h" inputmode="decimal" maxlength="5" autocomplete="off" aria-label="키 (cm)" placeholder="170"><span aria-hidden="true">cm</span></div><div class="u"><input type="text" data-f="w" inputmode="decimal" maxlength="5" autocomplete="off" aria-label="몸무게 (kg)" placeholder="65"><span aria-hidden="true">kg</span></div></div><p class="em"></p></div>';
+    $('people').appendChild(s); var q = function (f) { return s.querySelector('[data-f=' + f + ']'); };
+    s.addEventListener('input', function (e) { var t = e.target, f = t.dataset.f; if (/^r[12]$/.test(f)) t.value = dg(t.value); if (f === 'phone') t.value = phone(t.value); if (/^[hw]$/.test(f)) t.value = t.value.replace(/[^\d.]/g, ''); if (f === 'r1' && t.value.length === 6) q('r2').focus(); t.classList.remove('err'); t.closest('.f').querySelector('.em').textContent = ''; });
+    s.querySelector('.eye').onclick = function () { var h = q('r2').classList.toggle('hide'); this.setAttribute('aria-pressed', String(!h)); this.textContent = h ? '번호 보기' : '번호 가리기'; };
+    s.querySelector('.same').onclick = function () { q('addr').value = document.querySelector('.p [data-f=addr]').value; q('addr').dispatchEvent(new Event('input', { bubbles: true })); };
+    s.querySelector('.rm').onclick = function () { s.remove(); order(); $('add').focus(); };
+    s.querySelectorAll('.chips button').forEach(function (b, k, all) { b.onclick = function () { var on = b.getAttribute('aria-pressed') !== 'true'; all.forEach(function (x, z) { if (on && (k === 0) !== (z === 0)) x.setAttribute('aria-pressed', 'false'); }); b.setAttribute('aria-pressed', String(on)); b.parentNode.classList.remove('err'); b.closest('.f').querySelector('.em').textContent = ''; }; });
+    order(); return s;
+  }
+  function order() {
+    var P = document.querySelectorAll('.p');
+    P.forEach(function (s, i) { s.querySelector('h2').textContent = P.length > 1 ? (i + 1) + '번째 분' : '고객 정보'; s.querySelector('.rm').hidden = P.length < 2; s.querySelector('.same').hidden = i === 0; s.querySelector('.opt').textContent = i ? '없으면 비워 두세요' : ''; });
+    $('add').hidden = P.length >= 10; $('famBox').hidden = P.length < 2; if (P.length < 2) $('fam').checked = false; sync();
+  }
+  function boxes() { return [].filter.call(document.querySelectorAll('.ag'), function (c) { return !c.closest('.ck').hidden; }); }
+  function sync() { $('all').checked = boxes().every(function (c) { return c.checked; }); }
+  function rrnOk(a, b) {
+    if (a.length !== 6 || b.length !== 7 || !/^[1-8]/.test(b)) return false;
+    var y = (/^[1256]/.test(b) ? 1900 : 2000) + +a.slice(0, 2), d = new Date(y, +a.slice(2, 4) - 1, +a.slice(4));
+    return d.getMonth() + 1 === +a.slice(2, 4) && d.getDate() === +a.slice(4) && d <= new Date();
+  }
+  function collect() {
+    var first = null, out = [];
+    document.querySelectorAll('.p').forEach(function (s, i) {
+      var v = {}, e = function (f, m) { var el = f === 'drive' ? s.querySelector('.chips') : s.querySelector('[data-f=' + f + ']'); el.classList.add('err'); el.closest('.f').querySelector('.em').textContent = m; if (!first) first = f === 'drive' ? el.querySelector('button') : el; };
+      s.querySelectorAll('[data-f]').forEach(function (x) { v[x.dataset.f] = x.value.trim(); });
+      v.drive = [].filter.call(s.querySelectorAll('.chips button'), function (b) { return b.getAttribute('aria-pressed') === 'true'; }).map(function (b) { return b.textContent; }).join(', ');
+      if (!v.name) e('name', '이름을 입력해 주세요.');
+      if (!rrnOk(v.r1, v.r2)) e(v.r1.length === 6 && v.r2.length !== 7 ? 'r2' : 'r1', '주민번호 13자리를 확인해 주세요.');
+      if (i === 0 ? !/^0\d{8,10}$/.test(dg(v.phone)) : v.phone && !/^0\d{8,10}$/.test(dg(v.phone))) e('phone', '연락처를 확인해 주세요.');
+      if (v.addr.length < 5) e('addr', '집주소를 입력해 주세요.');
+      if (!v.job) e('job', '하시는 일을 입력해 주세요.');
+      if (!v.drive) e('drive', '운전 여부를 골라 주세요.');
+      if (!(+v.h >= 40 && +v.h <= 230)) e('h', '키를 확인해 주세요.'); else if (!(+v.w >= 2 && +v.w <= 250)) e('w', '몸무게를 확인해 주세요.');
+      out.push({ name: v.name, rrn: v.r1 + '-' + v.r2, phone: v.phone, addr: v.addr, job: v.job, drive: v.drive, h: v.h, w: v.w });
+    });
+    if (first) { first.focus(); first.scrollIntoView({ block: 'center' }); return null; }
+    return out;
+  }
+  var b64 = function (buf) { var s = '', a = new Uint8Array(buf); for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); };
+  var un = function (t) { return Uint8Array.from(atob(t), function (c) { return c.charCodeAt(0); }); };
+  async function seal(obj) {
+    var C = crypto.subtle, E = { name: 'ECDH', namedCurve: 'P-256' }, T = new TextEncoder();
+    var pub = await C.importKey('raw', un(INFO.pub), E, false, []), me = await C.generateKey(E, false, ['deriveBits']);
+    var bits = await C.deriveBits({ name: 'ECDH', public: pub }, me.privateKey, 256), hk = await C.importKey('raw', bits, 'HKDF', false, ['deriveKey']);
+    var key = await C.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: T.encode('heritage-design-1|' + K) }, hk, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+    var iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await C.encrypt({ name: 'AES-GCM', iv: iv }, key, T.encode(JSON.stringify(obj)))), all = new Uint8Array(12 + ct.length);
+    all.set(iv); all.set(ct, 12); return { epk: b64(await C.exportKey('raw', me.publicKey)), ct: b64(all) };
+  }
+  async function send() {
+    if (sending) return; $('err').textContent = ''; var p = collect(); if (!p) return;
+    if (!boxes().every(function (c) { return c.checked; })) { $('agErr').textContent = '필수 동의 항목을 모두 확인해 주세요.'; $('all').focus(); return; }
+    sending = true; var b = $('send'); b.disabled = true; b.textContent = '암호화해서 보내는 중…';
+    try {
+      var x = await seal({ v: 1, people: p, agreedAt: new Date().toISOString() });
+      var r = await api('diSubmit', [K, { n: p.length, epk: x.epk, ct: x.ct, agree: true }]); if (!r.ok) throw new Error(r.error);
+      $('people').innerHTML = ''; $('dn').textContent = r.fcName; view('done'); $('dh').focus();
+    } catch (e) { $('err').textContent = /[가-힣]/.test(e.message || '') ? e.message : '보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'; b.disabled = false; b.textContent = '입력 완료'; sending = false; }
+  }
+  $('add').onclick = function () { person().querySelector('input').focus(); };
+  $('all').onchange = function () { var on = this.checked; boxes().forEach(function (c) { c.checked = on; }); $('agErr').textContent = ''; };
+  document.querySelectorAll('.ag').forEach(function (c) { c.onchange = function () { sync(); $('agErr').textContent = ''; }; });
+  $('send').onclick = send;
+  $('kakao').onclick = function () {
+    var t = '보험 설계정보 입력을 완료했어요. 확인 부탁드려요.';
+    if (navigator.share) return navigator.share({ text: t }).catch(function () { });
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { $('kmsg').textContent = '문구를 복사했어요. 카톡 대화방에 붙여 넣어 주세요.'; }, function () { $('kmsg').textContent = '카톡 대화방에 “입력 완료”라고 보내 주세요.'; });
+  };
+  if (!K) bad('링크를 확인해 주세요', '주소가 올바르지 않아요. 담당 컨설턴트에게 링크를 다시 받아 주세요.');
+  else if (!window.crypto || !crypto.subtle) bad('다른 브라우저로 열어 주세요', '이 브라우저는 안전한 전송을 지원하지 않아요. 크롬이나 사파리로 열어 주세요.');
+  else api('diLink', [K]).then(function (r) { if (!r.ok) return bad('링크를 확인해 주세요', '주소가 올바르지 않아요. 담당 컨설턴트에게 링크를 다시 받아 주세요.'); INFO = r; $('fc').textContent = r.fcName; document.querySelectorAll('.days').forEach(function (d) { d.textContent = r.days; }); person(); view('form'); }).catch(function () { bad('연결하지 못했어요', '인터넷 연결을 확인하고 다시 열어 주세요.'); });
+})();
+</script>
+</body>
+</html>

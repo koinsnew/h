@@ -2166,6 +2166,8 @@ window.HERITAGE_API_URL = 'https://script.google.com/macros/s/AKfycbyMe3UYDXKK5g
                   <button type="button" onclick="icPrint()" class="sh-tool"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3"/><path d="M6 14h12v7H6z"/></svg><span>출력</span></button>
               </div>
           </div>
+              <button type="button" class="di-open" id="diOpen" onclick="diOpen()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg><span><b>설계정보 URL 발송</b><small>고객이 직접 가입설계 정보를 입력해요</small></span><em id="diBadge" hidden></em><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          <div id="diOut" hidden></div>
           <div id="icForm" class="ic-wrap">
               <section class="ts-card ds-card" aria-labelledby="icS1">
                   <h3 id="icS1"><span class="ic-no">1</span>어떤 보험을 비교할까요?</h3>
@@ -18053,7 +18055,7 @@ window.openMoreTools=function(){ toggleMoreTools(true); }; window.closeMoreTools
 </script>
 <script>
 // [새 버전 알림] 화면이 예전 버전으로 남아 있으면(브라우저·홈화면 앱 캐시) 새로고침을 안내한다
-var HP_BUILD = '202612241801';
+var HP_BUILD = '202612280945';
 (function () {
     var asked = false;
     function check() {
@@ -19936,6 +19938,17 @@ var HP_BUILD = '202612241801';
   }
   .ic-list li:first-child{padding-top:10px}
   @media (max-width:1023px){.ic-two{display:grid;gap:12px}}
+  /* ===== 설계정보 URL ===== */
+  .di-open{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;margin:0 0 12px;padding:12px 16px;border-radius:20px;background:#fff;color:#1E6EE8;text-align:left}
+  .di-open span{flex:1;min-width:0}.di-open b{display:block;font-size:17px;font-weight:700;color:#191F28}.di-open small{display:block;font-size:14px;color:#4E5968;word-break:keep-all}.di-open>svg:last-child{color:#8B95A1}
+  .di-open em,.di-new{font-style:normal;font-size:13px;font-weight:700;color:#fff;background:#D22030;border-radius:999px;padding:2px 9px}.di-open em[hidden],.di-open[hidden],#diOut[hidden]{display:none}
+  @media (min-width:1024px){.di-open{border:1px solid #E5E8EB}}
+  #diOut{display:grid;gap:12px;max-width:720px}
+  .di-url{margin:14px 0 0;padding:14px;border-radius:12px;background:#F2F4F6;font-size:15px;color:#191F28;word-break:break-all;user-select:all}
+  .di-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.di-b{min-height:50px;padding:0 12px;border-radius:14px;background:#F2F4F6;color:#333D4B;font-size:16px;font-weight:700}.di-b.p{background:#1E6EE8;color:#fff}.di-b.k{background:#FEE500;color:#191600}.di-b.r{color:#D22030}.di-b:disabled{opacity:.5}
+  .di-item{padding:0!important;overflow:hidden}.di-item>button{display:flex;align-items:center;gap:10px;width:100%;min-height:68px;padding:12px 20px;text-align:left}.di-item>button span{flex:1;min-width:0}.di-item>button b{display:block;font-size:16px;color:#191F28}.di-item>button small{font-size:14px;color:#4E5968}
+  .di-body{padding:0 20px 20px}.di-p{padding:14px 0;border-top:1px solid #E5E8EB}.di-p dl{margin:0}.di-p div{display:grid;grid-template-columns:80px 1fr;gap:8px;padding:5px 0;font-size:16px}.di-p dt{color:#4E5968}.di-p dd{margin:0;letter-spacing:-.02em;color:#191F28;font-weight:600;word-break:break-word}.di-p dd button{margin-left:4px;padding:4px 6px;color:#1B64DA;font-size:14px;font-weight:700}
+  .di-code{display:flex;gap:8px;margin-top:14px}.di-code input{flex:1;min-width:0;letter-spacing:.2em}.di-code button{flex:0 0 96px}
 </style>
 <script>
 /* ===== 보험비교 : 협회 상품비교공시(대면) + AI 추천 ===== */
@@ -20164,6 +20177,83 @@ var HP_BUILD = '202612241801';
   window.icPrint = function () {
     if (R) openTrendReportView((R.name ? R.name + '님 ' : '') + R.type + (R.md === '간편' ? ' 간편' : '') + ' 비교 제안', report());
   };
+})();
+</script>
+<script>
+/* ===== 설계정보 URL : 고객 입력은 암호문으로 받고, 본인 확인한 기기에서만 푼다 ===== */
+(function () {
+  var G = function (i) { return document.getElementById(i); }, D = null, OPEN = {}, busy = false;
+  var E = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var me = function () { return String((typeof loggedInUser !== 'undefined' && loggedInUser) || '').trim(); };
+  var LK = function () { return 'hpDesignTok_' + me(); };
+  var tok = function () { try { return localStorage.getItem(LK()) || ''; } catch (e) { return ''; } };
+  var setTok = function (v) { try { v ? localStorage.setItem(LK(), v) : localStorage.removeItem(LK()); } catch (e) { } TOK = v; }, TOK = '';
+  var T = function () { return tok() || TOK; };
+  var call = function (fn, args) { return new Promise(function (ok, no) { var r = google.script.run.withSuccessHandler(ok).withFailureHandler(no); r[fn].apply(r, args); }); };
+  var toast = function (m, k) { if (typeof shToast === 'function') shToast(m, k); };
+  var b64 = function (b) { var s = ''; new Uint8Array(b).forEach(function (x) { s += String.fromCharCode(x); }); return btoa(s); }, un = function (t) { return Uint8Array.from(atob(t), function (c) { return c.charCodeAt(0); }); };
+  var EC = { name: 'ECDH', namedCurve: 'P-256' };
+  async function openBox(x) {
+    var C = crypto.subtle, te = new TextEncoder(), priv = await C.importKey('pkcs8', un(D.key.priv), EC, false, ['deriveBits']), pub = await C.importKey('raw', un(x.epk), EC, false, []);
+    var hk = await C.importKey('raw', await C.deriveBits({ name: 'ECDH', public: pub }, priv, 256), 'HKDF', false, ['deriveKey']);
+    var key = await C.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: te.encode('heritage-design-1|' + D.k) }, hk, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    var a = un(x.ct); return JSON.parse(new TextDecoder().decode(await C.decrypt({ name: 'AES-GCM', iv: a.slice(0, 12) }, key, a.slice(12))));
+  }
+  function badge() { var n = D ? D.items.filter(function (x) { return x.st === '새 입력'; }).length : 0, b = G('diBadge'); if (b) { b.hidden = !n; b.textContent = '새 입력 ' + n; } }
+  async function load() {
+    var r = await call('diList', [me(), T()]);
+    if (!r.ok) { if (r.auth) { setTok(''); D = null; } throw new Error(r.auth ? 'AUTH' : r.error); }
+    if (!r.key) {
+      var kp = await crypto.subtle.generateKey(EC, true, ['deriveBits']);
+      var s = await call('diSetKey', [me(), T(), b64(await crypto.subtle.exportKey('raw', kp.publicKey)), b64(await crypto.subtle.exportKey('pkcs8', kp.privateKey))]);
+      if (!s.ok) throw new Error(s.error || '열쇠를 만들지 못했어요.');
+      r = await call('diList', [me(), T()]);
+    }
+    D = r; badge();
+  }
+  var show = function (h) { var o = G('diOut'); o.innerHTML = h; };
+  function authView(sent, msg) {
+    show('<section class="ts-card ds-card"><h3>본인 확인</h3><p class="ds-desc">고객 주민번호가 들어오는 곳이라 기기마다 한 번 확인해요. 확인하면 이 기기에서 30일 동안 바로 열려요.</p>'
+      + (sent ? '<p class="ds-desc"><b>' + E(sent.to) + '</b>으로 인증번호를 보냈어요.' + (sent.own ? '' : ' 등록된 메일이 없어 지사 관리자 메일로 보냈으니 번호를 받아 입력해 주세요.') + '</p><div class="di-code"><input id="diCode" class="ic-inp" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-label="인증번호 6자리" placeholder="6자리"><button type="button" class="di-b p" onclick="diCheck()">확인</button></div>' : '')
+      + '<p class="ic-err" id="diErr" role="alert">' + E(msg || '') + '</p><button type="button" class="' + (sent ? 'di-b' : 'ic-go') + '" style="margin-top:12px;width:100%" onclick="diCode()">' + (sent ? '인증번호 다시 받기' : '메일로 인증번호 받기') + '</button></section>');
+    if (sent) { SENT = sent; var i = G('diCode'); i.focus(); i.onkeydown = function (e) { if (e.key === 'Enter') diCheck(); }; }
+  }
+  var SENT = null;
+  window.diCode = async function () { if (busy) return; busy = true; var b = document.activeElement; if (b && b.tagName === 'BUTTON') b.disabled = true; try { var r = await call('diSendCode', [me()]); r.ok ? authView(r) : authView(SENT, r.error); } catch (e) { authView(SENT, '메일을 보내지 못했어요. 잠시 후 다시 해 주세요.'); } busy = false; };
+  window.diCheck = async function () {
+    if (busy) return; var c = G('diCode').value.replace(/\D/g, ''); if (c.length !== 6) { G('diErr').textContent = '인증번호 6자리를 입력해 주세요.'; return; }
+    busy = true; try { var r = await call('diVerify', [me(), c]); if (!r.ok) G('diErr').textContent = r.error; else { setTok(r.token); show('<p class="ds-desc" role="status">불러오는 중…</p>'); await load(); listView(); } } catch (e) { authView(SENT, '확인하지 못했어요. 다시 해 주세요.'); } busy = false;
+  };
+  var F = [['이름', 'name'], ['주민번호', 'rrn'], ['연락처', 'phone'], ['집주소', 'addr'], ['하시는일', 'job'], ['운전', 'drive'], ['키&몸무게', '']];
+  var val = function (p, f) { return f[1] ? p[f[1]] || '-' : p.h + 'cm / ' + p.w + 'kg'; };
+  function body(x) {
+    var o = OPEN[x.id]; if (!o) return ''; if (o.err) return '<div class="di-body"><p class="ic-err">내용을 열지 못했어요. 고객에게 다시 받아 주세요.</p></div>';
+    return '<div class="di-body">' + o.people.map(function (p, i) { return '<div class="di-p" style="display:block"><dl>' + F.map(function (f) { var v = val(p, f), r = f[1] === 'rrn'; return '<div><dt>' + E(f[0]) + '</dt><dd>' + (r && !p.show ? E(v.slice(0, 8)) + '●●●●●●' : E(v)) + (r ? '<button type="button" onclick="diRrn(\'' + x.id + '\',' + i + ')">' + (p.show ? '가리기' : '보기') + '</button>' : '') + '</dd></div>'; }).join('') + '</dl></div>'; }).join('')
+      + '<div class="di-2"><button type="button" class="di-b" onclick="diCopy(\'' + x.id + '\')">전체 복사</button><button type="button" class="di-b r" onclick="diFinish(\'' + x.id + '\')">설계 완료 · 삭제</button></div></div>';
+  }
+  function listView() {
+    show('<section class="ts-card ds-card"><h3>내 고객 입력 링크</h3><p class="ds-desc">' + E(me()) + '님 전용 링크예요. 여러 고객에게 같은 링크를 보내도 돼요.</p><p class="di-url">' + E(D.url) + '</p><div class="di-2"><button type="button" class="di-b" onclick="diLinkCopy()">링크 복사</button><button type="button" class="di-b k" onclick="diShare()">카톡으로 보내기</button></div></section>'
+      + '<section class="ts-card ds-card"><h3>고객이 입력한 정보 ' + (D.items.length ? D.items.length + '건' : '') + '</h3><p class="ds-desc">' + (D.items.length ? '설계를 마치면 설계 완료를 눌러 주세요. 누르지 않아도 14일 뒤 자동으로 삭제돼요.' : '아직 들어온 정보가 없어요. 링크를 고객에게 보내 보세요.') + '</p><button type="button" class="di-b" style="margin-top:12px;width:100%" onclick="diReload()">새로고침</button></section>'
+      + D.items.map(function (x) { var o = OPEN[x.id], left = Math.max(0, Math.ceil((x.until - Date.now()) / 864e5)); return '<section class="ts-card di-item"><button type="button" aria-expanded="' + !!o + '" onclick="diToggle(\'' + x.id + '\')"><span><b>' + (o && !o.err ? E(o.people[0].name) + '님' + (x.n > 1 ? ' 외 ' + (x.n - 1) + '명' : '') : '고객 ' + x.n + '명') + '</b><small>' + E(x.at) + ' 접수 · ' + left + '일 뒤 삭제</small></span>' + (x.st === '새 입력' ? '<em class="di-new">새 입력</em>' : '') + '<small>' + (o ? '접기' : '열기') + '</small></button>' + body(x) + '</section>'; }).join(''));
+  }
+  var find = function (id) { return D.items.find(function (x) { return x.id === id; }); };
+  window.diToggle = async function (id) { var x = find(id); if (OPEN[id]) { delete OPEN[id]; return listView(); } try { OPEN[id] = await openBox(x); if (x.st === '새 입력') { x.st = '확인'; badge(); call('diSeen', [me(), T(), id]).catch(function () { }); } } catch (e) { OPEN[id] = { err: 1 }; } listView(); };
+  window.diRrn = function (id, i) { var p = OPEN[id].people[i]; p.show = !p.show; listView(); };
+  function copy(t, m) { var ok = function () { toast(m); }, alt = function () { var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); var d = false; try { d = document.execCommand('copy'); } catch (e) { } a.remove(); d ? ok() : toast('복사하지 못했어요. 길게 눌러 복사해 주세요.', 'error'); }; navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t).then(ok, alt) : alt(); }
+  window.diCopy = function (id) { copy(OPEN[id].people.map(function (p) { return F.map(function (f) { return f[0] + ' : ' + val(p, f); }).join('\n'); }).join('\n\n'), '설계정보를 복사했어요'); };
+  window.diLinkCopy = function () { copy(D.url, '링크를 복사했어요'); };
+  window.diShare = function () { var t = '안녕하세요, ' + me() + '입니다. 보험 설계를 위해 아래 링크에서 정보를 입력해 주세요. 가족도 함께 입력할 수 있어요. 입력하신 내용은 설계에만 사용하고, 설계 후 자동으로 삭제됩니다.'; if (navigator.share) navigator.share({ title: '보험 설계정보 입력', text: t, url: D.url }).catch(function () { }); else copy(t + '\n' + D.url, '안내 문구와 링크를 복사했어요. 카톡에 붙여 넣어 주세요.'); };
+  window.diFinish = async function (id) {
+    var c = await Swal.fire({ title: '설계를 마치셨나요?', text: '이 고객이 입력한 개인정보를 바로 삭제해요. 되돌릴 수 없어요.', showCancelButton: true, confirmButtonText: '삭제하기', cancelButtonText: '취소', confirmButtonColor: '#D22030' }); if (!c.isConfirmed) return;
+    try { var r = await call('diDone', [me(), T(), id]); if (!r.ok) throw new Error(r.error || 'AUTH'); delete OPEN[id]; D.items = D.items.filter(function (x) { return x.id !== id; }); badge(); listView(); toast('개인정보를 삭제했어요'); } catch (e) { toast('삭제하지 못했어요. 새로고침 후 다시 해 주세요.', 'error'); }
+  };
+  window.diReload = async function () { show('<p class="ds-desc" role="status">불러오는 중…</p>'); try { await load(); listView(); } catch (e) { e.message === 'AUTH' ? authView(null) : show('<section class="ts-card ds-card"><p class="ds-desc">불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p><button type="button" class="ic-go" onclick="diReload()">다시 시도</button></section>'); } };
+  window.diOpen = function () { if (!me()) return; G('diOpen').hidden = true; G('icForm').hidden = true; G('icOut').hidden = true; G('diOut').hidden = false; window.scrollTo(0, 0); T() ? (D ? listView() : 0, diReload()) : authView(null); };
+  function close() { OPEN = {}; G('diOut').innerHTML = ''; G('diOut').hidden = true; G('diOpen').hidden = false; G('icForm').hidden = false; }
+  var back = window.icBack; window.icBack = function () { if (!G('diOut').hidden) return close(); back(); };
+  var run = window.icRun, reset = window.icReset; window.icReset = function () { reset.apply(this, arguments); G('diOpen').hidden = false; };
+  new MutationObserver(function () { if (!G('icOut').hidden) G('diOpen').hidden = true; }).observe(G('icOut'), { attributes: true, attributeFilter: ['hidden'] });
+  var ren = window.renderInsCompare; window.renderInsCompare = function () { if (!G('diOut').hidden) close(); if (typeof ren === 'function') ren.apply(this, arguments); if (T() && !busy) load().catch(function () { }); };
 })();
 </script>
 <style>

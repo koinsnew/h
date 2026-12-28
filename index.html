@@ -2202,6 +2202,7 @@ window.HERITAGE_API_URL = 'https://script.google.com/macros/s/AKfycbyMe3UYDXKK5g
                       <label class="ic-lab" for="icName">고객 이름 (출력물에만 표시)</label>
                       <input id="icName" class="ic-inp" type="text" maxlength="20" autocomplete="off" placeholder="선택 입력">
                   </div>
+                  <div id="icPicked" hidden></div>
                   <p id="icErr" class="ic-err" role="alert"></p>
                   <button type="button" id="icGo" class="ic-go" onclick="icRun()">비교하기</button>
               </section>
@@ -18055,7 +18056,7 @@ window.openMoreTools=function(){ toggleMoreTools(true); }; window.closeMoreTools
 </script>
 <script>
 // [새 버전 알림] 화면이 예전 버전으로 남아 있으면(브라우저·홈화면 앱 캐시) 새로고침을 안내한다
-var HP_BUILD = '202612281000';
+var HP_BUILD = '202612281130';
 (function () {
     var asked = false;
     function check() {
@@ -19974,6 +19975,14 @@ var HP_BUILD = '202612281000';
   @keyframes diSpark{0%,58%{transform:scale(0);opacity:0}72%{transform:scale(1);opacity:1}100%{transform:scale(.4) translateY(-16px);opacity:0}}
   @keyframes diDot{0%,60%,100%{transform:translateY(0);opacity:.35}30%{transform:translateY(-6px);opacity:1}}
   @media (prefers-reduced-motion:reduce){.di-ld,.di-ld *{animation:none!important}.di-art .s1 b,.di-art u{display:none}}
+  /* 여러 항목 선택·탭 */
+  .ic-cats button{position:relative}.ic-cats em{position:absolute;right:8px;top:8px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#1E6EE8;color:#fff;font-size:13px;font-weight:700;font-style:normal;line-height:22px}
+  .ic-jo{border-radius:14px}.ic-jo.is-open{background:#F9FAFB}.ic-jo>button{display:flex;justify-content:space-between;align-items:center;width:100%}.ic-jo>button svg{color:#8B95A1}.ic-jo.is-open>button svg{transform:rotate(180deg)}.ic-types .ic-jo>button.has{color:#1B64DA}
+  .ic-jos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 10px 10px}.ic-types .ic-jos button{padding:6px 4px;background:#fff;text-align:center;font-size:15px;word-break:keep-all}.ic-types .ic-jos button[aria-pressed=true]{background:#E8F3FF}
+  #icPicked{margin-top:20px}#icPicked[hidden]{display:none}#icPicked>div{display:flex;flex-wrap:wrap;gap:6px}#icPicked button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:20px;background:#E8F3FF;color:#1B64DA;font-size:14px;font-weight:600}
+  .ic-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px;margin:-2px;scrollbar-width:none}.ic-tabs::-webkit-scrollbar{display:none}.ic-tabs button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;background:#fff;color:#4E5968;font-size:15px;font-weight:600;white-space:nowrap}.ic-tabs button[aria-selected=true]{background:#191F28;color:#fff}
+  .ic-more{grid-column:1/-1;min-width:0}.ic-more summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-size:14px;font-weight:600;color:#4E5968;cursor:pointer;list-style:none}.ic-more summary::-webkit-details-marker{display:none}
+  .ic-more summary:after{content:"";width:8px;height:8px;margin-right:4px;border:solid #8B95A1;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}.ic-more[open] summary:after{transform:rotate(225deg)}.ic-more[open]{padding-bottom:6px}
 </style>
 <script>
 /* ===== 보험비교 : 협회 상품비교공시(대면) + AI 추천 ===== */
@@ -19982,7 +19991,7 @@ var HP_BUILD = '202612281000';
   var CATS = [
     ['암', ['암진단비', '급여 주요치료비', '비급여 주요치료비'], '<path d="M8.5 21 14.6 9.2C15.9 6.6 14.4 3 12 3S8.100 6.600 9.400 9.200L15.500 21"/>'],
     ['뇌/심', ['뇌혈관질환 진단비', '허혈성심장질환 진단비', '뇌·심 주요치료비', '순환계 주요치료비'], '<path d="M20 8.800c0 5.200-8 10.200-8 10.200S4 14 4 8.800A4.300 4.300 0 0 1 12 6.700a4.300 4.300 0 0 1 8 2.100z"/><path d="M4.500 11.500H9l1.500-2.500 2.500 4.500 1.300-2h5.200"/>'],
-    ['수술/입원비', ['1~5종 수술비', 'N대 수술비', '질병수술비', '상해수술비'], '<path d="M3 19v-9M3 16h18v3M21 16v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="12.500" r="1.800"/><path d="M16 4v4M14 6h4"/>'],
+    ['수술', ['1~5종 수술비', '1~7종 수술비', '1~8종 수술비', 'N대 수술비', '질병수술비', '상해수술비'], '<path d="M3 19v-9M3 16h18v3M21 16v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="12.500" r="1.800"/><path d="M16 4v4M14 6h4"/>'],
     ['간병인사용', ['간병인사용일당 15만원 이상'], '<circle cx="9" cy="7" r="3"/><path d="M3 20c0-3.900 2.500-6.500 6-6.500 1.400 0 2.600.4 3.600 1.100"/><path d="M17 13v7M13.500 16.500h7"/>'],
     ['종신', ['종신보험'], '<path d="M12 3 5 6v5c0 4.500 2.900 8 7 10 4.100-2 7-5.500 7-10V6z"/><path d="m9 11.500 2.200 2.200 4-4.200"/>'],
     ['정기', ['정기보험'], '<path d="M5 5h14v15H5zM5 9.500h14M9 3v4M15 3v4"/><path d="m9.500 14.500 1.800 1.800 3.400-3.600"/>'],
@@ -19995,7 +20004,7 @@ var HP_BUILD = '202612281000';
   ];
   var LB = function (t) { return String(t).replace('신생아(태아)', '태아').replace(/^신생아$/, '태아'); };   // 화면 이름만 태아로 (서버 구분값은 그대로)
   var G = function (id) { return document.getElementById(id); }, E = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var S = { cat: '', type: '', sex: '남', focus: '균형', mode: '일반' }, R = null, MY = {}, FC = null, busy = false, ready = false, seq = 0;
+  var S = { cat: '', sel: [], sex: '남', focus: '균형', mode: '일반' }, MAX = 6, JO = /^1~[578]종 수술비$/, jo = false, SET = [], cur = 0, R = null, MY = {}, FC = null, busy = false, ready = false, seq = 0;
   // 보험나이: 생일에서 6개월이 지나면 한 살 많게 본다
   function ageOf(v) {
     var d = String(v || '').replace(/\D/g, ''); if (!d) return null;
@@ -20011,26 +20020,45 @@ var HP_BUILD = '202612281000';
   function press(box, v) { box.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === v)); }); }
   // 심사가 정해진 타입: 실손은 버튼이 타입을 바꾸고, 간편 상품이 공시에 없는 종류는 일반만
   var FIX = { '성인 의료실비보험': '일반', '유병력자·부모님 의료실비보험': '간편', '자가용 운전자보험': '일반', '어린이 건강종합보험': '일반', '신생아(태아) 건강종합보험': '일반' };
+  var has = function (c, t) { return S.sel.some(function (x) { return x.c === c && (!t || x.t === t); }); };
+  var md = function (x) { return FIX[x.t] || S.mode; };   // 항목마다 심사 구분 (정해진 종류는 그대로)
   function modes() {
-    var f = FIX[S.type], real = S.cat === '의료실비'; G('icModeBox').hidden = !S.type; if (f) S.mode = f; press(G('icMode'), S.mode);
-    G('icMode').querySelectorAll('button').forEach(function (b) { b.disabled = !!f && !real && b.dataset.v !== f; });
-    G('icModeT').textContent = f && !real ? '협회 공시에 간편심사 상품이 없는 종류예요.' : S.mode === '간편' ? '고지 항목이 적은 대신 보험료가 더 비싼 편이에요.' : '고지 항목이 많은 대신 보험료가 더 저렴한 편이에요.';
+    var free = S.sel.filter(function (x) { return !FIX[x.t]; }), only = S.sel.length && !free.length, real = S.sel.length && S.sel.every(function (x) { return x.c === '의료실비'; });
+    G('icModeBox').hidden = !S.sel.length || real; if (only && !real) S.mode = '일반'; press(G('icMode'), S.mode);
+    G('icMode').querySelectorAll('button').forEach(function (b) { b.disabled = only && b.dataset.v !== S.mode; });
+    G('icModeT').textContent = only ? '협회 공시에 간편심사 상품이 없는 종류예요.' : S.mode === '간편' ? '고지 항목이 적은 대신 보험료가 더 비싼 편이에요.' + (free.length < S.sel.length ? ' 간편심사가 없는 항목은 일반으로 비교해요.' : '') : '고지 항목이 많은 대신 보험료가 더 저렴한 편이에요.';
+  }
+  function toggle(c, t) {
+    if (has(c, t)) S.sel = S.sel.filter(function (x) { return !(x.c === c && x.t === t); });
+    else if (S.sel.length >= MAX) { G('icErr').textContent = '한 번에 ' + MAX + '개까지 비교할 수 있어요.'; if (typeof shToast === 'function') shToast('한 번에 ' + MAX + '개까지 고를 수 있어요', 'error'); return; }
+    else S.sel.push({ c: c, t: t });
+    G('icErr').textContent = '';
   }
   function types() {
-    var c = CATS.filter(function (x) { return x[0] === S.cat; })[0];
-    G('icTypes').innerHTML = c ? c[1].map(function (t) { return '<button type="button" data-v="' + E(t) + '">' + E(LB(t)) + '</button>'; }).join('') : '<p class="ds-desc" style="margin:0">보험 종류를 먼저 골라 주세요.</p>';
-    press(G('icTypes'), S.type); modes();
+    var c = CATS.filter(function (x) { return x[0] === S.cat; })[0], btn = function (t, l) { return '<button type="button" data-v="' + E(t) + '" aria-pressed="' + has(S.cat, t) + '">' + E(l || LB(t)) + '</button>'; }, h = '';
+    if (!c) h = '<p class="ds-desc" style="margin:0">보험 종류를 먼저 골라 주세요.</p>';
+    else {
+      var J = c[1].filter(function (t) { return JO.test(t); }), any = J.some(function (t) { return has(S.cat, t); }), op = jo || any;
+      if (c[1].length > 1) h += '<p class="ic-hint2" style="margin-top:0">여러 개를 함께 고를 수 있어요. 다른 보험 종류도 이어서 고르면 같이 비교해요.</p>';
+      if (J.length) h += '<div class="ic-jo' + (op ? ' is-open' : '') + '"><button type="button" data-jo="1" aria-expanded="' + op + '" class="' + (any ? 'has' : '') + '">종 수술비<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>' + (op ? '<div class="ic-jos">' + J.map(function (t) { return btn(t); }).join('') + '</div>' : '') + '</div>';
+      h += c[1].filter(function (t) { return !JO.test(t); }).map(function (t) { return btn(t); }).join('');
+    }
+    G('icTypes').innerHTML = h;
+    G('icCats').querySelectorAll('button').forEach(function (b) { var n = S.sel.filter(function (x) { return x.c === b.dataset.v; }).length, m = b.querySelector('em'); b.classList.toggle('has', !!n); if (n && !m) { m = document.createElement('em'); b.appendChild(m); } if (m) { if (n) m.textContent = n; else m.remove(); } if (n) b.setAttribute('aria-label', LB(b.dataset.v) + ', ' + n + '개 선택함'); else b.removeAttribute('aria-label'); });
+    G('icPicked').hidden = !S.sel.length; G('icPicked').innerHTML = '<span class="ic-lab">고른 항목 ' + S.sel.length + '개</span><div>' + S.sel.map(function (x, i) { return '<button type="button" data-i="' + i + '" aria-label="' + E(LB(x.t)) + ' 빼기">' + E(LB(x.t)) + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>'; }).join('') + '</div>';
+    G('icGo').textContent = S.sel.length > 1 ? S.sel.length + '개 항목 비교하기' : '비교하기'; modes();
   }
   function init() {
     if (ready) return; ready = true;
     G('icCats').innerHTML = CATS.map(function (c) { return '<button type="button" data-v="' + E(c[0]) + '">' + I(c[2]) + '<span>' + E(LB(c[0])) + '</span></button>'; }).join('');
     G('icCats').addEventListener('click', function (e) {
-      var b = e.target.closest('button'); if (!b) return; S.cat = b.dataset.v; var c = CATS.filter(function (x) { return x[0] === S.cat; })[0]; S.type = c[1][0]; S.mode = '일반'; press(this, S.cat); types(); G('icErr').textContent = '';
+      var b = e.target.closest('button'); if (!b) return; var same = S.cat === b.dataset.v; S.cat = b.dataset.v; jo = false; G('icErr').textContent = ''; var c = CATS.filter(function (x) { return x[0] === S.cat; })[0]; if (c[1].length === 1 && (same || !has(S.cat))) toggle(S.cat, c[1][0]); press(this, S.cat); types();
       if (S.cat === '신생아' && !G('icBirth').value) { G('icBirth').value = '0'; showAge(); }
       if (window.innerWidth < 1024) G('icTypeCard').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' });
     });
-    G('icTypes').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { S.type = b.dataset.v; press(this, S.type); modes(); } });
-    G('icMode').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b || b.disabled) return; S.mode = b.dataset.v; if (S.cat === '의료실비') { S.type = S.mode === '간편' ? '유병력자·부모님 의료실비보험' : '성인 의료실비보험'; press(G('icTypes'), S.type); } modes(); G('icErr').textContent = ''; });
+    G('icTypes').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; var q; if (b.dataset.jo) { var on = b.getAttribute('aria-expanded') === 'true'; jo = !on; if (on) S.sel = S.sel.filter(function (x) { return !(x.c === S.cat && JO.test(x.t)); }); q = '[data-jo]'; } else { toggle(S.cat, b.dataset.v); jo = jo || JO.test(b.dataset.v); q = '[data-v="' + b.dataset.v + '"]'; } types(); var f = this.querySelector(q); if (f) f.focus(); });
+    G('icPicked').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { S.sel.splice(Number(b.dataset.i), 1); types(); } });
+    G('icMode').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b || b.disabled) return; S.mode = b.dataset.v; modes(); G('icErr').textContent = ''; });
     G('icSex').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { S.sex = b.dataset.v; press(this, S.sex); } });
     G('icFocus').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { S.focus = b.dataset.v; press(this, S.focus); } });
     G('icBirth').addEventListener('input', showAge);
@@ -20040,7 +20068,7 @@ var HP_BUILD = '202612281000';
   function showAge() { var a = ageOf(G('icBirth').value), d = G('icBirth').value.replace(/\D/g, ''); G('icAge').textContent = a && d.length > 2 ? a.t : (d.length === 8 || d.length === 6) && !a ? '날짜를 다시 확인해 주세요' : S.cat === '신생아' && a && a.age === 0 ? '태아·0세' : ''; G('icErr').textContent = ''; }
   window.renderInsCompare = function () { init(); };
   window.icBack = function () { if (R) icReset(); else navigateTo('home'); };
-  window.icReset = function () { R = null; MY = {}; FC = null; G('icOut').hidden = true; G('icTools').hidden = true; G('icForm').hidden = false; window.scrollTo(0, 0); var m = document.getElementById('mainContent'); if (m) m.scrollTop = 0; };
+  window.icReset = function () { R = null; MY = {}; FC = null; SET = []; cur = 0; G('icOut').hidden = true; G('icTools').hidden = true; G('icForm').hidden = false; window.scrollTo(0, 0); var m = document.getElementById('mainContent'); if (m) m.scrollTop = 0; };
 
   var won = function (n) { return Number(n || 0).toLocaleString('ko-KR'); };
   var money = function (p) { return !p.prem ? '미확인' : p.cur === '$' ? won(p.prem) + '달러' : won(p.prem) + '원'; };
@@ -20094,31 +20122,51 @@ var HP_BUILD = '202612281000';
   var cond = function () { return [R.type, R.md + '심사', R.sex + '자', R.who, R.focus === '균형' ? '보장·보험료 균형' : R.focus === '보장' ? '보장 범위 우선' : '보험료 우선'].join(' · '); };
   var info = function (p) { return p.info ? '부지급률 ' + p.info[0].toFixed(2) + '% · 지급여력비율 ' + p.info[1] + '%' : '부지급률·지급여력비율 미확인'; };
 
-  function load(on) {
+  function load(on, L0) {
     var o = document.getElementById('icLoad'); if (o) o.remove(); if (!on) return;
     o = document.createElement('div'); o.id = 'icLoad'; o.className = 'ds-load ic-load'; o.setAttribute('role', 'status');
-    o.innerHTML = '<div class="ds-load-box"><div class="ic-scan" aria-hidden="true"><i></i><i></i><i></i></div><p class="ds-load-t">상품을 비교하고 있어요</p><ul><li><i></i><span>협회 공시 상품 추리기</span></li><li><i></i><span>보장과 보험료 비교</span></li><li><i></i><span>통계·제도 확인하고 추천 정리</span></li></ul></div>';
+    o.innerHTML = '<div class="ds-load-box"><div class="ic-scan" aria-hidden="true"><i></i><i></i><i></i></div><p class="ds-load-t">상품을 비교하고 있어요</p><ul>' + (L0 ? L0.map(function (t) { return '<li><i></i><span>' + E(t) + '</span></li>'; }).join('') : '<li><i></i><span>협회 공시 상품 추리기</span></li><li><i></i><span>보장과 보험료 비교</span></li><li><i></i><span>통계·제도 확인하고 추천 정리</span></li>') + '</ul></div>';
     document.body.appendChild(o); var L = o.querySelectorAll('li');
-    [4000, 12000].forEach(function (t, i) { setTimeout(function () { if (o.isConnected) L[i].className = 'is-ok'; }, t); });
+    if (!L0) [4000, 12000].forEach(function (t, i) { setTimeout(function () { if (o.isConnected) L[i].className = 'is-ok'; }, t); });
   }
   window.icRun = function () {
-    if (busy) return; var a = ageOf(G('icBirth').value), er = !S.cat ? '비교할 보험을 골라 주세요.' : !a ? '생년월일 8자리나 나이를 입력해 주세요.' : ''; G('icErr').textContent = er; if (er) return;
-    busy = true; G('icGo').disabled = true; load(true); var my = ++seq;
-    var end = function () { busy = false; G('icGo').disabled = false; load(false); };
-    var fail = function (m) { if (my !== seq) return; end(); G('icErr').textContent = m || '비교 결과를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.'; };
-    var who = S.cat === '신생아' && a.age === 0 ? '태아·0세' : a.age + '세';
-    google.script.run.withSuccessHandler(function (r) { if (my !== seq) return; if (!r || !r.ok) return fail(r && r.msg); end(); R = r; R.type = LB(R.type); R.picks.forEach(function (p) { var m = String(p.tag).match(/(?:비갱신 |갱신형 )?(?:가격지수|가격|균형|보장) ?\d순위/); if (m) p.tag = m[0]; }); R.who = who; R.md = S.mode; R.name = G('icName').value.trim(); MY = {}; FC = null; draw(); }).withFailureHandler(function () { fail(); }).insCompare(S.cat, S.type, S.sex, a.age, S.focus, S.cat === '의료실비' ? '' : S.mode);
+    if (busy) return; var a = ageOf(G('icBirth').value), er = !S.cat ? '비교할 보험을 골라 주세요.' : !S.sel.length ? (jo ? '종 수술비 종류를 골라 주세요.' : '보험 타입을 골라 주세요.') : !a ? '생년월일 8자리나 나이를 입력해 주세요.' : ''; G('icErr').textContent = er; if (er) return;
+    var Q = S.sel.slice(), many = Q.length > 1, left = Q.length, out = [], name = G('icName').value.trim(), my = ++seq;
+    busy = true; G('icGo').disabled = true; load(true, many ? Q.map(function (x) { return LB(x.t); }) : null);
+    var done = function (i, r, m) {
+      if (my !== seq) return; var x = Q[i], o = { t: LB(x.t), msg: '' };
+      if (r && r.ok) { r.type = LB(r.type); r.picks.forEach(function (p) { var k = String(p.tag).match(/(?:비갱신 |갱신형 )?(?:가격지수|가격|균형|보장) ?\d순위/); if (k) p.tag = k[0]; }); if (r.table.length < 2) r.picks.forEach(function (p) { p.tag = '확인된 상품'; }); r.who = x.c === '신생아' && a.age === 0 ? '태아·0세' : a.age + '세'; r.md = md(x); r.name = name; o.R = r; o.MY = {}; o.FC = null; }
+      else o.msg = m || (r && r.msg) || '비교 결과를 불러오지 못했어요. 잠시 뒤 다시 비교해 주세요.';
+      out[i] = o; var L = document.querySelectorAll('#icLoad li'); if (many && L[i]) L[i].className = 'is-ok'; if (--left) return;
+      busy = false; G('icGo').disabled = false; load(false);
+      var ok = out.filter(function (z) { return z.R; }); if (!ok.length) { G('icErr').textContent = out[0].msg; return; }
+      SET = out; go(out.indexOf(ok[0]));
+    };
+    Q.forEach(function (x, i) { google.script.run.withSuccessHandler(function (r) { done(i, r); }).withFailureHandler(function () { done(i, null); }).insCompare(x.c, x.t, S.sex, a.age, S.focus, x.c === '의료실비' ? '' : md(x)); });
   };
+  function keepSet() { if (SET[cur] && SET[cur].R) { SET[cur].MY = MY; SET[cur].FC = FC; } }
+  function go(i, foc) { keepSet(); cur = i; var o = SET[i]; if (o.R) { R = o.R; MY = o.MY; FC = o.FC; } draw(); if (foc) { var t = G('icOut').querySelector('.ic-tabs [aria-selected=true]'); if (t) { t.focus({ preventScroll: true }); t.scrollIntoView({ block: 'nearest', inline: 'center' }); } } }
+  function tabs() { return SET.length < 2 ? '' : '<div class="ic-tabs" role="tablist" aria-label="비교한 항목">' + SET.map(function (o, i) { return '<button type="button" role="tab" data-i="' + i + '" tabindex="' + (i === cur ? 0 : -1) + '" aria-selected="' + (i === cur) + '">' + E(o.t) + '</button>'; }).join('') + '</div>'; }
+  // 상품과 회사 정보 (추천 카드와 아래 목록이 같은 내용을 쓴다)
+  function det(p, inList) {
+    var c = p.cv || [];
+    return '<details' + (inList ? ' class="ic-more"' : '') + '><summary>' + (p.rd === 3 ? '회사 정보' : !inList && p.rd !== 1 ? '공시된 담보와 회사 정보' : '상품과 회사 정보') + '</summary>' + (p.rd && p.n ? '<p class="ic-bs" style="margin-top:0">상품: ' + E(nm(p.n)) + '</p>' : '') + (inList && p.pay ? '<p class="ic-bs" style="margin-top:0">지급: ' + E(p.pay) + '</p>' : '')
+      + (c.length ? '<dl class="ic-cv">' + c.map(function (c) { return '<div><dt>' + E(c[0]) + '</dt><dd>' + E(c[1]) + '</dd></div>'; }).join('') + '</dl>' : '') + '<p class="ic-bs">' + E([rn(p), p.t].filter(Boolean).join(' · ')) + (rn(p) || p.t ? '<br>' : '') + E(info(p)) + (p.bs ? '<br>기준: ' + E(p.bs) : '') + '</p></details>';
+  }
+  function bindTabs() {
+    var T = [].slice.call(G('icOut').querySelectorAll('.ic-tabs button')); T.forEach(function (b, i) { b.addEventListener('click', function () { if (i !== cur) go(i, 1); }); b.addEventListener('keydown', function (e) { var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { e.preventDefault(); go((i + d + T.length) % T.length, 1); } }); });
+  }
   function draw(keep) {
+    if (SET[cur] && !SET[cur].R) { G('icOut').innerHTML = tabs() + '<section class="ts-card ds-card"><h3>' + E(SET[cur].t) + '</h3><p class="ds-desc">' + E(SET[cur].msg) + '</p></section>'; bindTabs(); return; }
     var P = PK();
-    var h = '<section class="ts-card ds-card ic-head"><span class="ic-cond">' + E(cond()) + '</span><h3>' + E(R.headline || '조건에 맞는 상품을 정리했어요') + '</h3>' + (R.summary ? '<p class="ic-sum">' + E(R.summary) + '</p>' : '') + '</section>';
+    var h = tabs() + '<section class="ts-card ds-card ic-head"><span class="ic-cond">' + E(cond()) + '</span><h3>' + E(R.headline || '조건에 맞는 상품을 정리했어요') + '</h3>' + (R.summary ? '<p class="ic-sum">' + E(R.summary) + '</p>' : '') + '</section>';
     h += '<div class="ic-picks n' + P.length + '">' + P.map(function (p, i) {
       var a = bigP(p), x = twoP(p);
       return '<article class="ts-card ic-pick' + (i === 0 ? ' is-1' : '') + '"><span class="ic-tag">' + E(p.tag) + '</span><h4>' + E(p.co) + '</h4><p class="ic-pn">' + E(ttl(p)) + '</p>'
         + '<div class="ic-nums"><div><span>' + a[0] + '</span><b>' + a[1] + '</b><small>' + a[2] + '</small></div><div><span>' + x[0] + '</span><b>' + E(x[1]) + '</b><small class="' + x[3] + '">' + E(x[2]) + '</small></div></div>'
         + (p.pay ? '<p class="ic-pay">' + E(p.pay) + '</p>' : '')
         + (p.fc ? '<label class="ic-fcl" for="icFcWhy">추천 이유 직접 쓰기</label><textarea id="icFcWhy" rows="4" maxlength="300" placeholder="한 줄에 하나씩 써 주세요. 출력물의 추천 이유에 그대로 들어가요.">' + E(FC.why) + '</textarea><button type="button" class="ic-sel" data-fc="' + p.id + '" aria-pressed="true">FC추천 취소</button>' : '<ul class="ic-why">' + p.why.map(function (w) { return '<li>' + E(w) + '</li>'; }).join('') + '</ul>') + (p.caution ? '<p class="ic-cau">' + E(p.caution) + '</p>' : '')
-        + '<details><summary>' + (p.rd === 3 ? '회사 정보' : p.rd === 1 ? '상품과 회사 정보' : '공시된 담보와 회사 정보') + '</summary>' + (p.rd && p.n ? '<p class="ic-bs" style="margin-top:0">상품: ' + E(nm(p.n)) + '</p>' : '') + '<dl class="ic-cv">' + (p.cv || []).map(function (c) { return '<div><dt>' + E(c[0]) + '</dt><dd>' + E(c[1]) + '</dd></div>'; }).join('') + '</dl><p class="ic-bs">' + E([rn(p), p.t].filter(Boolean).join(' · ')) + (rn(p) || p.t ? '<br>' : '') + E(info(p)) + (p.bs ? '<br>기준: ' + E(p.bs) : '') + '</p></details>'
+        + det(p)
         + '<div class="ic-my"><label for="icMy' + i + '">실제 설계 보험료</label><span class="ds-num"><input id="icMy' + i + '" data-id="' + p.id + '" type="text" inputmode="numeric" maxlength="11" placeholder="입력" value="' + (MY[p.id] ? won(MY[p.id]) : '') + '"><i>원</i></span></div></article>';
     }).join('') + '</div>';
     h += '<div class="ic-two">' + (R.points && R.points.length ? '<section class="ts-card ds-card"><h3>고를 때 핵심 기준</h3><ul class="ic-pts">' + R.points.map(function (q) { return '<li><b>' + E(q.title) + '</b><p>' + E(q.text) + '</p>' + (q.url ? '<a href="' + E(q.url) + '" target="_blank" rel="noopener">' + E(host(q.url)) + ' 보기</a>' : '') + '</li>'; }).join('') + '</ul></section>' : '')
@@ -20127,15 +20175,15 @@ var HP_BUILD = '202612281000';
     var em = function (p) { return ids.indexOf(p.id) >= 0 ? FC && FC.id === p.id ? '<em>FC추천</em>' : '<em>추천</em>' : ''; };
     if (R.rd) {
       var A = RID(), B = SON();
-      if (R.care) h += '<section class="ts-card ds-card"><h3>하루 15만원 이상 가입할 수 있는 회사</h3><p class="ds-desc">요양병원 제외 간병인사용일당 가입한도예요. 회사가 자주 바꾸니 청약 전에 다시 확인해 주세요.</p><ul class="ic-list ic-lim">' + R.care.map(function (c) { return '<li><b>' + E(c.co) + '</b><span class="r">' + c.lim + '만원</span><span class="n">' + E(c.when) + ' 확인' + (c.note ? ' · ' + E(c.note) : '') + '</span><span class="x"><a href="' + E(c.url) + '" target="_blank" rel="noopener">근거</a></span>' + R.table.filter(function (p) { return p.rd === 3 && p.co === c.co; }).map(sel).join('') + '</li>'; }).join('') + '</ul></section>';
-      if (A.length) h += '<section class="ts-card ds-card"><h3>생보사 특약 보험료</h3><p class="ds-desc">' + E(dot(R.asOf)) + ' 생명보험협회 공시, 40세 ' + E(R.sex) + '자 기준' + (R.lab ? ' · ' + E(R.lab) + '으로 맞춰 갱신형과 비갱신형을 따로 순위 매겨요' : ' · 특약마다 보장이 달라 순위는 매기지 않아요') + '</p><ul class="ic-list">' + A.map(function (p) { return '<li><b>' + E(p.co) + em(p) + '</b><span class="r">' + won(p.u || p.prem) + '원</span><span class="n">' + E(nm(p.r)) + '<br>' + E([p.bs, p.u ? '' : p.at, p.pay].filter(Boolean).join(' · ')) + '</span><span class="x ' + (p.no === 1 ? 'lo' : '') + '">' + (rank(p) || (R.lab ? '조건 다름' : rn(p))) + '</span>' + sel(p) + '</li>'; }).join('') + '</ul></section>';
+      if (R.care) h += '<section class="ts-card ds-card"><h3>하루 15만원 이상 가입할 수 있는 회사</h3><p class="ds-desc">요양병원 제외 간병인사용일당 가입한도예요. 회사가 자주 바꾸니 청약 전에 다시 확인해 주세요.</p><ul class="ic-list ic-lim">' + R.care.map(function (c) { return '<li><b>' + E(c.co) + '</b><span class="r">' + c.lim + '만원</span><span class="n">' + E(c.when) + ' 확인' + (c.note ? ' · ' + E(c.note) : '') + '</span><span class="x"><a href="' + E(c.url) + '" target="_blank" rel="noopener">근거</a></span>' + R.table.filter(function (p) { return p.rd === 3 && p.co === c.co; }).map(function (p) { return sel(p) + det(p, 1); }).join('') + '</li>'; }).join('') + '</ul></section>';
+      if (A.length) h += '<section class="ts-card ds-card"><h3>생보사 특약 보험료</h3><p class="ds-desc">' + E(dot(R.asOf)) + ' 생명보험협회 공시, 40세 ' + E(R.sex) + '자 기준' + (R.lab ? ' · ' + E(R.lab) + '으로 맞춰 갱신형과 비갱신형을 따로 순위 매겨요' : ' · 특약마다 보장이 달라 순위는 매기지 않아요') + '</p><ul class="ic-list">' + A.map(function (p) { return '<li><b>' + E(p.co) + em(p) + '</b><span class="r">' + won(p.u || p.prem) + '원</span><span class="n">' + E(nm(p.r)) + '<br>' + E([p.bs, p.u ? '' : p.at, p.pay].filter(Boolean).join(' · ')) + '</span><span class="x ' + (p.no === 1 ? 'lo' : '') + '">' + (rank(p) || (R.lab ? '조건 다름' : rn(p))) + '</span>' + sel(p) + det(p, 1) + '</li>'; }).join('') + '</ul></section>';
       var X = EXT();
-      if (X.length) h += '<section class="ts-card ds-card"><h3>담보 보험료가 공시되지 않는 회사</h3><p class="ds-desc">보장 내용만 확인했어요. 보험료는 설계 시스템에서 확인해 주세요.</p><ul class="ic-list">' + X.map(function (p) { return '<li><b>' + E(p.co) + em(p) + '</b><span class="r">' + E(p.at) + '</span><span class="n">' + E(p.r) + '<br>' + E(p.pay) + '</span><span class="x">' + (p.url ? '<a href="' + E(p.url) + '" target="_blank" rel="noopener">' + E(p.wh) + ' 근거</a>' : '상품요약서') + '</span>' + sel(p) + '</li>'; }).join('') + '</ul></section>';
+      if (X.length) h += '<section class="ts-card ds-card"><h3>담보 보험료가 공시되지 않는 회사</h3><p class="ds-desc">보장 내용만 확인했어요. 보험료는 설계 시스템에서 확인해 주세요.</p><ul class="ic-list">' + X.map(function (p) { return '<li><b>' + E(p.co) + em(p) + '</b><span class="r">' + E(p.at) + '</span><span class="n">' + E(p.r) + '<br>' + E(p.pay) + '</span><span class="x">' + (p.url ? '<a href="' + E(p.url) + '" target="_blank" rel="noopener">' + E(p.wh) + ' 근거</a>' : '상품요약서') + '</span>' + sel(p) + det(p, 1) + '</li>'; }).join('') + '</ul></section>';
       if (R.lims) h += '<section class="ts-card ds-card"><h3>생보사 가입한도 (일반암)</h3><p class="ds-desc">' + E(R.lims.when) + ' 언론 보도 기준이에요. 회사가 바꿀 수 있으니 청약 전에 다시 확인해 주세요. <a href="' + E(R.lims.url) + '" target="_blank" rel="noopener">근거 보기</a></p><ul class="ic-list ic-lim">' + R.lims.rows.map(function (x) { return '<li><b>' + E(x[0]) + '</b><span class="r">' + man(x[1]) + '</span></li>'; }).join('') + '</ul></section>';
-      if (B.length) h += '<section class="ts-card ds-card"><h3>' + (B.every(function (p) { return p.src === '손보'; }) ? '손보사' : '이 담보가 있는') + ' 상품</h3><p class="ds-desc">담보별 보험료는 공시되지 않아요. 아래 보험료는 상품 전체 예시라 담보 보험료는 설계 시스템에서 확인해 주세요.</p><ul class="ic-list">' + B.map(function (p) { return '<li><b>' + E(p.co) + em(p) + '</b><span class="r">' + E(cut(p.at) || '확인 필요') + '</span><span class="n">' + E(nm(p.r)) + '<br>' + E(nm(p.n)) + '</span><span class="x">' + (p.lim ? '한도 ' + p.lim + '만원' : '전체 ' + money(p)) + '</span>' + sel(p) + '</li>'; }).join('') + '</ul></section>';
-    } else h += '<section class="ts-card ds-card"><h3>함께 비교한 상품</h3><p class="ds-desc">' + E(dot(R.asOf)) + ' 협회 공시 기준 · ' + (priced() ? (R.table.some(function (p) { return p.amt; }) ? '같은 보장금액(사망보험금 1억원)으로 맞춘 월 보험료로 가격 순위를 매겨요' : '월 보험료가 낮은 순서로 가격 순위를 매겨요') : '상품마다 보장금액이 달라 가격은 가격지수(100 = 업계 평균)로 비교해요') + '</p><ul class="ic-list">' + R.table.map(function (p) { var x = ixT(p); return '<li><b>' + E(p.co) + (ids.indexOf(p.id) >= 0 ? FC && FC.id === p.id ? '<em>FC추천</em>' : '<em>추천</em>' : '') + '</b><span class="r">' + money(p) + '</span><span class="n">' + E(nm(p.n)) + '<br>' + basis(p) + (per(p) ? ' · ' + per(p) : '') + '</span><span class="x ' + x[2] + '">지수 ' + x[0] + '</span>' + sel(p) + '</li>'; }).join('') + '</ul></section>';
+      if (B.length) h += '<section class="ts-card ds-card"><h3>' + (B.every(function (p) { return p.src === '손보'; }) ? '손보사' : '이 담보가 있는') + ' 상품</h3><p class="ds-desc">담보별 보험료는 공시되지 않아요. 아래 보험료는 상품 전체 예시라 담보 보험료는 설계 시스템에서 확인해 주세요.</p><ul class="ic-list">' + B.map(function (p) { return '<li><b>' + E(p.co) + em(p) + '</b><span class="r">' + E(cut(p.at) || '확인 필요') + '</span><span class="n">' + E(nm(p.r)) + '<br>' + E(nm(p.n)) + '</span><span class="x">' + (p.lim ? '한도 ' + p.lim + '만원' : '전체 ' + money(p)) + '</span>' + sel(p) + det(p, 1) + '</li>'; }).join('') + '</ul></section>';
+    } else h += '<section class="ts-card ds-card"><h3>함께 비교한 상품</h3><p class="ds-desc">' + E(dot(R.asOf)) + ' 협회 공시 기준 · ' + (priced() ? (R.table.some(function (p) { return p.amt; }) ? '같은 보장금액(사망보험금 1억원)으로 맞춘 월 보험료로 가격 순위를 매겨요' : '월 보험료가 낮은 순서로 가격 순위를 매겨요') : '상품마다 보장금액이 달라 가격은 가격지수(100 = 업계 평균)로 비교해요') + '</p><ul class="ic-list">' + R.table.map(function (p) { var x = ixT(p); return '<li><b>' + E(p.co) + (ids.indexOf(p.id) >= 0 ? FC && FC.id === p.id ? '<em>FC추천</em>' : '<em>추천</em>' : '') + '</b><span class="r">' + money(p) + '</span><span class="n">' + E(nm(p.n)) + '<br>' + basis(p) + (per(p) ? ' · ' + per(p) : '') + '</span><span class="x ' + x[2] + '">지수 ' + x[0] + '</span>' + sel(p) + det(p, 1) + '</li>'; }).join('') + '</ul></section>';
     G('icOut').innerHTML = h; G('icForm').hidden = true; G('icOut').hidden = false; G('icTools').hidden = false; if (keep) { var t = G('icOut').querySelector('.ic-picks'); if (t) t.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); } else { window.scrollTo(0, 0); var m = document.getElementById('mainContent'); if (m) m.scrollTop = 0; }
-    var fw = G('icFcWhy'); if (fw) fw.addEventListener('input', function () { if (FC) FC.why = fw.value; });
+    bindTabs(); var fw = G('icFcWhy'); if (fw) fw.addEventListener('input', function () { if (FC) FC.why = fw.value; });
     G('icOut').querySelectorAll('.ic-sel').forEach(function (b) { b.addEventListener('click', function () { var id = Number(b.dataset.fc); FC = FC && FC.id === id ? null : { id: id, why: '' }; draw(true); }); });
     G('icOut').querySelectorAll('.ic-my input').forEach(function (n) { n.addEventListener('input', function () { var v = Number(n.value.replace(/\D/g, '')) || 0; n.value = v ? won(v) : ''; MY[n.dataset.id] = v; }); });
   }
@@ -20198,9 +20246,18 @@ var HP_BUILD = '202612281000';
     var js = '(function(){var w=document.querySelector(".wrap");function fit(){w.style.zoom=1;document.querySelectorAll(".pg").forEach(function(p){var s=14,i=p.querySelector(".in");p.style.fontSize=s+"px";var h=function(){return i.offsetTop+i.offsetHeight>1074};while(s>12&&h()){s-=.25;p.style.fontSize=s+"px"}for(var n=0;n<40&&h();n++){var t=[].slice.call(p.querySelectorAll(".ls tbody")).sort(function(a,b){return b.rows.length-a.rows.length})[0],r=t?[].slice.call(t.querySelectorAll("tr:not(.y)")).pop():null;if(!r||t.rows.length<4)break;r.remove()}while(s>10&&h()){s-=.25;p.style.fontSize=s+"px"}});var z=Math.min(1,window.innerWidth/794);w.style.zoom=z}fit();window.addEventListener("resize",fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit)})()';
     return '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + E((R.name ? R.name + ' ' : '') + R.type.replace(/\//g, '·') + ' 비교 제안') + '</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"><style>' + css + '</style></head><body><div class="wrap">' + one + two + '</div><scr' + 'ipt>' + js + '</scr' + 'ipt></body></html>';
   }
-  window.icReportHtml = function () { return R ? report() : ''; };
+  function reportAll() {
+    keepSet(); var back = [R, MY, FC], L = SET.filter(function (o) { return o.R; }), doc = '', pages = [];
+    L.forEach(function (o) { R = o.R; MY = o.MY; FC = o.FC; var h = report(), i = h.indexOf('<div class="wrap">') + 18, j = h.lastIndexOf('</div><scr' + 'ipt>'); if (!doc) doc = h.slice(0, i) + '@@' + h.slice(j); pages.push(h.slice(i, j)); });
+    R = back[0]; MY = back[1]; FC = back[2]; var n = 0; return doc.split('@@').join(pages.join('').replace(/<p class="ft">\d \/ \d<\/p>/g, function () { return '<p class="ft">' + (++n) + ' / ' + L.length * 2 + '</p>'; }));
+  }
+  var nOk = function () { return SET.filter(function (o) { return o.R; }).length; };
+  window.icReportHtml = function (all) { return R ? all && nOk() > 1 ? reportAll() : report() : ''; };
   window.icPrint = function () {
-    if (R) openTrendReportView((R.name ? R.name + '님 ' : '') + R.type + (R.md === '간편' ? ' 간편' : '') + ' 비교 제안', report());
+    if (!R) return; var n = nOk(), nmT = R.name ? R.name + '님 ' : '', one = function () { openTrendReportView(nmT + R.type + (R.md === '간편' ? ' 간편' : '') + ' 비교 제안', report()); };
+    if (n < 2) return one();
+    if (typeof Swal === 'undefined') return openTrendReportView(nmT + '보험 비교 제안 ' + n + '개 항목', reportAll());
+    Swal.fire({ title: '무엇을 출력할까요?', text: '전체는 항목마다 2장씩, 모두 ' + n * 2 + '장이에요.', showDenyButton: true, showCancelButton: true, confirmButtonText: '전체', denyButtonText: '이 항목만', cancelButtonText: '취소', confirmButtonColor: '#1E6EE8', denyButtonColor: '#4E5968' }).then(function (r) { if (r.isConfirmed) openTrendReportView(nmT + '보험 비교 제안 ' + n + '개 항목', reportAll()); else if (r.isDenied) one(); });
   };
 })();
 </script>
@@ -20253,7 +20310,7 @@ var HP_BUILD = '202612281000';
   var F = [['이름', 'name'], ['주민번호', 'rrn'], ['연락처', 'phone'], ['집주소', 'addr'], ['하시는일', 'job'], ['운전', 'drive'], ['키&몸무게', '']];
   var val = function (p, f) { return f[1] ? p[f[1]] || '-' : p.h + 'cm / ' + p.w + 'kg'; };
   function body(x) {
-    var o = OPEN[x.id]; if (!o) return ''; if (o.err) return '<div class="di-body"><p class="ic-err">내용을 열지 못했어요. 고객에게 다시 받아 주세요.</p></div>';
+    var o = OPEN[x.id]; if (!o) return ''; if (o.err) return '<div class="di-body"><p class="ic-err">내용을 열지 못했어요. 고객에게 다시 받아 주세요.</p><button type="button" class="di-b r" style="margin-top:12px;width:100%" onclick="diFinish(\'' + x.id + '\')">삭제</button></div>';
     return '<div class="di-body">' + o.people.map(function (p, i) { return '<div class="di-p" style="display:block"><dl>' + F.map(function (f) { var v = val(p, f), r = f[1] === 'rrn'; return '<div><dt>' + E(f[0]) + '</dt><dd>' + (r && !p.show ? E(v.slice(0, 8)) + '●●●●●●' : E(v)) + (r ? '<button type="button" onclick="diRrn(\'' + x.id + '\',' + i + ')">' + (p.show ? '가리기' : '보기') + '</button>' : '') + '</dd></div>'; }).join('') + '</dl></div>'; }).join('')
       + '<div class="di-2"><button type="button" class="di-b" onclick="diCopy(\'' + x.id + '\')">설계정보 복사</button><button type="button" class="di-b r" onclick="diFinish(\'' + x.id + '\')">삭제</button></div></div>';
   }

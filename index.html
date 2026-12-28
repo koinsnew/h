@@ -1173,6 +1173,35 @@ window.HERITAGE_API_URL = 'https://script.google.com/macros/s/AKfycbyMe3UYDXKK5g
   #ogPrintRoot .og-fc .n em{display:inline}
   #ogPrintRoot .og-monthly{height:150px}
   #ogPrintRoot .og-legend{margin-top:8px}
+  /* 인쇄 배치: 위 지사장·직할 / 가운데 조직 / 아래 후보자·그래프. 종이 높이에 맞춰 늘어난다 */
+  body.og-printing{margin:0!important;padding:0!important}
+  #ogPrintRoot{box-sizing:border-box;padding:2px;position:absolute;left:0;top:0;margin:0}
+  #ogPrintRoot .og-wrap{display:flex;flex-direction:column;height:100%}
+  #ogPrintRoot .og-top{flex:none;flex-wrap:nowrap}
+  #ogPrintRoot .og-grid{display:flex;flex-direction:column;gap:14px;flex:1 1 auto;min-height:0;align-items:stretch}
+  #ogPrintRoot .og-chart{flex:3 1 auto;display:flex;flex-direction:column}
+  #ogPrintRoot .og-toprow{flex:none;align-items:stretch}
+  #ogPrintRoot .og-toprow.no-left{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+  #ogPrintRoot .og-toprow.no-left::before,#ogPrintRoot .og-toprow.no-left .og-thead::before,#ogPrintRoot .og-toprow.no-left .og-thead::after{display:none}
+  #ogPrintRoot .og-toprow.no-left .og-tside{padding:0;align-self:stretch}
+  #ogPrintRoot .og-toprow.no-left .og-tcard.is-head{flex:1;display:flex;align-items:center;justify-content:center}
+  #ogPrintRoot .og-toprow .og-tbox-items{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+  #ogPrintRoot .og-stem{flex:none;height:14px}
+  #ogPrintRoot .og-branches{flex:1 1 auto;align-items:stretch}
+  #ogPrintRoot .og-branch,#ogPrintRoot .og-unit{display:flex;flex-direction:column}
+  #ogPrintRoot .og-branch h3,#ogPrintRoot .og-unit > h3,#ogPrintRoot .og-leads{flex:none}
+  #ogPrintRoot .og-branches > .og-unit{flex:var(--w,10) 1 0!important}
+  #ogPrintRoot .og-branch .og-fcs{flex:1 1 auto;align-content:stretch}
+  #ogPrintRoot .og-fcs.is-few{align-content:start}
+  #ogPrintRoot .og-fc{display:flex;flex-direction:column;justify-content:center}
+  #ogPrintRoot .og-unit-leads{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+  #ogPrintRoot .og-side{flex:1 0 auto;display:flex;flex-direction:row;align-items:stretch}
+  #ogPrintRoot .og-side > *{flex:1 1 0!important;min-width:0;display:flex;flex-direction:column;padding:14px 18px}
+  #ogPrintRoot .og-side > .og-branch{padding:14px}
+  #ogPrintRoot .og-side .og-fcs{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
+  #ogPrintRoot .og-side .og-monthly{flex:1 1 auto;height:auto;min-height:118px;margin-top:10px}
+  #ogPrintRoot .og-side .og-rank{flex:1 1 auto;align-content:space-evenly;margin-top:8px;gap:6px}
+  #ogPrintRoot .og-legend{flex:none}
   #grandTotalCommission.is-masked{color:#B0B8C1;font-size:clamp(22px,4vw,30px);letter-spacing:-.02em}
   #grandTotalCommission.is-masked::before{content:'';display:inline-block;width:.8em;height:.8em;margin-right:.35em;vertical-align:-.05em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") center/contain no-repeat}
   #grandTotalCommission:focus-visible{outline:2px solid #3182F6;outline-offset:4px;border-radius:8px}
@@ -16281,10 +16310,21 @@ function ogPrint() {
     document.head.appendChild(st);
     document.body.appendChild(root);
     document.body.classList.add('og-printing');
-    // A4 가로(여백 8mm 제외) 안쪽 크기: 약 1062 x 733px
-    try { ogAlign(root); } catch (e) { }
-    var h = root.getBoundingClientRect().height || 1;
-    root.style.zoom = String(Math.min(1062 / 1288, 730 / h, 1));
+    // 후보자·그래프는 아래 한 줄로 모으고, 조직 상자는 인원에 비례해 폭을 나눈다
+    var side = root.querySelector('.og-side'), cand = root.querySelector('.og-cand:not(.is-empty)');
+    if (side && cand) side.insertBefore(cand, side.firstChild);
+    [].forEach.call(root.querySelectorAll('.og-branches > .og-unit'), function (u) { u.style.setProperty('--w', Math.min(24, Math.max(5, u.querySelectorAll('.og-fc,.og-lead').length))); });
+    [].forEach.call(root.querySelectorAll('.og-branch .og-fcs'), function (f) { if (f.children.length < 7) f.classList.add('is-few'); });
+    // A4 가로(여백 8mm 제외) 안쪽 1062 x 733px: 글자가 가장 크게 나오는 폭을 찾아 종이를 꽉 채운다
+    var PW = 1056, PH = 728, best = 0, bw = 1280;
+    for (var w = 900; w <= 2000; w += 20) {
+        root.style.width = w + 'px';
+        var k = Math.min(PW / w, PH / (root.scrollHeight || 1));
+        if (k > best + 0.001) { best = k; bw = w; }
+    }
+    best = Math.min(best, 1.25);
+    root.style.width = Math.floor(PW / best) + 'px'; root.style.height = Math.floor(PH / best) + 'px';
+    root.style.zoom = String(best);
     var done = false, clean = function () { if (done) return; done = true; document.body.classList.remove('og-printing'); root.remove(); st.remove(); window.removeEventListener('afterprint', clean); };
     window.addEventListener('afterprint', clean);
     setTimeout(function () { var t0 = Date.now(); window.print(); setTimeout(clean, Date.now() - t0 > 400 ? 300 : 60000); }, 80);
@@ -18056,7 +18096,7 @@ window.openMoreTools=function(){ toggleMoreTools(true); }; window.closeMoreTools
 </script>
 <script>
 // [새 버전 알림] 화면이 예전 버전으로 남아 있으면(브라우저·홈화면 앱 캐시) 새로고침을 안내한다
-var HP_BUILD = '202612281130';
+var HP_BUILD = '202612281200';
 (function () {
     var asked = false;
     function check() {

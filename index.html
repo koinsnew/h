@@ -1096,6 +1096,11 @@ window.HERITAGE_API_URL = 'https://script.google.com/macros/s/AKfycbyMe3UYDXKK5g
   .og-editable [data-cand]:hover{border-color:#3182F6}
   .og-editable [data-cand]:focus-visible{outline:2px solid #3182F6;outline-offset:2px}
   .og-cand .og-tnone{padding:14px 0 6px}
+  .og-idle{margin-top:14px;background:#E5E9EF}.og-idle h3 b{color:#4E5968}.og-idle .og-fcs{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+  .og-fc.is-idle{background:#fff;padding:9px 6px 8px}.og-fc.is-idle .n{color:#4E5968}.og-fc.is-idle .m{color:#6B7684}
+  .og-act-note{margin:8px 0 4px;font-size:14px;line-height:1.5;color:#4E5968;word-break:keep-all}#ogEdActRow button:disabled{opacity:.6}
+  .idle-note{margin:4px 0 24px;padding:14px 16px;border-radius:14px;background:#F2F4F6;color:#4E5968;font-size:15px;line-height:1.5;word-break:keep-all}
+  #ogPrintRoot .og-idle{margin-top:0}
   .og-join{width:100%;min-height:48px;border-radius:12px;background:#E8F3FF;color:#1B64DA;font-size:15px;font-weight:700;margin-bottom:10px;transition:background .15s}
   .og-join:active{background:#D6E8FF}
   .og-join:focus-visible{outline:2px solid #3182F6;outline-offset:2px}
@@ -2031,7 +2036,7 @@ window.HERITAGE_API_URL = 'https://script.google.com/macros/s/AKfycbyMe3UYDXKK5g
                       <section class="og-card"><h3>도입 기여 TOP 5</h3><p class="og-sub">도입자별 도입 인원 · 단위 명</p><div id="ogTop" class="og-rank"></div></section>
                   </div>
               </div>
-              <p class="og-legend">카드 표기: 입사 연.월 · 도입자<span id="ogEditHint" class="hidden no-print"> · 카드를 누르면 소속 변경·입사 처리, 누른 채 끌어서 옮길 수도 있어요</span></p>
+              <p class="og-legend">카드 표기: 입사 연.월 · 도입자<span id="ogEditHint" class="hidden no-print"> · 카드를 누르면 소속 변경·입사 처리, 누른 채 끌어서 옮길 수도 있어요</span><span id="ogActHint" class="hidden no-print"> · 우리 조직 카드를 누르면 활동·미활동을 바꿀 수 있어요</span></p>
           </div>
       </div>
 
@@ -2850,22 +2855,25 @@ window.HERITAGE_API_URL = 'https://script.google.com/macros/s/AKfycbyMe3UYDXKK5g
         </div>
         <div class="ts-sheet-body custom-scrollbar rc-form">
             <div class="og-ed-who" id="ogEdWho"><b id="ogEdName"></b><span id="ogEdNow"></span></div>
+            <div id="ogEdActRow" class="hidden"><label id="lbOgAct">활동 상태</label>
+                <div class="ts-seg" role="group" aria-labelledby="lbOgAct"><button type="button" data-v="0" onclick="ogActSet(false)">활동</button><button type="button" data-v="1" onclick="ogActSet(true)">미활동</button></div>
+                <p id="ogEdActNote" class="og-act-note" role="status"></p></div>
             <div id="ogEdNameRow"><label for="ogEdNameIn">이름</label><input type="text" id="ogEdNameIn" maxlength="20" autocomplete="off" placeholder="이름"></div>
             <div id="ogEdRoleRow"><label id="lbOgRole">직급</label>
                 <div id="ogEdRoles" class="ce-chips" role="group" aria-labelledby="lbOgRole"></div>
                 <input type="text" id="ogEdRoleNew" class="hidden mt-2" maxlength="20" placeholder="새 직급 이름" autocomplete="off"></div>
             <div id="ogEdCandRole" class="hidden"><label>직급</label><div class="ce-chips"><span class="ce-chip" aria-pressed="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>후보자</span></div></div>
-            <div><label id="lbOgBranch">소속</label>
+            <div id="ogEdBranchRow"><label id="lbOgBranch">소속</label>
                 <div id="ogEdBranches" class="ce-chips" role="group" aria-labelledby="lbOgBranch"></div>
                 <input type="text" id="ogEdBranchNew" class="hidden mt-2" maxlength="20" placeholder="새 지점·본부 이름 (예: 프라임)" autocomplete="off"></div>
             <div id="ogEdDateRow"><label for="ogEdDate" id="lbOgDate">입사일</label><input type="date" id="ogEdDate"></div>
-            <div><label for="ogEdRecruiter">도입자</label><select id="ogEdRecruiter"></select></div>
+            <div id="ogEdRecRow"><label for="ogEdRecruiter">도입자</label><select id="ogEdRecruiter"></select></div>
             <button type="button" id="ogEdJoin" onclick="ogEditJoin()" class="og-join hidden">고른 소속으로 입사 처리</button>
             <p id="ogEdNote" class="text-xs text-[#8B95A1] mb-3"></p>
         </div>
         <div class="flex gap-2 px-5 pt-3 border-t border-[#F2F4F6]" style="padding-bottom:calc(14px + env(safe-area-inset-bottom))">
             <button id="ogEdDel" onclick="ogEditDelete()" class="bd-btn og-del hidden">삭제</button>
-            <button onclick="ogEditClose()" class="bd-btn bd-btn-gray">취소</button>
+            <button id="ogEdCancel" onclick="ogEditClose()" class="bd-btn bd-btn-gray">취소</button>
             <button id="ogEdSave" onclick="ogEditSave()" class="bd-btn bd-btn-blue flex-1">적용</button>
         </div>
     </div>
@@ -4182,6 +4190,9 @@ function isUserActiveInMonth(userName, monthStr) {
     return monthStr <= resignMonthStr;
 }
 
+// [미활동] idle = '2026-12~2027-02, 2027-05~' (끝이 비어 있으면 지금 미활동)
+function isIdleNow(u) { return !!(u && /~\s*$/.test(String(u.idle || ''))); }
+function isIdleInMonth(name, m) { var u = findUser(name); return !!u && String(u.idle || '').split(',').some(function (x) { var a = x.trim().split('~'); return a.length === 2 && a[0] <= m && (!a[1] || m <= a[1]); }); }
 // ★ [신규 추가] 직책/지점명이 모두 있는 유효한 사용자인지 확인
 function isValidUser(user) {
     if (!user) return false;
@@ -8119,6 +8130,9 @@ window.renderGoalAchievementPage = function() {
             });
         } catch (e) { names = []; }
         Object.keys(actuals).forEach(function(n){ if (names.indexOf(n) >= 0) return; if ((n === '옥영훈' || n === '박동준') && window.fcNodeOf(n) === window.FC_UNASSIGNED) return; names.push(n); });
+        // [미활동] 목표·실적 모두 제외 (본인 화면에서 본인은 그대로 보인다)
+        var idleN = names.filter(function(n){ return isIdleInMonth(n, month) && (_canEdit || n !== loggedInUser); });
+        names = names.filter(function(n){ return idleN.indexOf(n) < 0; });
         names.sort(function(a, b) { var d2 = (Number(actuals[b])||0) - (Number(actuals[a])||0); return d2 !== 0 ? d2 : a.localeCompare(b, 'ko'); });
         if (!_canEdit) {
             var _mine = {}; _mine[loggedInUser] = true;
@@ -8210,6 +8224,7 @@ window.renderGoalAchievementPage = function() {
           + '</div>'
           + (_canEdit ? ('<div class="gg-orgs">' + groupCards + '</div>') : '')
           + ((_canEdit && unM.length) ? '<div class="mt-2 text-sm text-gray-600">미배정 '+unM.length+'명'+(unA?' (실적 '+unA.toLocaleString()+')':'')+'은 달성률에 빠져 있습니다 · 아래에서 그룹을 정하면 반영됩니다</div>' : '')
+          + ((_canEdit && idleN.length) ? '<div class="mt-2 text-sm text-gray-600">미활동 '+idleN.length+'명은 목표와 실적에서 뺐어요 · '+idleN.map(function(n){ var v = Number(actuals[n])||0; return bdEsc(n)+(v?' (실적 '+v.toLocaleString()+')':''); }).join(', ')+'</div>' : '')
           + (totalTarget===0?('<div class="mt-2 text-sm text-gray-600">'+(_canEdit?'아래에서 FC별 목표 환산P를 입력하고 저장하세요.':'아직 목표가 입력되지 않았습니다.')+'</div>'):'') + '</div></div>';
 
         // 그룹 선택지: 최상위 그룹과 그 안의 그룹
@@ -12991,7 +13006,7 @@ function renderActiveStatusPage() {
     if (!userDB || userDB.length === 0) return;
 
     // 1. 유저 스탯 초기화
-    let userStats = {};
+    let userStats = {}, idleNames = [];
     userDB.forEach(u => {
     if (!isValidUser(u)) return; // ★ 직책/지점 없는 사용자 제외
     if (u.joinDate) {
@@ -13001,6 +13016,7 @@ function renderActiveStatusPage() {
         }
     }
     if (!isUserActiveInMonth(u.name, currentMonth)) return;
+    if (isIdleInMonth(u.name, currentMonth)) { idleNames.push(u.name); return; }   // [미활동] 제외
     userStats[u.name] = { name: u.name, branch: u.branch, role: u.role, p: 0, count: 0 };
 });
 
@@ -13148,6 +13164,7 @@ function renderActiveStatusPage() {
         
         container.innerHTML += html;
     });
+    if (idleNames.length) container.innerHTML += '<p class="idle-note">미활동 ' + idleNames.length + '명은 빼고 계산했어요 · ' + idleNames.join(', ') + '</p>';
 }
 
 // [신규] 가동 현황 전체 화면 캡처 기능
@@ -15783,6 +15800,44 @@ var OGE = { name: '', role: '', branch: '', pending: {}, last: '', busy: false, 
 function ogCanEdit() { try { return /지사장|총무/.test(getRole(loggedInUser) || ''); } catch (e) { return false; } }
 // ── 조직 구조: 본부 > 사업단 > 지점, 표시용 직함 ──
 var OG_TYPES = ['본부', '사업단', '지점'];
+// [미활동] 바꿀 수 있는 조직: 본부장·사업단장 = 자기 사업단 전체, 지점장 = 자기 지점, 조직 책임자 = 그 조직 (서버 org_scope_와 같은 규칙)
+function ogScope() {
+    var me = loggedInUser, u = findUser(me), units = ogAllUnits(ogActive()), keys = []; if (!u) return { keys: keys, heads: {} };
+    var heads = {}; units.forEach(function (x) { if (x.head && !heads[x.head]) heads[x.head] = x.key; });
+    if (heads[me]) keys.push(heads[me]);
+    var role = String(u.role || '') + ' ' + (((OGE.cfg && OGE.cfg.titles) || {})[me] || ''), own = String(u.branch || '').trim(), t = own && own !== '직할' ? ogUnitType(own) : '-';
+    if (/본부장|사업단장/.test(role) && (t === '본부' || t === '사업단')) keys.push(own);
+    if (/(^|[^부])지점장/.test(role) && t === '지점') keys.push(own);
+    for (var g = 0; g < 6; g++) units.forEach(function (x) { if (x.parent && keys.indexOf(x.parent) >= 0 && keys.indexOf(x.key) < 0) keys.push(x.key); });
+    return { keys: keys, heads: heads };
+}
+function ogCanAct(u, sc) {
+    if (!u || u.name === loggedInUser || /지사장/.test(String(u.role || ''))) return false;
+    if (ogCanEdit()) return true; sc = sc || ogScope();
+    return sc.keys.indexOf(sc.heads[u.name] || String(u.branch || '').trim()) >= 0;
+}
+function ogActRow(u) {
+    var can = ogCanAct(u), idle = isIdleNow(u), row = document.getElementById('ogEdActRow'); row.classList.toggle('hidden', !can); if (!can) return;
+    row.querySelectorAll('button').forEach(function (b) { b.disabled = false; b.setAttribute('aria-pressed', String((b.dataset.v === '1') === idle)); });
+    var m = String(u.idle || '').match(/(\d{4})-(\d{2})~\s*$/);
+    document.getElementById('ogEdActNote').textContent = idle ? m[1].slice(2) + '년 ' + Number(m[2]) + '월부터 미활동이에요. 활동을 누르면 원래 자리로 돌아가고 이번 달부터 다시 집계돼요.' : '미활동을 누르면 바로 저장되고, 이번 달부터 목표 달성률과 가동 현황에서 빠져요. 지난달 기록은 그대로예요.';
+}
+// 지사장·총무가 아닌 책임자: 활동 상태만 바꾸는 창
+function ogActOpen(name) {
+    var u = findUser(name); if (!ogCanAct(u)) return; OGE.mode = 'act'; OGE.name = name; var $ = function (i) { return document.getElementById(i); };
+    $('ogEditTitle').textContent = '활동 상태 변경';
+    ['ogEdNameRow', 'ogEdRoleRow', 'ogEdCandRole', 'ogEdBranchRow', 'ogEdDateRow', 'ogEdRecRow', 'ogEdJoin', 'ogEdNote', 'ogEdDel', 'ogEdSave'].forEach(function (i) { $(i).classList.add('hidden'); });
+    $('ogEdWho').classList.remove('hidden'); $('ogEdName').textContent = u.name; $('ogEdNow').textContent = [ogTitle(u), ogBranchLabel(u.branch)].filter(Boolean).join(' · ');
+    $('ogEdCancel').textContent = '닫기'; $('ogEdCancel').classList.add('flex-1'); ogActRow(u); $('ogEditModal').classList.remove('hidden');
+}
+function ogActSet(idle) {
+    var u = findUser(OGE.name); if (!u || isIdleNow(u) === idle || OGE.actBusy) return;
+    OGE.actBusy = true; var B = document.getElementById('ogEdActRow').querySelectorAll('button'), N = document.getElementById('ogEdActNote'); B.forEach(function (b) { b.disabled = true; b.setAttribute('aria-pressed', String((b.dataset.v === '1') === idle)); }); N.textContent = '저장하는 중이에요…';
+    ogCall('orgSetActive', [loggedInUser, u.name, idle]).then(function (r) {
+        if (!r || !r.ok) throw new Error((r && r.error) || '실패');
+        u.idle = r.idle || ''; OGE.actBusy = false; ogEditClose(); renderOrgChart(); shToast(u.name + ' 님을 ' + (idle ? '미활동' : '활동') + '으로 바꿨어요');
+    }).catch(function (e) { OGE.actBusy = false; ogActRow(u); shToast('저장하지 못했어요 · ' + String((e && e.message) || e).slice(0, 70), 'error'); });
+}
 var OG_NEW_TITLES = ['사업단장', '수석지점장', '부지점장'];   // 조직도 표시용 직함
 // 직함 → 권한·수수료 계산에 쓰는 시트 직급 (사업단장=본부장, 수석지점장=지점장과 동일). 부지점장은 기존 직급 유지.
 var OG_TITLE_BASE = { '수석지점장': '지점장' };   // 사업단장은 시트 직급 그대로(본부장과 같은 권한)
@@ -15890,6 +15945,8 @@ function ogOpen(mode, arg) {
     OGE.mode = mode; OGE.name = u ? u.name : ''; OGE.candId = c ? c.id : '';
     var isCand = mode.indexOf('cand') === 0, $ = function (i) { return document.getElementById(i); };
     $('ogEditTitle').textContent = { edit: '구성원 정보 수정', add: '구성원 추가', 'cand-add': '후보자 추가', 'cand-edit': '후보자 정보 수정' }[mode];
+    ['ogEdBranchRow', 'ogEdRecRow', 'ogEdNote', 'ogEdSave'].forEach(function (i) { $(i).classList.remove('hidden'); }); $('ogEdCancel').textContent = '취소'; $('ogEdCancel').classList.remove('flex-1');
+    if (u) ogActRow(u); else $('ogEdActRow').classList.add('hidden');
     $('ogEdWho').classList.toggle('hidden', mode !== 'edit');
     $('ogEdNameRow').classList.toggle('hidden', mode === 'edit');
     $('ogEdRoleRow').classList.toggle('hidden', isCand);
@@ -16170,7 +16227,7 @@ window.addEventListener('beforeunload', function (e) { if (Object.keys(OGE.pendi
         var gu = e.target.closest('[data-unit]'); if (gu) { ogUnitOpen(gu.getAttribute('data-unit')); return true; }
         var a = e.target.closest('[data-add]'); if (a) { var v = a.getAttribute('data-add'); if (v === '__cand') ogOpen('cand-add'); else ogOpen('add', v); return true; }
         var c = e.target.closest('[data-cand]'); if (c) { ogOpen('cand-edit', c.getAttribute('data-cand')); return true; }
-        var m = e.target.closest('[data-og]'); if (m) { ogOpen('edit', m.getAttribute('data-og')); return true; }
+        var m = e.target.closest('[data-og]'); if (m) { if (ogCanEdit()) ogOpen('edit', m.getAttribute('data-og')); else ogActOpen(m.getAttribute('data-og')); return true; }
         return false;
     };
     box.addEventListener('click', go);
@@ -16315,6 +16372,7 @@ function ogPrint() {
     // 후보자·그래프는 아래 한 줄로 모으고, 조직 상자는 인원에 비례해 폭을 나눈다
     var side = root.querySelector('.og-side'), cand = root.querySelector('.og-cand:not(.is-empty)');
     if (side && cand) side.insertBefore(cand, side.firstChild);
+    var idl = root.querySelector('.og-idle'); if (side && idl) side.insertBefore(idl, cand ? cand.nextSibling : side.firstChild);
     [].forEach.call(root.querySelectorAll('.og-branches > .og-unit'), function (u) { u.style.setProperty('--w', Math.min(24, Math.max(5, u.querySelectorAll('.og-fc,.og-lead').length))); });
     [].forEach.call(root.querySelectorAll('.og-branch .og-fcs'), function (f) { if (f.children.length < 7) f.classList.add('is-few'); });
     // A4 가로(여백 8mm 제외) 안쪽 1062 x 733px: 글자가 가장 크게 나오는 폭을 찾아 종이를 꽉 채운다
@@ -16351,9 +16409,11 @@ function renderOrgChart() {
     var canEdit = ogCanEdit();
     var plus = function (v, label) { return canEdit ? '<button type="button" class="og-add no-print" data-add="' + esc(v) + '" aria-label="' + esc(label) + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>' : ''; };
     var cands = (OGE.cands || []).slice().sort(function (x, y) { return String(x.joinPlan || '9999').localeCompare(String(y.joinPlan || '9999')) || x.name.localeCompare(y.name, 'ko'); });
-    var ed = function (u) { return canEdit ? ' data-og="' + esc(u.name) + '" role="button" tabindex="0" aria-label="' + esc(u.name) + ' 정보 수정"' + (OGE.pending[u.name] ? ' data-dirty="1"' : '') : ''; };
+    var idle = list.filter(isIdleNow), live = list.filter(function (u) { return !isIdleNow(u); }), scope = canEdit ? null : ogScope();   // [미활동] 따로 묶는다
+    var ed = function (u) { return canEdit || ogCanAct(u, scope) ? ' data-og="' + esc(u.name) + '" role="button" tabindex="0" aria-label="' + esc(u.name) + (canEdit ? ' 정보 수정' : ' 활동 상태 변경') + '"' + (OGE.pending[u.name] ? ' data-dirty="1"' : '') : ''; };
     ogSaveUi();
-    box.classList.toggle('og-editable', canEdit);
+    box.classList.toggle('og-editable', canEdit || scope.keys.length > 0);
+    var ah = document.getElementById('ogActHint'); if (ah) ah.classList.toggle('hidden', canEdit || !scope.keys.length);
     var hint = document.getElementById('ogEditHint'); if (hint) hint.classList.toggle('hidden', !canEdit);
     var isHead = function (u) { return /지사장/.test(role(u)); };
     var isLead = function (u) { return /지점장|팀장|사업단장/.test(role(u)); };
@@ -16361,14 +16421,14 @@ function renderOrgChart() {
     var isHq = function (u) { return /본부장|사업단장/.test(role(u)); };
     // 조직 트리: 본부 > 사업단 > 지점. 책임자로 지정된 사람은 사용자 정보의 소속과 상관없이 그 조직 맨 위에 둔다.
     var units = ogAllUnits(list), headOf = {};
-    units.forEach(function (u) { if (u.head && list.some(function (x) { return x.name === u.head; }) && !headOf[u.head]) headOf[u.head] = u.key; });
-    var memOf = function (key) { return list.filter(function (u) { return headOf[u.name] ? headOf[u.name] === key : String(u.branch).trim() === key; }); };
+    units.forEach(function (u) { if (u.head && live.some(function (x) { return x.name === u.head; }) && !headOf[u.head]) headOf[u.head] = u.key; });
+    var memOf = function (key) { return live.filter(function (u) { return headOf[u.name] ? headOf[u.name] === key : String(u.branch).trim() === key; }); };
     var kids = function (key) { return units.filter(function (u) { return u.parent === key; }); };
     var total = function (key, d) { d = d || 0; if (d > 5) return 0; return memOf(key).length + kids(key).reduce(function (a, c) { return a + total(c.key, d + 1); }, 0); };
     var isBox = function (u) { return u.type === '본부' || u.type === '사업단' || kids(u.key).length > 0; };
     var direct = memOf('직할');
-    var head = list.filter(isHead)[0] || null;
-    var hqs = list.filter(function (u) { return isHq(u) && !headOf[u.name]; });
+    var head = live.filter(isHead)[0] || null;
+    var hqs = live.filter(function (u) { return isHq(u) && !headOf[u.name]; });
     var hqLeft = hqs.filter(function (u) { return String(u.branch).trim() !== '직할'; });
     var srank = function (u) { var r = role(u); return isHq(u) ? 0 : /사업단장/.test(r) ? 1 : /지점장/.test(r) ? 2 : /팀장/.test(r) ? 3 : /총무/.test(r) ? 4 : 5; };
     var staff = direct.filter(function (u) { return !isHead(u); }).sort(function (x, y) { return srank(x) - srank(y) || jt(x) - jt(y); });
@@ -16376,6 +16436,7 @@ function renderOrgChart() {
     // 통계
     var st = [['총 재적', list.length, 1]].concat(roots.map(function (u) { return [ogBranchLabel(u.key), total(u.key)]; }));
     if (direct.length) st.push(['직할', direct.length]);
+    if (idle.length) st.push(['미활동', idle.length]);
     if (cands.length) st.push(['후보자', cands.length]);
     document.getElementById('ogStats').innerHTML = st.map(function (x) { return '<div class="og-stat' + (x[2] ? ' is-main' : '') + '"><span>' + esc(x[0]) + '</span><b>' + x[1] + '<small>명</small></b></div>'; }).join('');
     // 상단: 본부장 — 지사장 — 총무
@@ -16418,8 +16479,11 @@ function renderOrgChart() {
             var pl = /^\d{4}-\d{2}/.test(c.joinPlan || '') ? c.joinPlan.slice(2, 4) + '.' + c.joinPlan.slice(5, 7) + ' 예정' : '';
             return '<div class="og-fc is-cand"' + (canEdit ? ' data-cand="' + esc(c.id) + '" role="button" tabindex="0" aria-label="후보자 ' + esc(c.name) + ' 정보 수정"' : '') + '><div class="n">' + esc(c.name) + '<em>후보자</em></div><div class="m">' + esc(pl || '입사예정 미정') + '</div>' + (c.recruiter ? '<div class="m">' + esc(c.recruiter) + ' 도입</div>' : '') + '<div class="m">' + esc(ogBranchLabel(c.branch)) + '</div></div>';
         }).join('') + '</div>' : '<p class="og-tnone">등록된 후보자가 없어요. + 를 눌러 추가해 주세요.</p>') + '</section>' : '';
+    var idleHtml = idle.length ? '<section class="og-branch og-idle"><h3>미활동<b>' + idle.length + '명</b><span>목표 달성률·가동 현황 제외</span></h3><div class="og-fcs">' + idle.sort(function (x, y) { return String(x.branch).localeCompare(String(y.branch), 'ko') || jt(x) - jt(y); }).map(function (u) {
+        var k = String(u.branch).trim(), m = String(u.idle).match(/\d\d(\d\d)-(\d\d)~\s*$/);
+        return '<div class="og-fc is-idle"' + ed(u) + '><div class="n">' + esc(u.name) + '<em>' + esc(role(u)) + '</em></div><div class="m">' + esc(k === '직할' ? '지사 직할' : ogBranchLabel(k)) + '</div><div class="m">' + (m ? m[1] + '.' + m[2] + '부터' : '') + '</div></div>'; }).join('') + '</div></section>' : '';
     var newHtml = canEdit ? '<button type="button" class="og-newgrp no-print" data-newgrp="1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>본부·사업단·지점 추가</button>' : '';
-    box.innerHTML = topHtml + '<div class="og-stem" aria-hidden="true"></div><div class="og-branches">' + brHtml + candHtml + '</div>' + newHtml;
+    box.innerHTML = topHtml + '<div class="og-stem" aria-hidden="true"></div><div class="og-branches">' + brHtml + candHtml + '</div>' + idleHtml + newHtml;
     ogAlign(box);
     // 월별 입사 인원
     var mm = {};
@@ -18098,7 +18162,7 @@ window.openMoreTools=function(){ toggleMoreTools(true); }; window.closeMoreTools
 </script>
 <script>
 // [새 버전 알림] 화면이 예전 버전으로 남아 있으면(브라우저·홈화면 앱 캐시) 새로고침을 안내한다
-var HP_BUILD = '202612301345';
+var HP_BUILD = '202612310900';
 (function () {
     var asked = false;
     function check() {
@@ -18109,7 +18173,7 @@ var HP_BUILD = '202612301345';
             var b = document.createElement('div');
             b.setAttribute('role', 'status');
             b.style.cssText = 'position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30000;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 18px;border-radius:16px;background:#191F28;color:#fff;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100vw - 32px)';
-            b.innerHTML = '<span>새 버전이 있어요</span><button type="button" style="height:36px;padding:0 14px;border-radius:10px;background:#3182F6;color:#fff;font-weight:700;font-size:14px">새로고침</button>';
+            b.innerHTML = '<span style="white-space:nowrap">새 버전이 있어요</span><button type="button" style="height:36px;padding:0 14px;border-radius:10px;background:#3182F6;color:#fff;font-weight:700;font-size:14px;white-space:nowrap;flex:none">Update</button>';
             b.querySelector('button').onclick = function () { location.reload(); };
             document.body.appendChild(b);
         }).catch(function () { });

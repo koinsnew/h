@@ -1096,11 +1096,15 @@ window.HERITAGE_API_URL = 'https://script.google.com/macros/s/AKfycbyMe3UYDXKK5g
   .og-editable [data-cand]:hover{border-color:#3182F6}
   .og-editable [data-cand]:focus-visible{outline:2px solid #3182F6;outline-offset:2px}
   .og-cand .og-tnone{padding:14px 0 6px}
-  .og-idle{margin-top:14px;background:#E5E9EF}.og-idle h3 b{color:#4E5968}.og-idle .og-fcs{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
-  .og-fc.is-idle{background:#fff;padding:9px 6px 8px}.og-fc.is-idle .n{color:#4E5968}.og-fc.is-idle .m{color:#6B7684}
+  .og-fc.is-idle,.og-lead.is-idle,.og-tcard.is-idle{background:#FFE8E8!important;box-shadow:0 0 0 1.5px #F2A3A3 inset}
+  .is-idle .n,.is-idle .n em{color:#B3261E!important}.is-idle .m{color:#8F4A46!important}
+  .is-idle .idl{margin-top:3px;color:#B3261E!important;font-weight:600}.is-idle .idl i{display:inline-block;margin:0 2px;padding:0 6px;border-radius:6px;background:#D92D20;color:#fff;font-style:normal;font-weight:700}
+  .og-editable .is-idle[data-og]:hover{box-shadow:0 0 0 2px #E5706B inset}
+  .og-branch h3 .og-idn,.og-unit h3 .og-idn{margin-left:2px;color:#C5281C;font-size:14px;font-weight:700;white-space:nowrap}
+  #ogEdActRow button[data-v="0"][aria-pressed=true]{background:#DCEBFF;color:#1B64DA}#ogEdActRow button[data-v="1"][aria-pressed=true]{background:#FFD9D9;color:#B3261E}
   .og-act-note{margin:8px 0 4px;font-size:14px;line-height:1.5;color:#4E5968;word-break:keep-all}#ogEdActRow button:disabled{opacity:.6}
   .idle-note{margin:4px 0 24px;padding:14px 16px;border-radius:14px;background:#F2F4F6;color:#4E5968;font-size:15px;line-height:1.5;word-break:keep-all}
-  #ogPrintRoot .og-idle{margin-top:0}
+  #ogPrintRoot .is-idle{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .og-join{width:100%;min-height:48px;border-radius:12px;background:#E8F3FF;color:#1B64DA;font-size:15px;font-weight:700;margin-bottom:10px;transition:background .15s}
   .og-join:active{background:#D6E8FF}
   .og-join:focus-visible{outline:2px solid #3182F6;outline-offset:2px}
@@ -15820,7 +15824,7 @@ function ogActRow(u) {
     var can = ogCanAct(u), idle = isIdleNow(u), row = document.getElementById('ogEdActRow'); row.classList.toggle('hidden', !can); if (!can) return;
     row.querySelectorAll('button').forEach(function (b) { b.disabled = false; b.setAttribute('aria-pressed', String((b.dataset.v === '1') === idle)); });
     var m = String(u.idle || '').match(/(\d{4})-(\d{2})~\s*$/);
-    document.getElementById('ogEdActNote').textContent = idle ? m[1].slice(2) + '년 ' + Number(m[2]) + '월부터 미활동이에요. 활동을 누르면 원래 자리로 돌아가고 이번 달부터 다시 집계돼요.' : '미활동을 누르면 바로 저장되고, 이번 달부터 목표 달성률과 가동 현황에서 빠져요. 지난달 기록은 그대로예요.';
+    document.getElementById('ogEdActNote').textContent = idle ? m[1].slice(2) + '년 ' + Number(m[2]) + '월부터 미활동이에요. 활동을 누르면 이번 달부터 다시 집계돼요.' : '미활동을 누르면 바로 저장되고, 이번 달부터 목표 달성률과 가동 현황에서 빠져요. 지난달 기록은 그대로예요.';
 }
 // 지사장·총무가 아닌 책임자: 활동 상태만 바꾸는 창
 function ogActOpen(name) {
@@ -16372,7 +16376,6 @@ function ogPrint() {
     // 후보자·그래프는 아래 한 줄로 모으고, 조직 상자는 인원에 비례해 폭을 나눈다
     var side = root.querySelector('.og-side'), cand = root.querySelector('.og-cand:not(.is-empty)');
     if (side && cand) side.insertBefore(cand, side.firstChild);
-    var idl = root.querySelector('.og-idle'); if (side && idl) side.insertBefore(idl, cand ? cand.nextSibling : side.firstChild);
     [].forEach.call(root.querySelectorAll('.og-branches > .og-unit'), function (u) { u.style.setProperty('--w', Math.min(24, Math.max(5, u.querySelectorAll('.og-fc,.og-lead').length))); });
     [].forEach.call(root.querySelectorAll('.og-branch .og-fcs'), function (f) { if (f.children.length < 7) f.classList.add('is-few'); });
     // A4 가로(여백 8mm 제외) 안쪽 1062 x 733px: 글자가 가장 크게 나오는 폭을 찾아 종이를 꽉 채운다
@@ -16409,7 +16412,11 @@ function renderOrgChart() {
     var canEdit = ogCanEdit();
     var plus = function (v, label) { return canEdit ? '<button type="button" class="og-add no-print" data-add="' + esc(v) + '" aria-label="' + esc(label) + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>' : ''; };
     var cands = (OGE.cands || []).slice().sort(function (x, y) { return String(x.joinPlan || '9999').localeCompare(String(y.joinPlan || '9999')) || x.name.localeCompare(y.name, 'ko'); });
-    var idle = list.filter(isIdleNow), live = list.filter(function (u) { return !isIdleNow(u); }), scope = canEdit ? null : ogScope();   // [미활동] 따로 묶는다
+    var idle = list.filter(isIdleNow), scope = canEdit ? null : ogScope();   
+    // [미활동] 자리는 그대로 두고 카드만 빨갛게 표시한다
+    var idc = function (u) { return isIdleNow(u) ? ' is-idle' : ''; };
+    var idm = function (u, short) { var m = String(u.idle || '').match(/\d\d(\d\d)-(\d\d)~\s*$/); return m ? '<div class="m idl"><i>미활동</i>' + (short ? '' : m[1] + '.' + m[2] + '부터') + '</div>' : ''; };
+    var idn = function (key, own) { var n = own ? own.filter(isIdleNow).length : idle.filter(function (u) { var k = headOf[u.name] || String(u.branch).trim(), g = 0; while (k && g++ < 6) { if (k === key) return true; k = (units.find(function (x) { return x.key === k; }) || {}).parent; } return false; }).length; return n ? '<span class="og-idn">미활동 ' + n + '</span>' : ''; };
     var ed = function (u) { return canEdit || ogCanAct(u, scope) ? ' data-og="' + esc(u.name) + '" role="button" tabindex="0" aria-label="' + esc(u.name) + (canEdit ? ' 정보 수정' : ' 활동 상태 변경') + '"' + (OGE.pending[u.name] ? ' data-dirty="1"' : '') : ''; };
     ogSaveUi();
     box.classList.toggle('og-editable', canEdit || scope.keys.length > 0);
@@ -16421,14 +16428,14 @@ function renderOrgChart() {
     var isHq = function (u) { return /본부장|사업단장/.test(role(u)); };
     // 조직 트리: 본부 > 사업단 > 지점. 책임자로 지정된 사람은 사용자 정보의 소속과 상관없이 그 조직 맨 위에 둔다.
     var units = ogAllUnits(list), headOf = {};
-    units.forEach(function (u) { if (u.head && live.some(function (x) { return x.name === u.head; }) && !headOf[u.head]) headOf[u.head] = u.key; });
-    var memOf = function (key) { return live.filter(function (u) { return headOf[u.name] ? headOf[u.name] === key : String(u.branch).trim() === key; }); };
+    units.forEach(function (u) { if (u.head && list.some(function (x) { return x.name === u.head; }) && !headOf[u.head]) headOf[u.head] = u.key; });
+    var memOf = function (key) { return list.filter(function (u) { return headOf[u.name] ? headOf[u.name] === key : String(u.branch).trim() === key; }); };
     var kids = function (key) { return units.filter(function (u) { return u.parent === key; }); };
     var total = function (key, d) { d = d || 0; if (d > 5) return 0; return memOf(key).length + kids(key).reduce(function (a, c) { return a + total(c.key, d + 1); }, 0); };
     var isBox = function (u) { return u.type === '본부' || u.type === '사업단' || kids(u.key).length > 0; };
     var direct = memOf('직할');
-    var head = live.filter(isHead)[0] || null;
-    var hqs = live.filter(function (u) { return isHq(u) && !headOf[u.name]; });
+    var head = list.filter(isHead)[0] || null;
+    var hqs = list.filter(function (u) { return isHq(u) && !headOf[u.name]; });
     var hqLeft = hqs.filter(function (u) { return String(u.branch).trim() !== '직할'; });
     var srank = function (u) { var r = role(u); return isHq(u) ? 0 : /사업단장/.test(r) ? 1 : /지점장/.test(r) ? 2 : /팀장/.test(r) ? 3 : /총무/.test(r) ? 4 : 5; };
     var staff = direct.filter(function (u) { return !isHead(u); }).sort(function (x, y) { return srank(x) - srank(y) || jt(x) - jt(y); });
@@ -16440,15 +16447,15 @@ function renderOrgChart() {
     if (cands.length) st.push(['후보자', cands.length]);
     document.getElementById('ogStats').innerHTML = st.map(function (x) { return '<div class="og-stat' + (x[2] ? ' is-main' : '') + '"><span>' + esc(x[0]) + '</span><b>' + x[1] + '<small>명</small></b></div>'; }).join('');
     // 상단: 본부장 — 지사장 — 총무
-    var topCard = function (u, cls) { return '<div class="og-tcard ' + (cls || '') + '"' + ed(u) + '><div class="n">' + esc(u.name) + '<em>' + esc(role(u)) + '</em></div>' + (meta(u, true) ? '<div class="m">' + esc(meta(u, true)) + '</div>' : '') + '</div>'; };
+    var topCard = function (u, cls) { return '<div class="og-tcard ' + (cls || '') + idc(u) + '"' + ed(u) + '><div class="n">' + esc(u.name) + '<em>' + esc(role(u)) + '</em></div>' + (meta(u, true) ? '<div class="m">' + esc(meta(u, true)) + '</div>' : '') + idm(u) + '</div>'; };
     var topHtml = '<div class="og-toprow' + (hqLeft.length ? '' : ' no-left') + '">'
         + (hqLeft.length ? '<div class="og-tside"><div class="og-tbox"><h4>본부<b>' + hqLeft.length + '명</b></h4><div class="og-tbox-items">' + hqLeft.map(function (u) { return topCard(u, 'is-hq'); }).join('') + '</div></div></div>' : '')
         + (head ? '<div class="og-thead">' + topCard(head, 'is-head') + '</div>' : '')
         + '<div class="og-tside">' + (direct.length ? '<div class="og-tbox" data-br="직할"><h4>직할<b>' + direct.length + '명</b>' + (head && String(head.branch).trim() === '직할' ? '<span>지사장 포함</span>' : '') + plus('직할', '직할에 사람 추가') + '</h4><div class="og-tbox-items">' + (staff.length ? staff.map(function (u) { return topCard(u, isHq(u) ? 'is-hq' : ''); }).join('') : '<p class="og-tnone">소속 인원 없음</p>') + '</div></div>' : '') + '</div></div>';
     // 조직 카드
     var gear = function (key) { return canEdit ? '<button type="button" class="og-add og-gear no-print" data-unit="' + esc(key) + '" aria-label="' + esc(ogBranchLabel(key)) + ' 설정"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>' : ''; };
-    var leadCard = function (u) { return '<div class="og-lead"' + ed(u) + '><div class="n">' + esc(u.name) + '<em>' + esc(role(u)) + '</em></div><div class="m">' + esc(meta(u, true)) + '</div></div>'; };
-    var fcCard = function (u) { return '<div class="og-fc"' + ed(u) + '><div class="n">' + esc(u.name) + '<em>' + esc(role(u)) + '</em></div><div class="m">' + esc(meta(u)) + '</div></div>'; };
+    var leadCard = function (u) { return '<div class="og-lead' + idc(u) + '"' + ed(u) + '><div class="n">' + esc(u.name) + '<em>' + esc(role(u)) + '</em></div><div class="m">' + esc(meta(u, true)) + '</div>' + idm(u) + '</div>'; };
+    var fcCard = function (u) { return '<div class="og-fc' + idc(u) + '"' + ed(u) + '><div class="n">' + esc(u.name) + '<em>' + esc(role(u)) + '</em></div><div class="m">' + esc(meta(u)) + '</div>' + idm(u, 1) + '</div>'; };
     var isTop = function (u, unit) { return unit.head === u.name || isLead(u) || isHq(u); };
     var leadSort = function (unit) { return function (x, y) { return (y.name === unit.head ? 1 : 0) - (x.name === unit.head ? 1 : 0) || rank(x) - rank(y) || jt(x) - jt(y); }; };
     var emptyMsg = '<p class="og-tnone">아직 소속 인원이 없어요' + (canEdit ? '. + 를 누르거나 카드를 끌어다 놓으세요.' : '') + '</p>';
@@ -16456,7 +16463,7 @@ function renderOrgChart() {
     var leafHtml = function (unit) {
         var m = memOf(unit.key), leads = m.filter(function (u) { return isTop(u, unit); }).sort(leadSort(unit));
         var fcs = m.filter(function (u) { return !isTop(u, unit) && !isHead(u); }).sort(function (x, y) { return jt(x) - jt(y); });
-        return '<section class="og-branch" data-br="' + esc(unit.key) + '" style="flex:' + Math.max(m.length, 5) + ' 1 250px;--f:' + Math.max(m.length, 5) + '"><h3>' + esc(ogBranchLabel(unit.key)) + '<b>' + m.length + '명</b>' + '<i class="og-sp"></i>' + gear(unit.key) + plus(unit.key, ogBranchLabel(unit.key) + '에 사람 추가') + '</h3>'
+        return '<section class="og-branch" data-br="' + esc(unit.key) + '" style="flex:' + Math.max(m.length, 5) + ' 1 250px;--f:' + Math.max(m.length, 5) + '"><h3>' + esc(ogBranchLabel(unit.key)) + '<b>' + m.length + '명</b>' + idn(unit.key) + '<i class="og-sp"></i>' + gear(unit.key) + plus(unit.key, ogBranchLabel(unit.key) + '에 사람 추가') + '</h3>'
             + (leads.length ? '<div class="og-leads">' + leads.map(leadCard).join('') + '</div>' : '')
             + (m.length ? '' : emptyMsg)
             + '<div class="og-fcs">' + fcs.map(fcCard).join('') + '</div></section>';
@@ -16466,9 +16473,9 @@ function renderOrgChart() {
         var m = memOf(unit.key), ch = kids(unit.key).sort(function (x, y) { return (isBox(y) ? 1 : 0) - (isBox(x) ? 1 : 0) || total(y.key) - total(x.key); });
         var tops = m.filter(function (u) { return isTop(u, unit); }).sort(leadSort(unit));
         var own = m.filter(function (u) { return !isTop(u, unit) && !isHead(u); }).sort(function (x, y) { return jt(x) - jt(y); });
-        var ownCard = (own.length || canEdit) ? '<section class="og-branch og-own" data-br="' + esc(unit.key) + '" style="flex:' + Math.max(own.length, 4) + ' 1 220px;--f:' + Math.max(own.length, 4) + '"><h3>직할<b>' + own.length + '명</b><i class="og-sp"></i>' + plus(unit.key, ogBranchLabel(unit.key) + ' 직할에 사람 추가') + '</h3>'
+        var ownCard = (own.length || canEdit) ? '<section class="og-branch og-own" data-br="' + esc(unit.key) + '" style="flex:' + Math.max(own.length, 4) + ' 1 220px;--f:' + Math.max(own.length, 4) + '"><h3>직할<b>' + own.length + '명</b>' + idn('', own) + '<i class="og-sp"></i>' + plus(unit.key, ogBranchLabel(unit.key) + ' 직할에 사람 추가') + '</h3>'
             + (own.length ? '<div class="og-fcs">' + own.map(fcCard).join('') + '</div>' : emptyMsg) + '</section>' : '';
-        return '<section class="og-unit" data-br="' + esc(unit.key) + '"><h3>' + esc(ogBranchLabel(unit.key)) + '<b>' + total(unit.key) + '명</b><i class="og-sp"></i>' + gear(unit.key) + '</h3>'
+        return '<section class="og-unit" data-br="' + esc(unit.key) + '"><h3>' + esc(ogBranchLabel(unit.key)) + '<b>' + total(unit.key) + '명</b>' + idn(unit.key) + '<i class="og-sp"></i>' + gear(unit.key) + '</h3>'
             + (tops.length ? '<div class="og-leads og-unit-leads">' + tops.map(leadCard).join('') + '</div>' : '')
             + '<div class="og-branches og-sub">' + ownCard + ch.map(function (c) { return nodeHtml(c, depth + 1); }).join('') + '</div></section>';
     };
@@ -16479,11 +16486,8 @@ function renderOrgChart() {
             var pl = /^\d{4}-\d{2}/.test(c.joinPlan || '') ? c.joinPlan.slice(2, 4) + '.' + c.joinPlan.slice(5, 7) + ' 예정' : '';
             return '<div class="og-fc is-cand"' + (canEdit ? ' data-cand="' + esc(c.id) + '" role="button" tabindex="0" aria-label="후보자 ' + esc(c.name) + ' 정보 수정"' : '') + '><div class="n">' + esc(c.name) + '<em>후보자</em></div><div class="m">' + esc(pl || '입사예정 미정') + '</div>' + (c.recruiter ? '<div class="m">' + esc(c.recruiter) + ' 도입</div>' : '') + '<div class="m">' + esc(ogBranchLabel(c.branch)) + '</div></div>';
         }).join('') + '</div>' : '<p class="og-tnone">등록된 후보자가 없어요. + 를 눌러 추가해 주세요.</p>') + '</section>' : '';
-    var idleHtml = idle.length ? '<section class="og-branch og-idle"><h3>미활동<b>' + idle.length + '명</b><span>목표 달성률·가동 현황 제외</span></h3><div class="og-fcs">' + idle.sort(function (x, y) { return String(x.branch).localeCompare(String(y.branch), 'ko') || jt(x) - jt(y); }).map(function (u) {
-        var k = String(u.branch).trim(), m = String(u.idle).match(/\d\d(\d\d)-(\d\d)~\s*$/);
-        return '<div class="og-fc is-idle"' + ed(u) + '><div class="n">' + esc(u.name) + '<em>' + esc(role(u)) + '</em></div><div class="m">' + esc(k === '직할' ? '지사 직할' : ogBranchLabel(k)) + '</div><div class="m">' + (m ? m[1] + '.' + m[2] + '부터' : '') + '</div></div>'; }).join('') + '</div></section>' : '';
     var newHtml = canEdit ? '<button type="button" class="og-newgrp no-print" data-newgrp="1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>본부·사업단·지점 추가</button>' : '';
-    box.innerHTML = topHtml + '<div class="og-stem" aria-hidden="true"></div><div class="og-branches">' + brHtml + candHtml + '</div>' + idleHtml + newHtml;
+    box.innerHTML = topHtml + '<div class="og-stem" aria-hidden="true"></div><div class="og-branches">' + brHtml + candHtml + '</div>' + newHtml;
     ogAlign(box);
     // 월별 입사 인원
     var mm = {};
@@ -18162,7 +18166,7 @@ window.openMoreTools=function(){ toggleMoreTools(true); }; window.closeMoreTools
 </script>
 <script>
 // [새 버전 알림] 화면이 예전 버전으로 남아 있으면(브라우저·홈화면 앱 캐시) 새로고침을 안내한다
-var HP_BUILD = '202612310900';
+var HP_BUILD = '202612310915';
 (function () {
     var asked = false;
     function check() {

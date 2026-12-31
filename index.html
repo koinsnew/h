@@ -18166,7 +18166,7 @@ window.openMoreTools=function(){ toggleMoreTools(true); }; window.closeMoreTools
 </script>
 <script>
 // [새 버전 알림] 화면이 예전 버전으로 남아 있으면(브라우저·홈화면 앱 캐시) 새로고침을 안내한다
-var HP_BUILD = '202612310915';
+var HP_BUILD = '202612310955';
 (function () {
     var asked = false;
     function check() {
@@ -18462,16 +18462,17 @@ var HP_BUILD = '202612310915';
     function slideWeekly(p) {
         var s = light(p);
         title(s, [['지사미팅 '], ['및 교육', true]], '주간 핵심 루틴 & 교육 가이드');
-        var days = [['월', '9:30', '리더스 지점장', '정통영업 기초 교육'], ['화', '9:30', '아너스 지점장', 'DB영업 기초 교육'], ['수', '9:30', '헤리티지스쿨', '영업 전문가 교육', 1], ['목', '9:30', '리더스 지점장', '정통영업 기초 교육'], ['금', '9:30', '아너스 지점장', 'DB영업 기초 교육']];
+        // [요일, 시간, 교육, 담당, 요일 원 색]
+        var days = [['월', '9:30', 'RP스쿨', '마스터 사업단장', C.navy], ['화', '9:30', 'DB영업\n기초 교육', '아너스 지점장', '2B7A6B'], ['수', '9:30', '헤리티지스쿨', '헤리티지 지사장', 'A87B32'], ['목', '9:30', '정통영업\n기초 교육', '리더스 지점장', '6D4C91'], ['금', '9:30', 'DB스쿨', '이명신 지점장', 'C2503A']];
         days.forEach(function (d, i) {
-            var x = 0.5 + i * 1.82, y = 1.6, w = 1.66, h = 3.25, hi = !!d[4];
-            panel(p, s, { x: x, y: y, w: w, h: h, fill: hi ? C.white : C.cream, line: hi ? C.gold : C.cream, lw: 2, r: 0.12 });
-            s.addShape(p.shapes.OVAL, { x: x + w / 2 - 0.38, y: y + 0.3, w: 0.76, h: 0.76, fill: { color: hi ? C.gold : C.navy }, line: { color: hi ? C.gold : C.navy } });
-            s.addText(d[0], { x: x + w / 2 - 0.38, y: y + 0.3, w: 0.76, h: 0.76, fontFace: FONT, fontSize: 24, bold: true, color: C.white, align: 'center', valign: 'middle', margin: 0 });
-            s.addText(d[1], { x: x, y: y + 1.2, w: w, h: 0.45, fontFace: FONT, fontSize: 22, bold: true, color: hi ? C.goldDk : C.ink, align: 'center', margin: 0 });
-            s.addShape(p.shapes.LINE, { x: x + 0.25, y: y + 1.78, w: w - 0.5, h: 0, line: { color: C.hair, width: 1 } });
-            s.addText(d[2], { x: x + 0.05, y: y + 1.92, w: w - 0.1, h: 0.4, fontFace: FONT, fontSize: 15, bold: true, color: C.ink, align: 'center', margin: 0 });
-            s.addText('(' + d[3] + ')', { x: x + 0.05, y: y + 2.35, w: w - 0.1, h: 0.4, fontFace: FONT, fontSize: 11.5, color: C.goldDk, align: 'center', margin: 0 });
+            var x = 0.5 + i * 1.82, y = 1.6, w = 1.66, h = 3.25;
+            panel(p, s, { x: x, y: y, w: w, h: h, fill: C.cream, line: C.cream, lw: 2, r: 0.12 });
+            s.addShape(p.shapes.OVAL, { x: x + w / 2 - 0.4, y: y + 0.26, w: 0.8, h: 0.8, fill: { color: d[4] }, line: { color: d[4] } });
+            s.addText(d[0], { x: x + w / 2 - 0.4, y: y + 0.26, w: 0.8, h: 0.8, fontFace: FONT, fontSize: 26, bold: true, color: C.white, align: 'center', valign: 'middle', margin: 0 });
+            s.addText(d[1], { x: x, y: y + 1.15, w: w, h: 0.45, fontFace: FONT, fontSize: 24, bold: true, color: C.ink, align: 'center', valign: 'middle', margin: 0 });
+            s.addShape(p.shapes.LINE, { x: x + 0.25, y: y + 1.72, w: w - 0.5, h: 0, line: { color: C.hair, width: 1 } });
+            s.addText(d[2], { x: x + 0.03, y: y + 1.82, w: w - 0.06, h: 0.76, fontFace: FONT, fontSize: 18, bold: true, color: C.ink, align: 'center', valign: 'middle', margin: 0 });
+            s.addText('(' + d[3] + ')', { x: x + 0.02, y: y + 2.66, w: w - 0.04, h: 0.36, fontFace: FONT, fontSize: 13, bold: true, color: C.goldDk, align: 'center', valign: 'middle', margin: 0 });
         });
     }
 

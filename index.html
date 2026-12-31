@@ -18166,7 +18166,7 @@ window.openMoreTools=function(){ toggleMoreTools(true); }; window.closeMoreTools
 </script>
 <script>
 // [새 버전 알림] 화면이 예전 버전으로 남아 있으면(브라우저·홈화면 앱 캐시) 새로고침을 안내한다
-var HP_BUILD = '202612310955';
+var HP_BUILD = '202612311020';
 (function () {
     var asked = false;
     function check() {
@@ -18190,7 +18190,7 @@ var HP_BUILD = '202612310955';
 <script>
 // ===== [월례미팅] 지사장 전용: 실적 월을 골라 월례미팅 PPT(.pptx) 다운로드 =====
 // 디자인: 네이비 + 골드 (흰 바탕 골드 이중 테두리 / 네이비 바탕 섹션)
-// 순서: 표지 · 회사별 실적 · 업적순위 · 천만클럽 · 신규 입사 FC 환영 · [SCHEDULE] 교육일정·영업전략 · 지사미팅 및 교육 · 헤리티지스쿨 · DB스쿨
+// 순서: 표지 · 회사별 실적 · 업적순위 · 천만클럽 · 신규 입사 FC 환영 · [SCHEDULE] 교육일정·영업전략 · 지사미팅 및 교육 · RP스쿨 · 헤리티지스쿨 · DB스쿨
 //       · [PROMOTION] 시책·DB 전략 · [NOTICE] 공지사항 · 지키기 항목 · 매일 활동 보고 · 보증보험 · 확인서 등록 · 공유 자료 · 앱 설치 안내 · 지사장 스피치
 (function () {
     var PPTX_SRC = 'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js';
@@ -18463,7 +18463,7 @@ var HP_BUILD = '202612310955';
         var s = light(p);
         title(s, [['지사미팅 '], ['및 교육', true]], '주간 핵심 루틴 & 교육 가이드');
         // [요일, 시간, 교육, 담당, 요일 원 색]
-        var days = [['월', '9:30', 'RP스쿨', '마스터 사업단장', C.navy], ['화', '9:30', 'DB영업\n기초 교육', '아너스 지점장', '2B7A6B'], ['수', '9:30', '헤리티지스쿨', '헤리티지 지사장', 'A87B32'], ['목', '9:30', '정통영업\n기초 교육', '리더스 지점장', '6D4C91'], ['금', '9:30', 'DB스쿨', '이명신 지점장', 'C2503A']];
+        var days = [['월', '10:00', 'RP스쿨', '마스터 사업단장', C.navy], ['화', '9:00', 'DB영업\n기초 교육', '아너스 지점장', '2B7A6B'], ['수', '10:00', '헤리티지스쿨', '헤리티지 지사장', 'A87B32'], ['목', '9:00', '정통영업\n기초 교육', '리더스 지점장', '6D4C91'], ['금', '10:00', 'DB스쿨', '이명신 지점장', 'C2503A']];
         days.forEach(function (d, i) {
             var x = 0.5 + i * 1.82, y = 1.6, w = 1.66, h = 3.25;
             panel(p, s, { x: x, y: y, w: w, h: h, fill: C.cream, line: C.cream, lw: 2, r: 0.12 });
@@ -18596,8 +18596,9 @@ var HP_BUILD = '202612310955';
         nj.forEach(function (m) { slideWelcome(p, m); });
         slideSection(p, 'SCHEDULE', '이달의 교육일정 및 영업 전략', '리더스 김태건 지점장');
         slideWeekly(p);
-        slideSchool(p, { tag: '영업 전문가 교육', title: '헤리티지스쿨', when: '(수) 오전 10시', items: ['영업 노하우', '세금 & 재무컨설팅', '개인사업자 & 법인 영업'], circle: '헤리티지\n스쿨', accent: C.navy });
-        slideSchool(p, { tag: 'DB 전문가 교육', title: 'DB 스쿨', when: '(금) 오전 10시 30분', items: ['DB 영업 활동 & 청약 버즈', 'DB 영업 노하우 공유'], circle: 'DB\n스쿨', accent: C.orange });
+        slideSchool(p, { tag: 'RP 전문가 교육', title: 'RP 스쿨', when: '(월) 오전 10시', items: ['십자RP · 달러종RP · 변액RP', 'TA · 미팅 거절처리 극복', 'RP & 거절처리 실전 테스트'], circle: 'RP\n스쿨', accent: C.navy });
+        slideSchool(p, { tag: '영업 전문가 교육', title: '헤리티지스쿨', when: '(수) 오전 10시', items: ['영업 노하우', '세금 & 재무컨설팅', '개인사업자 & 법인 영업'], circle: '헤리티지\n스쿨', accent: 'A87B32' });
+        slideSchool(p, { tag: 'DB 전문가 교육', title: 'DB 스쿨', when: '(금) 오전 10시', items: ['DB 영업 활동 & 청약 버즈', 'DB 영업 노하우 공유'], circle: 'DB\n스쿨', accent: 'C2503A' });
         slideSection(p, 'PROMOTION', '이달의 시책 및 DB 전략', '아너스 조시온 지점장');
         slideSection(p, 'NOTICE', '공지사항', '필수 안내 사항');
         slideRules(p);

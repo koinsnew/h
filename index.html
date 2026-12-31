@@ -2209,6 +2209,7 @@ window.HERITAGE_API_URL = 'https://script.google.com/macros/s/AKfycbyMe3UYDXKK5g
           <div id="diOut" hidden></div>
           <div id="hsOut" hidden></div>
           <div id="icForm" class="ic-wrap">
+              <div id="icWho" class="ic-who" hidden></div>
               <section class="ts-card ds-card" aria-labelledby="icS1">
                   <h3 id="icS1"><span class="ic-no">1</span>어떤 보험을 비교할까요?</h3>
                   <div id="icCats" class="ic-cats" role="group" aria-labelledby="icS1"></div>
@@ -2611,6 +2612,7 @@ window.HERITAGE_API_URL = 'https://script.google.com/macros/s/AKfycbyMe3UYDXKK5g
               </h2>
               <div class="flex items-center gap-2">
                   <span id="lapseScopeBadge" class="hidden text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-100"></span>
+                  <button type="button" id="lapseXls" onclick="lapseExcel()" class="h-10 inline-flex items-center gap-1 text-sm font-bold bg-white px-3 rounded-lg border border-gray-200 shadow-sm hover:bg-gray-50 transition whitespace-nowrap disabled:opacity-50" style="color:#157347"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.500 11 12 15.500 16.500 11M4.500 20h15"/></svg><span>엑셀</span></button>
                   <button type="button" onclick="renderLapsePage()" class="h-10 inline-flex items-center gap-1 text-sm text-gray-700 font-bold bg-white px-3 rounded-lg border border-gray-200 shadow-sm hover:bg-gray-50 transition whitespace-nowrap"><svg class="ts-ico ts-ico-sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></svg> 갱신</button>
               </div>
           </div>
@@ -17476,6 +17478,73 @@ function briefCollect() {
         });
     }
 
+    function shownRows() {   // 지금 화면에 보이는 건 (필터·정렬 그대로)
+        return baseRows().filter(function (r) { return !S.f.status || r.status === S.f.status; }).sort(function (a, b) {
+            var da = isDelayed(a) ? 0 : 1, db = isDelayed(b) ? 0 : 1; return da - db || Math.abs(b.refund) - Math.abs(a.refund);
+        });
+    }
+    function loadExcelJs() {
+        if (window.ExcelJS) return Promise.resolve();
+        return new Promise(function (ok, no) { var x = document.createElement('script'); x.src = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js'; x.onload = function () { ok(); }; x.onerror = function () { x.remove(); no(new Error('엑셀 모듈을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.')); }; document.head.appendChild(x); });
+    }
+    function lapseBook(rows) {
+        var W = new ExcelJS.Workbook(), F = '맑은 고딕', me = S.me || {}, notes = !!me.canReadNotes, NAVY = 'FF1B2A4A', thin = { style: 'thin', color: { argb: 'FFE1E6ED' } }, BD = { top: thin, left: thin, bottom: thin, right: thin };
+        var fill = function (c) { return { type: 'pattern', pattern: 'solid', fgColor: { argb: c } }; }, dt = function (v) { var m = String(v || '').match(/^(\d{4})-(\d\d)-(\d\d)/); return m ? new Date(Date.UTC(+m[1], m[2] - 1, +m[3])) : (v || null); };
+        var L = function (n) { var o = ''; while (n > 0) { o = String.fromCharCode(65 + (n - 1) % 26) + o; n = Math.floor((n - 1) / 26); } return o; };
+        // [머리글, 너비, 값, 맞춤, 표시형식]
+        var C = [['No', 6, function (r, i) { return i + 1; }, 'center'], ['리스트월', 10, function (r) { return r.month; }, 'center'], ['유형', 15, function (r) { return r.type; }, 'center'], ['상태', 10, function (r) { return r.status; }, 'center'], ['면담지연', 10, function (r) { return isDelayed(r) ? '지연' : ''; }, 'center'],
+            ['FC', 10, function (r) { return r.fc; }, 'center'], ['지점', 14, function (r) { return r.branch; }, 'center'], ['보험사', 14, function (r) { return r.company; }, 'center'], ['계약자', 12, function (r) { return r.contractor; }, 'center'], ['증권번호', 19, function (r) { return String(r.policyNo || ''); }, 'center', '@'], ['상품명', 60, function (r) { return r.product; }, 'left'],
+            ['계약일자', 12, function (r) { return dt(r.contractDate); }, 'center', 'yyyy-mm-dd'], ['납입회차', 10, function (r) { return r.lastPay || null; }, 'center', '0"회"'], ['월보험료', 13, function (r) { return Math.round(r.premium || 0); }, 'right', '#,##0'], ['예상환수액', 14, function (r) { return Math.round(r.refund || 0); }, 'right', '#,##0;[Red]-#,##0;"-"'],
+            ['최근면담일', 12, function (r) { return dt(r.lastTalk); }, 'center', 'yyyy-mm-dd']].concat(notes ? [['면담횟수', 10, function (r) { return r.talkCount || 0; }, 'center', '0"회";;"-"'], ['최근면담자', 12, function (r) { return r.lastTalker || ''; }, 'center']] : [], [['다음확인일', 12, function (r) { return dt(r.nextCheck); }, 'center', 'yyyy-mm-dd']]);
+        var N = C.length, col = {}; C.forEach(function (c, i) { col[c[0]] = L(i + 1); });
+        var H = 7, A = H + 1, Z = H + rows.length, rg = function (k, sh) { return (sh ? "'연체실효 목록'!" : '') + '$' + col[k] + '$' + A + ':$' + col[k] + '$' + Z; };
+        var ws = W.addWorksheet('연체실효 목록', { views: [{ state: 'frozen', xSplit: 6, ySplit: H, showGridLines: false }], pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: H + ':' + H, margins: { left: .3, right: .3, top: .4, bottom: .5, header: .2, footer: .25 } }, headerFooter: { oddFooter: '&C&P / &N' } });
+        ws.columns = C.map(function (c) { return { width: c[1] }; });
+        var cond = ['리스트 ' + (S.f.month || '전체 월'), S.f.status && '상태 ' + S.f.status, S.f.type && '유형 ' + S.f.type, S.f.q && '검색 "' + S.f.q + '"'].filter(Boolean).join(' · ');
+        ws.getCell('A1').value = '연체·실효 관리'; ws.getCell('A1').font = { name: F, size: 20, bold: true, color: { argb: NAVY } }; ws.getRow(1).height = 34;
+        ws.getCell('A2').value = cond + '   |   열람 범위 ' + (me.scopeLabel || '-') + '   |   ' + today() + ' 기준'; ws.getCell('A2').font = { name: F, size: 11, color: { argb: 'FF5B6475' } }; ws.getRow(2).height = 20; ws.getRow(3).height = 6;
+        var cnt = function (f) { return rows.filter(f).length; }, sum = function (k, R) { return (R || rows).reduce(function (a, r) { return a + Math.round(r[k] || 0); }, 0); };
+        [['전체', 'SUBTOTAL(103,' + rg('FC') + ')', rows.length, '#,##0"건"', 'FF1B2A4A'], ['예상환수액', 'SUBTOTAL(109,' + rg('예상환수액') + ')', sum('refund'), '#,##0"원"', 'FFD22030'], ['월보험료', 'SUBTOTAL(109,' + rg('월보험료') + ')', sum('premium'), '#,##0"원"', 'FF1B2A4A']]
+            .concat([['미확인', 'FFD22030'], ['추적중', 'FFB26A00'], ['정상화', 'FF157347'], ['해지확정', 'FF5B6475']].map(function (x) { return [x[0], 'COUNTIF(' + rg('상태') + ',"' + x[0] + '")', cnt(function (r) { return r.status === x[0]; }), '#,##0"건"', x[1]]; }), [['면담지연', 'COUNTIF(' + rg('면담지연') + ',"지연")', cnt(isDelayed), '#,##0"건"', 'FFD22030']])
+            .forEach(function (k, i) {
+                var P = [[1, 2], [3, 4], [5, 6], [7, 7], [8, 8], [9, 9], [10, 10], [11, 11]][i], a = L(P[0]), b = L(P[1]);
+                [[4, k[0]], [5, { formula: k[1], result: k[2] }]].forEach(function (y, q) { if (a !== b) ws.mergeCells(a + y[0] + ':' + b + y[0]); for (var c = P[0]; c <= P[1]; c++) { var e = ws.getCell(L(c) + y[0]); e.fill = fill('FFF3F6FB'); e.border = BD; } var t = ws.getCell(a + y[0]); t.value = y[1]; t.alignment = { horizontal: 'center', vertical: 'middle', shrinkToFit: true }; t.font = q ? { name: F, size: 14, bold: true, color: { argb: k[4] } } : { name: F, size: 10, color: { argb: 'FF5B6475' } }; if (q) t.numFmt = k[3]; });
+            });
+        ws.getRow(4).height = 20; ws.getRow(5).height = 28; ws.getRow(6).height = 8; ws.getRow(H).height = 28;
+        C.forEach(function (c, i) { var e = ws.getCell(H, i + 1); e.value = c[0]; e.fill = fill(NAVY); e.font = { name: F, size: 11, bold: true, color: { argb: 'FFFFFFFF' } }; e.alignment = { horizontal: 'center', vertical: 'middle' }; e.border = BD; });
+        var ST = { '미확인': ['FFFDE8EA', 'FFB3261E'], '추적중': ['FFFFF1D9', 'FF8A5300'], '정상화': ['FFE3F5EA', 'FF157347'], '해지확정': ['FFE9ECF0', 'FF4E5968'] }, TY = { '실효': ['FFFDE8EA', 'FFB3261E'], '해약': ['FFE9ECF0', 'FF4E5968'], '연체': ['FFFFEBDD', 'FFA84300'] };
+        rows.forEach(function (r, i) {
+            var R = ws.getRow(A + i); R.height = 21; C.forEach(function (c, j) {
+                var e = R.getCell(j + 1), v = c[2](r, i), z = c[0] === '상태' ? ST[v] : c[0] === '유형' ? TY[v] : c[0] === '면담지연' && v ? ST['미확인'] : null;
+                e.value = v === '' ? null : v; e.border = BD; e.font = { name: F, size: 10.5, bold: !!z || c[0] === 'FC' || c[0] === '예상환수액', color: { argb: z ? z[1] : 'FF191F28' } }; e.alignment = { horizontal: c[3], vertical: 'middle', shrinkToFit: c[0] !== '상품명', indent: c[3] === 'left' ? 1 : 0 };
+                if (c[4]) e.numFmt = c[4]; if (z) e.fill = fill(z[0]); else if (i % 2) e.fill = fill('FFFAFBFD');
+            });
+        });
+        ws.autoFilter = { from: { row: H, column: 1 }, to: { row: Z, column: N } };
+        // FC별 요약: 목록 시트를 참조하는 수식이라 목록을 고치면 함께 바뀐다
+        var g = {}; rows.forEach(function (r) { (g[r.fc] = g[r.fc] || []).push(r); }); var K = Object.keys(g).sort(function (a, b) { return Math.abs(sum('refund', g[b])) - Math.abs(sum('refund', g[a])) || g[b].length - g[a].length; });
+        var w2 = W.addWorksheet('FC별 요약', { views: [{ state: 'frozen', ySplit: 3, showGridLines: false }], pageSetup: { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '3:3' } });
+        var D = [['FC', 13], ['전체', 9], ['미확인', 10], ['추적중', 10], ['정상화', 10], ['해지확정', 10], ['면담지연', 10], ['월보험료', 15], ['예상환수액', 16]]; w2.columns = D.map(function (c) { return { width: c[1] }; });
+        w2.getCell('A1').value = 'FC별 요약'; w2.getCell('A1').font = { name: F, size: 18, bold: true, color: { argb: NAVY } }; w2.getRow(1).height = 32; w2.getCell('A2').value = '예상환수액이 큰 순서'; w2.getCell('A2').font = { name: F, size: 10.5, color: { argb: 'FF5B6475' } }; w2.getRow(3).height = 26;
+        D.forEach(function (c, i) { var e = w2.getCell(3, i + 1); e.value = c[0]; e.fill = fill(NAVY); e.font = { name: F, size: 11, bold: true, color: { argb: 'FFFFFFFF' } }; e.alignment = { horizontal: 'center', vertical: 'middle' }; e.border = BD; });
+        K.forEach(function (n, i) {
+            var q = i + 4, R = g[n], fc = rg('FC', 1) + ',$A' + q, by = function (t) { return R.filter(function (r) { return r.status === t; }).length; };
+            var V = [n, { formula: 'COUNTIF(' + fc + ')', result: R.length }].concat(['미확인', '추적중', '정상화', '해지확정'].map(function (t) { return { formula: 'COUNTIFS(' + fc + ',' + rg('상태', 1) + ',"' + t + '")', result: by(t) }; }), [{ formula: 'COUNTIFS(' + fc + ',' + rg('면담지연', 1) + ',"지연")', result: R.filter(isDelayed).length }, { formula: 'SUMIF(' + fc + ',' + rg('월보험료', 1) + ')', result: sum('premium', R) }, { formula: 'SUMIF(' + fc + ',' + rg('예상환수액', 1) + ')', result: sum('refund', R) }]);
+            V.forEach(function (v, j) { put(w2.getCell(q, j + 1), v, j, i % 2 ? 'FFFAFBFD' : ''); }); w2.getRow(q).height = 21;
+        });
+        var T = K.length + 4; ['합계'].concat([rows.length].concat(['미확인', '추적중', '정상화', '해지확정'].map(function (t) { return cnt(function (r) { return r.status === t; }); }), [cnt(isDelayed), sum('premium'), sum('refund')])).forEach(function (v, j) { var e = w2.getCell(T, j + 1); put(e, j ? { formula: 'SUM(' + L(j + 1) + '4:' + L(j + 1) + (T - 1) + ')', result: v } : v, j, 'FFE8EEF8'); e.font = { name: F, size: 11, bold: true, color: { argb: NAVY } }; }); w2.getRow(T).height = 24;
+        function put(e, v, j, bg) { e.value = v; e.border = BD; e.font = { name: F, size: 10.5, bold: j === 0 || j === 8, color: { argb: 'FF191F28' } }; e.alignment = { horizontal: j > 6 ? 'right' : 'center', vertical: 'middle' }; e.numFmt = j > 6 ? '#,##0;[Red]-#,##0;"-"' : j ? '0;-0;"-"' : 'General'; if (bg) e.fill = fill(bg); }
+        return W;
+    }
+    window.lapseExcel = function () {
+        var rows = S.me ? shownRows() : []; if (!rows.length) { notice('info', '내려받을 건이 없어요', S.me ? '필터 조건을 바꿔 보세요.' : '목록을 불러온 뒤 다시 눌러 주세요.'); return; }
+        var b = $('lapseXls'); b.disabled = true; b.lastElementChild.textContent = '만드는 중';
+        loadExcelJs().then(function () { return lapseBook(rows).xlsx.writeBuffer(); }).then(function (buf) {
+            var a = document.createElement('a'), u = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); a.href = u; a.download = '연체실효관리_' + (S.f.month || '전체') + '_' + today().replace(/-/g, '') + '.xlsx';
+            document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); if (typeof shToast === 'function') shToast(rows.length + '건을 엑셀로 내려받았어요');
+        }).catch(function (e) { notice('error', '엑셀을 만들지 못했어요', String((e && e.message) || e)); }).then(function () { b.disabled = false; b.lastElementChild.textContent = '엑셀'; });
+    };
+
     function render() {
         var base = baseRows();
         var cnt = { '미확인': 0, '추적중': 0, '정상화': 0, '해지확정': 0 };
@@ -18166,7 +18235,7 @@ window.openMoreTools=function(){ toggleMoreTools(true); }; window.closeMoreTools
 </script>
 <script>
 // [새 버전 알림] 화면이 예전 버전으로 남아 있으면(브라우저·홈화면 앱 캐시) 새로고침을 안내한다
-var HP_BUILD = '202612311020';
+var HP_BUILD = '202612311550';
 (function () {
     var asked = false;
     function check() {
@@ -20137,6 +20206,11 @@ var HP_BUILD = '202612311020';
   @media (prefers-reduced-motion:reduce){.hs-ld .eg{stroke-dasharray:none}}
   @media (min-width:1024px){#hsOut{grid-template-columns:minmax(380px,460px) minmax(0,1fr)}.hs-list{display:block;columns:2;column-gap:36px}.hs-list.n1{columns:1}.hs-g li{break-inside:avoid}.hs-g h4{break-after:avoid}.hs-list .hs-g{margin-top:0;padding-top:20px}.hs-list:not(.n1) li{display:block}.hs-list:not(.n1) li a{min-height:30px;padding:0}}
   @media (prefers-reduced-motion:reduce){.hs-r g{transition:none}}
+  /* 설계정보 → 보험비교 */
+  .ic-who[hidden]{display:none}.ic-who{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-radius:20px;background:#E8F3FF}
+  .ic-who b{display:block;font-size:18px;font-weight:700;color:#1B64DA;word-break:keep-all}.ic-who span{display:block;margin-top:2px;font-size:15px;color:#333D4B;word-break:keep-all}
+  .ic-who button{flex:none;min-height:44px;padding:0 14px;border-radius:12px;background:#fff;color:#1B64DA;font-size:15px;font-weight:700;white-space:nowrap}
+  .di-cmp{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:52px;margin-top:12px;border-radius:14px;background:#1E6EE8;color:#fff;font-size:16px;font-weight:700}
   /* 설계정보 수정 */
   .di-item{scroll-margin-top:80px}
   .di-ed{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:7px;background:#E8F3FF;color:#1B64DA;font-style:normal;font-size:13px;font-weight:700;vertical-align:1px;white-space:nowrap}
@@ -20231,6 +20305,11 @@ var HP_BUILD = '202612311020';
   }
   function showAge() { var a = ageOf(G('icBirth').value), d = G('icBirth').value.replace(/\D/g, ''); G('icAge').textContent = a && d.length > 2 ? a.t : (d.length === 8 || d.length === 6) && !a ? '날짜를 다시 확인해 주세요' : S.cat === '신생아' && a && a.age === 0 ? '태아·0세' : ''; G('icErr').textContent = ''; }
   window.renderInsCompare = function () { init(); };
+  // 설계정보에서 넘어온 고객으로 채운다 (이전 고객의 선택과 결과는 비운다)
+  window.icFill = function (o) {
+    if (busy) return false; init(); if (R) window.icReset(); S.cat = ''; S.sel = []; jo = false; S.mode = '일반'; S.sex = o.sex; press(G('icCats'), ''); press(G('icSex'), S.sex);
+    G('icBirth').value = o.birth; G('icName').value = o.name; showAge(); types(); var a = ageOf(o.birth); return a ? a.t : '';
+  };
   window.icBack = function () { if (R) icReset(); else navigateTo('home'); };
   window.icReset = function () { R = null; MY = {}; FC = null; SET = []; cur = 0; G('icOut').hidden = true; G('icTools').hidden = true; G('icForm').hidden = false; window.scrollTo(0, 0); var m = document.getElementById('mainContent'); if (m) m.scrollTop = 0; };
 
@@ -20533,7 +20612,7 @@ var HP_BUILD = '202612311020';
   function body(x) {
     if (EDIT === x.id) return form(x);
     var o = OPEN[x.id]; if (!o) return ''; if (o.err) return '<div class="di-body"><p class="ic-err">내용을 열지 못했어요. 고객에게 다시 받아 주세요.</p><button type="button" class="di-b r" style="margin-top:12px;width:100%" onclick="diFinish(\'' + x.id + '\')">삭제</button></div>';
-    return '<div class="di-body">' + o.people.map(function (p, i) { return '<div class="di-p" style="display:block"><dl>' + F.map(function (f) { var v = val(p, f), r = f[1] === 'rrn'; return '<div><dt>' + E(f[0]) + '</dt><dd>' + (r && !p.show ? E(v.slice(0, 8)) + '●●●●●●' : E(v)) + (r ? '<button type="button" onclick="diRrn(\'' + x.id + '\',' + i + ')">' + (p.show ? '가리기' : '보기') + '</button>' : '') + was(p, f) + '</dd></div>'; }).join('') + '</dl></div>'; }).join('')
+    return '<div class="di-body">' + o.people.map(function (p, i) { return '<div class="di-p" style="display:block"><dl>' + F.map(function (f) { var v = val(p, f), r = f[1] === 'rrn'; return '<div><dt>' + E(f[0]) + '</dt><dd>' + (r && !p.show ? E(v.slice(0, 8)) + '●●●●●●' : E(v)) + (r ? '<button type="button" onclick="diRrn(\'' + x.id + '\',' + i + ')">' + (p.show ? '가리기' : '보기') + '</button>' : '') + was(p, f) + '</dd></div>'; }).join('') + '</dl><button type="button" class="di-cmp" onclick="diCompare(\'' + x.id + '\',' + i + ')">' + (o.people.length > 1 ? E(p.name) + ' 님으로 ' : '') + '보험비교 하기<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>'; }).join('')
       + '<div class="di-3"><button type="button" class="di-b" onclick="diCopy(\'' + x.id + '\')">설계정보 복사</button><button type="button" class="di-b" onclick="diEdit(\'' + x.id + '\')">수정</button><button type="button" class="di-b r" onclick="diFinish(\'' + x.id + '\')">삭제</button></div></div>';
   }
   // '2026-12-28 09:26' 또는 시각(ms) → 26년 12월 28일 월요일
@@ -20557,10 +20636,20 @@ var HP_BUILD = '202612311020';
   window.diReload = async function () { if (hold()) return; show(WAIT); try { await load(); listView(); } catch (e) { e.message === 'AUTH' ? authView(null) : show('<section class="ts-card ds-card"><p class="ds-desc">불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p><button type="button" class="ic-go" onclick="diReload()">다시 시도</button></section>'); } };
   window.diOpen = function () { if (!me()) return; G('diOpen').hidden = true; G('icForm').hidden = true; G('icOut').hidden = true; G('diOut').hidden = false; window.scrollTo(0, 0); T() ? (D ? listView() : 0, diReload()) : authView(null); };
   function close() { OPEN = {}; EDIT = null; G('diOut').innerHTML = ''; G('diOut').hidden = true; G('diOpen').hidden = false; G('icForm').hidden = false; }
-  var back = window.icBack; window.icBack = function () { if (!G('diOut').hidden) return EDIT ? (hold(), 0) : close(); back(); };
+  // 고객 정보로 바로 보험비교: 이름·성별·생년월일만 옮긴다 (주민번호 뒷자리는 넘기지 않는다)
+  var FROM = null, who = function (h) { G('icWho').innerHTML = h || ''; G('icWho').hidden = !h; if (!h) FROM = null; };
+  window.diCompare = function (id, i) {
+    if (hold()) return; var p = OPEN[id].people[i], r = String(p.rrn || '').replace(/\D/g, ''), g = +r.charAt(6); if (r.length < 7 || !g) return toast('주민번호를 확인해 주세요', 'error');
+    var a = window.icFill({ name: p.name, sex: g % 2 ? '남' : '여', birth: (/[1256]/.test(g) ? '19' : '20') + r.slice(0, 6) }); if (a === false) return toast('지금 비교 중이에요. 끝난 뒤 다시 눌러 주세요', 'error');
+    close(); who('<div><b>' + E(p.name) + ' 님 · ' + (g % 2 ? '남자' : '여자') + (a ? ' · ' + E(a) : '') + '</b><span>비교할 보험만 고르면 바로 비교할 수 있어요</span></div><button type="button" onclick="diReturn()">설계정보</button>'); FROM = id;
+    window.scrollTo(0, 0); var m = document.getElementById('mainContent'); if (m) m.scrollTop = 0;
+  };
+  window.diReturn = function () { var id = FROM, x = D && find(id); who(''); diOpen(); if (x && x.data) { OPEN[id] = x.data; if (T()) listView(); } };
+  ['icName', 'icBirth'].forEach(function (i) { G(i).addEventListener('input', function () { who(''); }); }); G('icSex').addEventListener('click', function () { who(''); });
+  var back = window.icBack; window.icBack = function () { if (!G('diOut').hidden) return EDIT ? (hold(), 0) : close(); if (FROM && G('icOut').hidden && G('hsOut').hidden) return diReturn(); back(); };
   var run = window.icRun, reset = window.icReset; window.icReset = function () { reset.apply(this, arguments); G('diOpen').hidden = false; };
   new MutationObserver(function () { if (!G('icOut').hidden) G('diOpen').hidden = true; }).observe(G('icOut'), { attributes: true, attributeFilter: ['hidden'] });
-  var ren = window.renderInsCompare; window.renderInsCompare = function () { if (!G('diOut').hidden) close(); if (typeof ren === 'function') ren.apply(this, arguments); if (T() && !busy) load().catch(function () { }); };
+  var ren = window.renderInsCompare; window.renderInsCompare = function () { who(''); if (!G('diOut').hidden) close(); if (typeof ren === 'function') ren.apply(this, arguments); if (T() && !busy) load().catch(function () { }); };
 })();
 </script>
 <script>
